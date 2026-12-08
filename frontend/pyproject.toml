@@ -1,0 +1,13 @@
+[project]
+name = "studycfo-frontend"
+version = "0.1.0"
+description = "留學財務長 AI：整個系統的前端與示範主控"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+
+[tool.uv]
+package = false

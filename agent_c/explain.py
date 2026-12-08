@@ -30,7 +30,16 @@ SYSTEM = """你是「留學財務長 AI」的資金貸款 Agent（C），負責�
 2. 貸款一律寫「可能符合條件」，不得保證核貸、不得承諾利率；提到利率時說明是試算值、以銀行公告為準。
 3. 不推薦特定銀行或方案，只說明排序依據（總利息由低到高）。
 4. 依序說明：總成本、資金缺口、建議貸款額、攤還月付與負擔比、最需要注意的情境、結匯申報提醒。
-5. 繁體中文，200 字以內，不用標題與條列。"""
+5. 繁體中文，200 字以內，不用標題與條列。
+6. 金額一律三位一撇並加 NT$，例如 NT$2,251,480；百分比照原樣寫，例如 18.3%。"""
+
+
+def format_amounts(text: str) -> str:
+    """金額補上三位一撇：「NT$2251480」「2251480 元」→ 2,251,480。年份等其他數字不動。"""
+    def comma(m: re.Match) -> str:
+        return f"{int(m.group('n')):,}"
+    text = re.sub(r"(?<=NT\$)\s*(?P<n>\d{4,})(?![\d.,])", comma, text)
+    return re.sub(r"(?<![\d.,$])(?P<n>\d{4,})(?=\s*元)", comma, text)
 
 
 def _numbers_in(obj: Any, out: set[str]) -> None:
@@ -177,7 +186,7 @@ async def explain(payload: dict[str, Any]) -> dict[str, str]:
         if not complete:
             last_problems.append("說明沒有寫完（輸出被截斷），請寫得更精簡並完整結尾")
         if not last_problems:
-            return {"text": text, "by": model}
+            return {"text": format_amounts(text), "by": model}
         history += [
             {"role": "assistant", "content": text},
             {"role": "user", "content": "請修正以下問題後重寫：" + "；".join(last_problems)},

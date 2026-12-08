@@ -68,3 +68,20 @@ def test_falls_back_to_template_when_call_fails(monkeypatch):
     monkeypatch.setattr(ex, "_ask_gemini", boom)
     res = asyncio.run(ex.explain(payload()))
     assert res["by"].startswith("template") and "NT$2,271,465" in res["text"]
+
+
+def test_amounts_get_thousands_separators():
+    raw = "總成本 2251480 元，缺口 NT$951480，月付 10081元，負擔比 18.3%，2028 年入學，已寫 NT$960,000。"
+    assert ex.format_amounts(raw) == (
+        "總成本 2,251,480 元，缺口 NT$951,480，月付 10,081元，負擔比 18.3%，2028 年入學，已寫 NT$960,000。")
+
+
+def test_llm_text_is_returned_with_separators(monkeypatch):
+    async def fake(history):
+        return "資金缺口 766465 元，攤還月付約 8086 元，負擔比 14.7%。", True
+
+    monkeypatch.delenv("C_EXPLAIN", raising=False)
+    monkeypatch.setenv("C_LLM", "gemini")
+    monkeypatch.setattr(ex, "_ask_gemini", fake)
+    res = asyncio.run(ex.explain(payload()))
+    assert res["text"] == "資金缺口 766,465 元，攤還月付約 8,086 元，負擔比 14.7%。"

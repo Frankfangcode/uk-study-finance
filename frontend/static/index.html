@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留學財務長 AI</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">留</span>
+    <div>
+      <h1><b>留學財務長</b> AI</h1>
+      <p class="sub">選校 · 資金缺口 · 貸款 · 金融工具 · 合規審查，一次規劃</p>
+    </div>
+  </div>
+  <div class="plan-meta">
+    <span id="plan-chip" class="chip muted">尚未建立規劃</span>
+    <span id="rev-chip" class="chip muted" hidden></span>
+    <span class="chip ai">AI 產生內容</span>
+  </div>
+</header>
+
+<div id="agents-bar" class="agents-bar" aria-label="各 Agent 連線狀態"></div>
+
+<main class="layout">
+  <!-- 左：授權與畫像 -->
+  <form id="plan-form" class="panel form-panel" autocomplete="off">
+    <section class="step">
+      <h2><span class="num">1</span>授權</h2>
+      <p class="hint">我們只依你同意的等級使用資料，可隨時撤回。</p>
+      <label class="radio-card">
+        <input type="radio" name="consent_level" value="1">
+        <span><b>Level 1 基本</b><small>學業背景與目標，用來選校</small></span>
+      </label>
+      <label class="radio-card">
+        <input type="radio" name="consent_level" value="2" checked>
+        <span><b>Level 2 財務</b><small>另外使用自備款、家庭支援與收入，用來算缺口與貸款</small></span>
+      </label>
+      <label class="check"><input type="checkbox" name="marketing"> 同意接收行銷資訊（不影響試算結果）</label>
+      <label class="check"><input type="checkbox" name="offshore" checked> 我知道說明文字可能由境外 AI 模型產生</label>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>目標</h2>
+      <div class="grid2">
+        <label>目標國家
+          <select name="country"><option value="UK">英國</option></select>
+        </label>
+        <label>學位
+          <select name="degree"><option value="master">碩士</option><option value="phd">博士</option></select>
+        </label>
+        <label>領域
+          <select name="field">
+            <option value="data science">資料科學</option>
+            <option value="computer science">資訊</option>
+            <option value="business analytics">商業分析</option>
+          </select>
+        </label>
+        <label>入學年月
+          <input type="month" name="intake" value="2028-09">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" name="exclude_london" checked> 不考慮倫敦</label>
+      <details>
+        <summary>學業背景（選填）</summary>
+        <div class="grid2">
+          <label>就讀學校<input name="university" value="國立政治大學"></label>
+          <label>科系<input name="department" value="資訊科學系"></label>
+          <label>IELTS 分數<input name="ielts" type="number" step="0.5" min="0" max="9" value="6.5"></label>
+          <label>預計畢業<input name="graduation_date" type="month" value="2027-06"></label>
+        </div>
+      </details>
+    </section>
+
+    <section class="step" id="finance-step">
+      <h2><span class="num">3</span>財務 <small class="tag">需要 Level 2</small></h2>
+      <div class="grid2">
+        <label>預算上限（NT$）<input name="budget_cap_twd" type="text" inputmode="numeric" data-money value="2,500,000"></label>
+        <label>自備款（NT$）<input name="own_funds_twd" type="text" inputmode="numeric" data-money placeholder="例：300,000"></label>
+        <label>家庭可支援（NT$）<input name="family_support_twd" type="text" inputmode="numeric" data-money value="1,000,000"></label>
+        <label>家庭年收入
+          <select name="family_income_band">
+            <option value="<=114萬">114 萬以下</option>
+            <option value="<=120萬">114–120 萬</option>
+            <option value=">120萬">120 萬以上</option>
+          </select>
+        </label>
+        <label>預期畢業後月收入（NT$）<input name="expected_monthly_income_twd" type="text" inputmode="numeric" data-money value="55,000"></label>
+        <label>台幣額外支出（機票、行前）<input name="twd_expenses_twd" type="text" inputmode="numeric" data-money value="60,000"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="other_unsecured_debt"> 已有其他無擔保負債</label>
+      <p class="hint">自備款可以先留空，看系統如何追問。</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>支付習慣 <small class="tag">給產品比較</small></h2>
+      <div class="grid2">
+        <label>目前持卡數<input name="cards_held" type="number" min="0" value="0"></label>
+        <label>年齡<input name="age" type="number" min="15" value="21"></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" id="submit-btn" class="primary">開始規劃</button>
+      <button type="button" id="reset-btn" class="ghost" hidden>重新開始一份規劃</button>
+    </div>
+  </form>
+
+  <!-- 右：進度與報告 -->
+  <div class="right">
+    <section class="glass-panel" id="progress-panel">
+      <div class="panel-head">
+        <div><div class="eyebrow">Orchestration</div><h2>規劃進度</h2></div>
+        <span id="rerun-note" class="hint"></span>
+      </div>
+      <ol id="timeline" class="timeline"></ol>
+      <div id="ask-card" class="ask-card" hidden></div>
+    </section>
+
+    <section id="report" class="report" hidden></section>
+
+    <section id="empty" class="panel empty">
+      <div class="orb-illus" aria-hidden="true"></div>
+      <div class="eyebrow">Study-abroad CFO</div>
+      <h2>一次填寫，算清楚出國要花多少</h2>
+      <p>在左邊填好授權與條件，按「開始規劃」。系統會依序派工給選校（B）、資金（C）、產品比較（D），最後由合規（E）審查通過才呈現。</p>
+      <p class="hint">已經有結果後，修改條件再送出，會產生新版本，而且只重跑受影響的 Agent。</p>
+      <div class="empty-steps"><span>B 選校獎學金</span><span>C 資金缺口與貸款</span><span>D 金融工具比較</span><span>E 合規審查</span></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  課程專題示範系統：本結果僅供參考，實際核貸以銀行審核為準。標「示意」的資料不是真實產品或真實審查。
+</footer>
+
+<script src="/static/app.js" type="module"></script>
+</body>
+</html>
