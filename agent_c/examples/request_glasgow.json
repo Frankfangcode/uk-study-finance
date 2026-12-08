@@ -1,0 +1,29 @@
+{
+  "_comment": "B 的真實格拉斯哥資料（HW2 B 分頁附錄）；故意缺 own_funds_twd，用來示範 input-required",
+  "plan_id": "plan_20261202_009",
+  "revision": 1,
+  "consent_level": 2,
+  "fx_snapshot_id": "fx_20261202_1000",
+  "profile": {
+    "family_support_twd": 1000000,
+    "family_income_band": "<=114萬",
+    "expected_monthly_income_twd": 55000,
+    "degree": "master"
+  },
+  "twd_expenses_twd": 60000,
+  "programs": [{
+    "program_id": "uk-gla-msc-ds",
+    "university": "University of Glasgow", "program": "MSc Data Science",
+    "city": "Glasgow", "in_london": false, "tier": "reach",
+    "course_start": "2028-09", "course_end": "2029-09", "duration_months": 12,
+    "costs": {
+      "tuition": {"amount": 34815, "currency": "GBP", "academic_year": "2027/28", "deposit": 2000, "status": "verified",
+                  "source_url": "https://www.gla.ac.uk/postgraduate/taught/datascience/", "updated_at": "2026-10-27"},
+      "living": {"monthly": 1171, "months": 12, "currency": "GBP", "status": "verified",
+                 "source_url": "https://www.gov.uk/student-visa/money", "updated_at": "2026-10-27"},
+      "visa_fee": {"amount": 558, "currency": "GBP", "status": "verified"},
+      "health_surcharge": {"amount": 1164, "currency": "GBP", "status": "computed"}
+    },
+    "scholarships": [{"id": "chevening", "eligibility": "not_eligible", "amount_total_est": null}]
+  }]
+}
