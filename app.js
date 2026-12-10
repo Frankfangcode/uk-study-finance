@@ -368,7 +368,6 @@
         " " + money(award.amount_gbp, "GBP") + " " + esc(award.type) + '<div class="src">' + link(award.source.url, "來源") + " · " + esc(award.stack_note) + "</div></li>";
     }).join("") : "<li>這個示例還沒有已核對的獎學金，所以不顯示 0 元。</li>";
     $("page-a").innerHTML =
-      '<div class="kicker">模組 A · 陳致安 · 彙整，不代替審查放行</div>' +
       "<h2>" + esc(programme.school_name_zh) + " · " + esc(programme.program_name_zh) + "</h2>" +
       '<p class="lede">下面這頁把學程、費用、試算、付不付得了、以及審查狀態放在一起。確定總額只有在必要項目都有金額、而且 E 沒有退修時才會出現。</p>' +
       '<div class="' + verdictClass(review.verdict) + '">審查：' + esc(review.verdict) + "。正式 Demo：" + esc(review.formal_demo) + "。" + esc(review.note) + "</div>" +
@@ -413,7 +412,6 @@
     }).join("") : "<li>" + esc(programme.scholarship_note || "尚無已核對獎學金。") + "</li>";
     var lengthTag = programme.course_length_mapping === "假設" ? '<span class="tag assumption">假設</span>' : '<span class="tag sourced">學程頁</span>';
     $("page-b").innerHTML =
-      '<div class="kicker">模組 B · 曾尉庭 · 學程、學費、訂金、獎學金</div>' +
       "<h2>先選一個英國示例</h2>" +
       '<p class="lede">這兩個學程的學費和訂金來自校方頁面。訂金會抵學費，不是第三筆成本。獎學金在你確認獲獎之前，不會拿去填缺口。</p>' +
       '<div class="grid-2" style="margin:16px 0">' + cards + "</div>" +
@@ -659,7 +657,6 @@
     var body = dState.tab === "cards" ? renderDCards() : dState.tab === "fx" ? renderDFx() : renderDInsurance();
     var titles = { cards: "信用卡海外刷卡", fx: "外幣帳戶與多幣別帳戶", insurance: "保險類型對照" };
     $("page-d").innerHTML =
-      '<div class="kicker">模組 D · 方澤享 · 金融工具比較</div>' +
       "<h2>" + titles[dState.tab] + "</h2>" + dTabs() + (dState.tab === "insurance" ? "" : dDisclaimer()) + body;
   }
 
@@ -674,7 +671,7 @@
     }
     var ref = model.tuitionPay.reference_only[0];
     $("page-d").innerHTML =
-      '<div class="kicker">模組 D · 方澤享 · 先看收不收，再看有沒有報價</div>' + dTabs() +
+      dTabs() +
       "<h2>訂金和學費分開付</h2>" +
       '<p class="lede">比較用的是 C 算出的待付金額，不是把訂金再加進學費。沒有來源的手續費維持 null，這頁不選出最便宜的管道。</p>' +
       '<div class="banner">' + esc(model.tuitionPay.message) + "。最低成本：沒有。</div>" +
@@ -701,7 +698,6 @@
     var verdict = model.ok ? model.review : { verdict: "退修", formal_demo: "尚未放行", note: model.error, pending: [], blockers: [] };
     var pending = model.ok ? model.review.pending.map(esc).join("、") : "";
     $("page-e").innerHTML =
-      '<div class="kicker">模組 E · 何則文 · 來源、待確認、放行檢查</div>' +
       "<h2>學生畫面只留下查得到的數字</h2>" +
       '<div class="' + verdictClass(verdict.verdict) + '">這份試算：' + esc(verdict.verdict) + "。正式 Demo：" + esc(verdict.formal_demo) + "。" + esc(verdict.note || "") + "</div>" +
       (pending ? '<p class="muted">待確認的費用代號：' + pending + "。這些存在時，不能把已知小計說成完整總額。</p>" : "") +

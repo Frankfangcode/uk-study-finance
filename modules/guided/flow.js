@@ -682,8 +682,7 @@
       var models = state.selected.map(function (key) { return evaluate(state, key); });
       body = state.step === 3 ? renderStep3(state, models) : renderStep4(state, models);
     }
-    return '<div class="kicker">引導流程 · 一步一步算完一份英國碩士財務方案</div>' +
-      stepper(state) + demoBanner(state) + '<div class="g-body">' + body + "</div>" + navButtons(state);
+    return stepper(state) + demoBanner(state) + '<div class="g-body">' + body + "</div>" + navButtons(state);
   }
 
   // ---------- 操作 ----------
