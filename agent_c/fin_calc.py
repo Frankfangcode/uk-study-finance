@@ -217,11 +217,11 @@ def loan_match(
         if degree not in p["degrees"]:
             reasons.append(f"不適用學位別 {degree}")
         inc_cap = p.get("family_income_cap")
-        if inc_cap is not None and siblings_abroad < 2:
-            if family_income_twd is None:
-                reasons.append("缺家庭年收入，無法判斷資格")
-            elif family_income_twd > inc_cap:
-                reasons.append(f"家庭年收入超過 {inc_cap:,} 元")
+        # 家庭年收入沒填時照樣列出（與網站版相同），在 notes 提醒資格與補貼待確認；
+        # 只有確定超過上限（且不是 2 人以上同時出國）才排除。
+        if inc_cap is not None and siblings_abroad < 2 and family_income_twd is not None \
+                and family_income_twd > inc_cap:
+            reasons.append(f"家庭年收入超過 {inc_cap:,} 元")
         if reasons:
             excluded.append({"loan_id": p["loan_id"], "reasons": reasons})
         else:
@@ -234,6 +234,8 @@ def loan_match(
         max_amount = min(loan_amount, cap)
         amount = compare_amount
         notes = []
+        if p.get("family_income_cap") is not None and family_income_twd is None and siblings_abroad < 2:
+            notes.append("家庭年收入沒填：資格與寬限期補貼待確認，補貼先以 0 計")
         if loan_amount > cap:
             notes.append(f"缺口超過額度上限 {cap:,} 元，只靠這個方案時不足 {int(loan_amount - cap):,} 元需另行籌措")
         fy_cap = p.get("first_year_cap_by_degree", {}).get(degree)
