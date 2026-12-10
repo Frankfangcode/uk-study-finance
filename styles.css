@@ -46,6 +46,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 @keyframes drift2 { to { transform: translate(50px, -50px) scale(.94); } }
 @keyframes drift3 { to { transform: translate(40px, -30px) scale(1.1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* 讓分頁膠囊的海軍藍漸層可以淡入淡出（漸層本身不能做 transition，改成轉場一個 0–1 的數字） */
+@property --on { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 /* ───── 頂欄（毛玻璃）：分頁置中，平常只有圖示，目前那頁展開成海軍藍膠囊並顯示名稱 ───── */
 .topbar {
@@ -79,12 +82,16 @@ nav::-webkit-scrollbar { display: none; }
   display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; overflow: hidden;
   max-width: 44px; height: 42px; padding: 0 12px; border-radius: 999px;
   font-size: 14px; font-weight: 600; letter-spacing: .02em;
-  color: transparent; background: transparent;
-  transition: max-width .4s cubic-bezier(.2, .8, .2, 1), background .25s, color .25s;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  color: rgb(255 255 255 / var(--on));
+  background-color: transparent;
+  background-image: radial-gradient(140% 140% at 85% 10%, rgb(61 107 168 / var(--on)) 0%, rgb(30 58 95 / var(--on)) 60%, rgb(17 36 61 / var(--on)) 100%);
+  box-shadow: 0 0 0 transparent;
+  transition: max-width .5s var(--ease), padding .5s var(--ease), --on .45s ease, background-color .3s ease, box-shadow .45s ease;
 }
 .nav-btn::before {
   content: ""; flex: none; width: 20px; height: 20px; background: var(--muted);
-  -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; transition: background .25s;
+  -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; transition: background-color .45s ease;
 }
 .nav-btn[data-page="g"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='19' r='2.5'/%3E%3Ccircle cx='18' cy='5' r='2.5'/%3E%3Cpath d='M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='19' r='2.5'/%3E%3Ccircle cx='18' cy='5' r='2.5'/%3E%3Cpath d='M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5'/%3E%3C/svg%3E"); }
 .nav-btn[data-page="a"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 7.5l9 4.5 9-4.5z'/%3E%3Cpath d='m3 12 9 4.5 9-4.5'/%3E%3Cpath d='m3 16.5 9 4.5 9-4.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 7.5l9 4.5 9-4.5z'/%3E%3Cpath d='m3 12 9 4.5 9-4.5'/%3E%3Cpath d='m3 16.5 9 4.5 9-4.5'/%3E%3C/svg%3E"); }
@@ -93,18 +100,18 @@ nav::-webkit-scrollbar { display: none; }
 .nav-btn[data-page="d"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.5'/%3E%3Cpath d='M2.5 10h19'/%3E%3Cpath d='M6.5 15h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.5'/%3E%3Cpath d='M2.5 10h19'/%3E%3Cpath d='M6.5 15h4'/%3E%3C/svg%3E"); }
 .nav-btn[data-page="e"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z'/%3E%3Cpath d='m8.8 12 2.2 2.2 4.3-4.4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z'/%3E%3Cpath d='m8.8 12 2.2 2.2 4.3-4.4'/%3E%3C/svg%3E"); }
 .nav-btn[data-page="ai"]::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3.5 11.6 8a3 3 0 0 0 1.9 1.9L18 11.5l-4.5 1.6a3 3 0 0 0-1.9 1.9L10 19.5 8.4 15a3 3 0 0 0-1.9-1.9L2 11.5l4.5-1.6A3 3 0 0 0 8.4 8z'/%3E%3Cpath d='M19 3v4M17 5h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3.5 11.6 8a3 3 0 0 0 1.9 1.9L18 11.5l-4.5 1.6a3 3 0 0 0-1.9 1.9L10 19.5 8.4 15a3 3 0 0 0-1.9-1.9L2 11.5l4.5-1.6A3 3 0 0 0 8.4 8z'/%3E%3Cpath d='M19 3v4M17 5h4'/%3E%3C/svg%3E"); }
-.nav-btn:hover { background: rgba(255, 255, 255, .7); }
+.nav-btn:not([aria-current="page"]):hover { background-color: rgba(255, 255, 255, .7); }
 .nav-btn:hover::before { background: var(--dark); }
 .nav-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 .nav-btn[aria-current="page"] {
-  max-width: 240px; padding: 0 18px 0 14px; color: #fff; background: var(--navy-grad-sm);
+  --on: 1; max-width: var(--full, 240px); padding: 0 18px 0 14px;
   box-shadow: 3px 3px 8px rgba(30, 58, 95, .3), -3px -3px 7px var(--sh-l), inset 0 1px 0 rgba(255, 255, 255, .18);
 }
 .nav-btn[aria-current="page"]::before { background: var(--gold-glow); }
 
 /* ───── 版面與文字 ───── */
 main { max-width: 1160px; margin: 0 auto; padding: 30px 24px 72px; }
-main > section:not(.hidden) { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+main > section:not(.hidden) { animation: fade-in .4s ease both; }
 .kicker { color: var(--brand-2); font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 h2 { font-size: 30px; line-height: 1.25; margin: 6px 0 10px; font-weight: 600; color: var(--dark); letter-spacing: .01em; }
 h3 { font-size: 17px; margin: 0 0 8px; font-weight: 600; color: var(--dark); }
