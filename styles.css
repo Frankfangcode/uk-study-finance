@@ -327,12 +327,14 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px clamp(120px, 16vw, 1
 .buddy-figure {
   position: relative; display: block; width: 100%; pointer-events: none;
   translate: var(--buddy-x, 0px) var(--buddy-y, 0px); transition: translate .2s ease-out;
-  animation: buddy-float 4.6s ease-in-out infinite;
 }
-.buddy-figure img, .buddy-canvas { display: block; width: 100%; height: auto; scale: 1.13; }
-.buddy-canvas { position: absolute; inset: 0; }
+.buddy-figure img {
+  display: block; width: 100%; height: auto;
+  transform: perspective(400px) rotateY(var(--buddy-yaw, 0deg)) rotateX(var(--buddy-pitch, 0deg));
+  transition: transform .22s ease-out;
+}
+.buddy-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; scale: 1.12; }
 .buddy-figure.has-3d img { visibility: hidden; }
-@keyframes buddy-float { 50% { transform: translateY(-9px) rotate(-3deg); } }
 .buddy-controls { position: absolute; right: 0; bottom: 100%; display: flex; gap: 6px; z-index: 1; pointer-events: auto; }
 .buddy-controls button, .buddy-recall {
   cursor: pointer; border-radius: 6px; font-weight: 900;

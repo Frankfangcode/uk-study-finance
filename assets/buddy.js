@@ -12,7 +12,12 @@
   var dialogue = $("#buddy-dialogue");
   var tip = $("#buddy-tip");
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var turn = typeof window.mountBuddy3D === "function" ? window.mountBuddy3D(figure) : null;
+  var model = typeof window.mountBuddy3D === "function" ? window.mountBuddy3D(figure) : null;
+  function turn(x, y) {
+    if (model) model.turn(x, y);
+    figure.style.setProperty("--buddy-yaw", x * 18 + "deg");
+    figure.style.setProperty("--buddy-pitch", y * 14 + "deg");
+  }
 
   // 依目前分頁給提示；沒對到的分頁用通用提示。
   var tips = {
@@ -108,12 +113,12 @@
     var rect = button.getBoundingClientRect();
     var x = (event.clientX - rect.left) / rect.width - 0.5;
     var y = (event.clientY - rect.top) / rect.height - 0.5;
-    if (turn) turn(x * 1.25, y * 0.8);
+    turn(x * 1.25, y * 0.8);
     figure.style.setProperty("--buddy-x", x * 9 + "px");
     figure.style.setProperty("--buddy-y", y * 7 + "px");
   });
   button.addEventListener("pointerleave", function () {
-    if (turn) turn(0, 0);
+    turn(0, 0);
     figure.style.removeProperty("--buddy-x");
     figure.style.removeProperty("--buddy-y");
   });
@@ -125,13 +130,14 @@
   }
 
   function react(shouldTurn) {
+    if (model) model.react();
     if (reaction) reaction.cancel();
     if (!figure.animate) return;
     if (reduced) {
       reaction = figure.animate([{ opacity: 0.68 }, { opacity: 1 }], 220);
       return;
     }
-    if (turn && shouldTurn) {
+    if (shouldTurn) {
       clearTimeout(turnTimer);
       turn(0.36, -0.16);
       turnTimer = setTimeout(function () { turn(0, 0); }, 260);
@@ -140,7 +146,7 @@
     reaction = figure.animate([
       { transform: resting },
       { transform: "scale(1.07, .91)", offset: 0.18 },
-      { transform: "translateY(-22px) rotate(-6deg) scale(.96, 1.06)", offset: 0.53 },
+      { transform: "translateY(-12px) rotate(-3deg) scale(.99, 1.03)", offset: 0.53 },
       { transform: "scale(1.04, .96)", offset: 0.84 },
       { transform: resting },
     ], { duration: 520, easing: "ease-in-out" });

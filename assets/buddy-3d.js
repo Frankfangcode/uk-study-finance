@@ -5,6 +5,7 @@
 precision highp float;
 uniform vec2 uSize;
 uniform vec2 uTurn;
+uniform vec3 uExpression;
 
 mat2 spin(float a) {
   float c = cos(a), s = sin(a);
@@ -43,10 +44,13 @@ vec2 scene(vec3 p) {
   float chest = oval(p - vec3(0.0, -.45, -.1), vec3(.47, .36, .35));
   float paws = min(oval(p - vec3(-.23, -.64, .18), vec3(.18, .146, .23)),
                    oval(p - vec3(.23, -.64, .18), vec3(.18, .146, .23)));
-  vec3 curl = p - vec3(-.57, -.33, -.25);
+  vec3 tailPoint = p - vec3(-.29, -.54, -.26);
+  tailPoint.xz = spin(uExpression.y) * tailPoint.xz;
+  tailPoint += vec3(-.29, -.54, -.26);
+  vec3 curl = tailPoint - vec3(-.57, -.33, -.25);
   float coil = length(vec2(length(curl.xy) - .195, curl.z)) - .091;
   coil = max(coil, -curl.y - .13);
-  float tail = merge(coil, strand(p, vec3(-.29, -.54, -.26), vec3(-.61, -.46, -.25), .094), .084);
+  float tail = merge(coil, strand(tailPoint, vec3(-.29, -.54, -.26), vec3(-.61, -.46, -.25), .094), .084);
   float body = merge(merge(head, chest, .16), merge(paws, tail, .055), .082);
   vec2 hit = vec2(body, 1.0);
 
@@ -70,10 +74,10 @@ vec2 scene(vec3 p) {
 vec3 face(vec3 p, vec3 color, vec3 ink) {
   if (p.z < .29) return color;
   vec2 eye = spin(.14) * vec2(abs(p.x) - .224, p.y - .020);
-  float lid = length(eye / vec2(.067, .057)) + .22 * abs(eye.x) / .067;
+  float lid = length(eye / vec2(.067, mix(.008, .057, uExpression.x))) + .22 * abs(eye.x) / .067;
   float eyes = 1.0 - smoothstep(.89, 1.05, lid);
   vec2 glint = p.xy - vec2(p.x < 0.0 ? -.244 : .204, .036);
-  float catchlight = (1.0 - smoothstep(.006, .013, length(glint))) * eyes;
+  float catchlight = (1.0 - smoothstep(.006, .013, length(glint))) * eyes * uExpression.x;
 
   vec2 snout = p.xy - vec2(0.0, -.099);
   float noseWidth = mix(.043, .071, smoothstep(-.031, .024, snout.y));
@@ -83,7 +87,12 @@ vec3 face(vec3 p, vec3 color, vec3 ink) {
                   strand(mouth, vec3(.043, -.196, 0.0), vec3(.085, -.188, 0.0), .008));
   lip = min(lip, strand(mouth, vec3(0.0, -.132, 0.0), vec3(0.0, -.169, 0.0), .008));
   float mouthMask = 1.0 - smoothstep(-.003, .007, lip);
-  color = mix(color, ink, max(max(eyes, nose), mouthMask));
+  vec2 openMouth = p.xy - vec2(0.0, -.192);
+  float opening = 1.0 - smoothstep(.87, 1.03, length(openMouth / vec2(.085, .024 + .045 * uExpression.z)));
+  float talking = smoothstep(.05, .32, uExpression.z);
+  color = mix(color, ink, max(max(eyes, nose), mix(mouthMask, opening, talking)));
+  float tongue = 1.0 - smoothstep(.80, 1.05, length((openMouth + vec2(0.0, .028)) / vec2(.054, .027)));
+  color = mix(color, vec3(.90, .46, .42), tongue * opening * talking);
   return mix(color, vec3(1.0, .96, .87), catchlight);
 }
 void main() {
@@ -150,7 +159,7 @@ void main() {
   function mountBuddy3D(figure) {
   const canvas = document.createElement("canvas");
   canvas.className = "buddy-canvas";
-  canvas.width = canvas.height = 228;
+  canvas.width = canvas.height = 288;
   const gl = canvas.getContext("webgl", { alpha: true, powerPreference: "low-power" });
   if (!gl) return null;
 
@@ -175,37 +184,65 @@ void main() {
   const point = gl.getAttribLocation(program, "aPoint");
   gl.enableVertexAttribArray(point);
   gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
-  const turn = gl.getUniformLocation(program, "uTurn");
+  const camera = gl.getUniformLocation(program, "uTurn");
+  const expression = gl.getUniformLocation(program, "uExpression");
   gl.uniform2f(gl.getUniformLocation(program, "uSize"), canvas.width, canvas.height);
 
   let frame = 0;
   let targetX = 0, targetY = 0;
   let yaw = 0, pitch = 0;
-  function draw() {
+  let reactionStart = -1000, blinkStart = -1000;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function draw(now) {
     frame = 0;
+    const reactionTime = now - reactionStart;
+    const blinkTime = now - blinkStart;
+    const reacting = reactionTime < 820;
+    const blinking = blinkTime < 145;
+    const envelope = reacting ? Math.sin(Math.PI * reactionTime / 820) : 0;
+    const wag = Math.sin(reactionTime / 43) * envelope * .72;
+    const talk = Math.abs(Math.sin(reactionTime / 79)) * envelope;
+    const eyelids = blinking ? 1 - Math.sin(Math.PI * blinkTime / 145) * .98 : 1;
+
     yaw += (targetX - yaw) * .24;
     pitch += (targetY - pitch) * .24;
-    gl.uniform2f(turn, yaw - .16, pitch + .10);
+    gl.uniform2f(camera, yaw - .16, pitch + .10 + envelope * .095);
+    gl.uniform3f(expression, eyelids, wag, talk);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (Math.abs(yaw - targetX) + Math.abs(pitch - targetY) > .004) {
+    if (reacting || blinking || Math.abs(yaw - targetX) + Math.abs(pitch - targetY) > .004) {
       frame = requestAnimationFrame(draw);
     }
   }
+  function scheduleDraw() {
+    if (!frame && canvas.isConnected) frame = requestAnimationFrame(draw);
+  }
 
+  const blinkTimer = setInterval(() => {
+    if (reduced.matches || document.hidden || figure.closest("[hidden]")) return;
+    blinkStart = performance.now();
+    scheduleDraw();
+  }, 4600);
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(frame);
+    clearInterval(blinkTimer);
     canvas.remove();
     figure.classList.remove("has-3d");
   }, { once: true });
-  draw();
+  draw(performance.now());
   figure.append(canvas);
   figure.classList.add("has-3d");
 
-  return (x, y) => {
-    if (!canvas.isConnected) return;
-    targetX = x;
-    targetY = y;
-    if (!frame) frame = requestAnimationFrame(draw);
+  return {
+    turn(x, y) {
+      targetX = x;
+      targetY = y;
+      scheduleDraw();
+    },
+    react() {
+      if (reduced.matches) return;
+      reactionStart = blinkStart = performance.now();
+      scheduleDraw();
+    },
   };
 }
   root.mountBuddy3D = mountBuddy3D;
