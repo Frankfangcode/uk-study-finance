@@ -898,6 +898,10 @@ require("./c-loan.js");
 console.log("");
 require("./c-agentc.js");
 
+// C 的 fin-calc 工具層與固定 7 步流程（照 agent_c 的 MCP 框架；含 HW2 計算範例逐格核對）在 tests/c-tools.js。
+console.log("");
+require("./c-tools.js");
+
 // 引導流程的驗收在 tests/guided-flow.js，同樣從這裡載入。
 console.log("");
 require("./guided-flow.js");

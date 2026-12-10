@@ -9,11 +9,11 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./base.js"), require("../modules/c/engine.js"));
+    module.exports = factory(require("./base.js"), require("../modules/c/engine.js"), require("../modules/c/pipeline.js"));
   } else {
-    root.CostAgent = factory(root.AgentBase, root.CModule);
+    root.CostAgent = factory(root.AgentBase, root.CModule, root.CPipeline);
   }
-})(typeof globalThis !== "undefined" ? globalThis : this, function (Base, C) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Base, C, P) {
   "use strict";
 
   var twd = Base.twd;
@@ -59,6 +59,37 @@
     PLAN_CONFIRMED_KEYS.forEach(function (k) { if (copy.plan && k in copy.plan) copy.plan[k] = null; });
     SCENARIO_CONFIRMED_KEYS.forEach(function (k) { if (copy.scenario && k in copy.scenario) copy.scenario[k] = null; });
     return copy;
+  }
+
+  // 規則模板的結果要固定：產生時間取快照的發布時間，不用當下時鐘。
+  function generatedAt(entries) {
+    var times = entries.map(function (e) { return e.published.snapshot && e.published.snapshot.published_at; }).filter(Boolean).sort();
+    return times.length ? times[times.length - 1] : null;
+  }
+
+  // 工具層結果的說明：貸款方案排序、負擔比燈號、結匯申報。沒放行的學校只寫還缺什麼。
+  function toolText(entry, school) {
+    var name = entry.school;
+    var parts = [];
+    if (school.status !== "ok") {
+      var missing = (school.missing_fields || []).map(function (m) { return m.label; });
+      parts.push(name + "的貸款比較：" + NOT_FINAL + "（" + (missing.length ? "還缺 " + missing.join("、") : school.note) + "）。");
+    } else if (school.loans.length) {
+      var list = school.loans.map(function (o) {
+        var d = o.stress ? o.stress.dsr : o.dsr;
+        return o.rank + ". " + o.name + " 借 " + twd(o.loan_amount) + "、攤還月付 " + twd(o.monthly) +
+          (o.stress ? "（利率只有下限，保守月付 " + twd(o.stress.monthly) + "）" : "") +
+          "、學生總利息 " + twd(o.stress ? o.stress.total_interest_student : o.total_interest_student) +
+          (d.dsr === null ? "、負擔比無法判斷" : "、負擔比 " + Base.pct(d.dsr * 100) + "（" + d.label + "）");
+      });
+      parts.push(name + "的貸款方案（依學生總利息排序，不保證核貸）：" + list.join("；") + "。");
+    } else {
+      parts.push(name + "：可用資金足以支應，不需要貸款。");
+    }
+    if (school.fx_settlement && school.fx_settlement.needs_declaration) {
+      parts.push("學費一次結匯約 " + twd(school.fx_settlement.suggested_amount_twd) + "，達申報門檻：要填外匯收支申報書，不得拆單規避申報。");
+    }
+    return parts.join("");
   }
 
   function compute(ctx) {
@@ -186,6 +217,37 @@
         );
       }
     });
+
+    // 固定 7 步流程（照 agent_c）：把已發布的方案交給 CPipeline，經 fin-calc 工具層算出共用信封。
+    // E 沒有 PASS 的學校帶 hold，流程只回 insufficient，不出確定值。
+    var entries = keys.filter(function (key) { return data.plans[key] && data.plans[key].ok; }).map(function (key) {
+      return { key: key, published: snapshots[key], released: data.plans[key].released, hold: data.plans[key].release_note };
+    });
+    if (entries.length) {
+      var run = P.runC(P.requestFromPublished(entries, {
+        plan_id: "plan-" + keys.join("-"),
+        livingMonths: Base.isNum(profile.livingMonths) ? profile.livingMonths : null,
+      }), { now: ctx.now || generatedAt(entries) });
+      data.c_state = run.state;
+      data.envelope = run.envelope || null;
+      if (run.envelope) {
+        run.envelope.payload.schools.forEach(function (school) {
+          var entry = data.plans[school.school_id];
+          if (!entry) return;
+          entry.c_result = school;
+          // 工具層和 team 計算器各算一次總成本，兩邊要對得上（差 1 元以內是捨入）。
+          if (school.status === "ok") {
+            entry.tools_check = {
+              total_cost_twd: school.total_cost_twd,
+              plan_total_twd: entry.plan.finalTotal,
+              consistent: Math.abs(school.total_cost_twd - entry.plan.finalTotal) <= 1,
+            };
+          }
+          facts.plans[school.school_id] = entry.released ? entry : hideConfirmed(entry);
+          text.push(toolText(entry, school));
+        });
+      }
+    }
 
     return {
       data: data,

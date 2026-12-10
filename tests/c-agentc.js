@@ -36,7 +36,7 @@ check("攤還：寬限期只繳息，之後本息平均攤還；總利息是兩�
   var s = C.amortize(1000000, 0.02835, 36, 108, 0.03085);
   assert.strictEqual(s.graceMonthly, 2570.83);
   assert.strictEqual(s.monthly, C.monthlyPayment(1000000, 0.02835, 108));
-  assert.strictEqual(s.graceInterestTotal, Math.round(2570.83 * 36 * 100) / 100);
+  assert.strictEqual(s.graceInterestTotal, 92550); // 1,000,000 × 3.085% ÷ 12 × 36，用未捨入的月息算
   assert.strictEqual(s.totalInterest, Math.round((s.graceInterestTotal + s.amortizeInterestTotal) * 100) / 100);
 });
 

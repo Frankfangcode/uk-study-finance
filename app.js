@@ -4,6 +4,8 @@
   var A = window.AModule;
   var B = window.BModule;
   var C = window.CModule;
+  var CTools = window.CTools;
+  var CPipeline = window.CPipeline;
   var D = window.DModule;
   var P = window.DProducts;
   var E = window.EModule;
@@ -448,7 +450,7 @@
   function dsrTag(d) {
     if (!d) return "";
     var cls = d.light === "green" ? "ok" : d.light === "yellow" ? "pending" : d.light === "red" ? "bad" : "";
-    return '<span class="tag ' + cls + '" title="' + esc(d.advice) + '">' + esc(d.label) + "</span>";
+    return '<span class="tag ' + cls + '" title="' + esc(d.advice || d.note || "") + '">' + esc(d.label) + "</span>";
   }
 
   // 費用代號 → 左邊要改的欄位。
@@ -523,9 +525,24 @@
     var gbp = plan.deposit && plan.deposit.balanceDue !== null && plan.deposit.balanceDue !== undefined
       ? plan.deposit.balanceDue
       : programme && programme.tuition ? programme.tuition.amount : null;
-    var st = C.fxSettlement(gbp, plan.fxRate);
-    if (!st || !st.needsDeclaration) return "";
-    return '<p class="fine"><span class="tag pending">結匯申報</span> 學費一次匯約 ' + money(st.amountTwd) + "，達申報門檻。" + esc(st.note) + "</p>";
+    if (gbp === null || gbp === undefined || !plan.fxRate) return "";
+    var st = CTools.callTool("C", "fx_settlement", { tuition_foreign: gbp, fx: plan.fxRate });
+    if (!st.needs_declaration) return "";
+    return '<p class="fine"><span class="tag pending">結匯申報</span> 學費一次匯約 ' + money(st.suggested_amount_twd) + "，達申報門檻。" + esc(st.note) + "</p>";
+  }
+
+  // 照 fin-calc 工具層的介面呼叫（同 agent_c 的 MCP 工具）：頁面只是呼叫者「C」，不自己算。
+  function cTool(name, args) {
+    return CTools.callTool("C", name, args);
+  }
+
+  function pageRateOverrides() {
+    return {
+      annual_rate: numOrNull($("rate").value),
+      grace_rate: numOrNull($("grace-rate").value),
+      amortize_months: numOrNull($("term").value),
+      grace_months: numOrNull($("grace").value),
+    };
   }
 
   function loanCompareCard(model) {
@@ -544,37 +561,93 @@
     if (amount === null) {
       return head + '<p class="muted">E 審查放行後才比較貸款方案。</p></article>';
     }
-    var cmp = C.compareLoans({
-      amountTwd: amount,
-      moe: pageLoanInput(),
-      courseMonths: numOrNull($("course-months").value),
-      incomeMonthly: plan.incomeMonthly,
+    if (!(amount > 0)) return head + '<p class="muted">沒有資金缺口，不需要貸款。</p></article>';
+    var cmp = cTool("loan_match", {
+      loan_amount: amount,
+      degree: "master",
+      family_income_twd: numOrNull($("family-income").value),
+      duration_months: numOrNull($("course-months").value),
+      monthly_income: plan.incomeMonthly,
+      siblings_abroad: $("siblings").checked ? 2 : 0,
+      rate_overrides: pageRateOverrides(),
     });
-    if (!cmp.ok) return head + '<p class="muted">' + esc(cmp.error) + "</p></article>";
     var rows = cmp.options.map(function (o) {
-      var rate = o.rateIsFloor ? pctText(o.rate) + ' 起<div class="src">保守 ' + pctText(o.stress.rate) + "</div>" : pctText(o.graceRate) + "／" + pctText(o.rate);
-      var grace = o.graceMonths > 0 ? money(o.studentGraceMonthly) + '<div class="src">' + esc(o.graceMonths) + " 個月只繳息</div>" : "無寬限期";
+      var rate = o.rate_is_floor ? pctText(o.rate) + ' 起<div class="src">保守 ' + pctText(o.stress.rate) + "</div>" : pctText(o.grace_rate) + "／" + pctText(o.rate);
+      var grace = o.grace_months > 0 ? money(o.student_grace_monthly) + '<div class="src">' + esc(o.grace_months) + " 個月只繳息</div>" : "無寬限期";
       var monthly = money(o.monthly) + (o.stress ? '<div class="src">保守 ' + money(o.stress.monthly) + "</div>" : "");
-      var interest = money(o.totalInterestStudent) + (o.stress ? '<div class="src">保守 ' + money(o.stress.totalInterestStudent) + "</div>" : "");
-      var light = o.stress ? o.stress.dsr : o.dsr;
+      var interest = money(o.total_interest_student) + (o.stress ? '<div class="src">保守 ' + money(o.stress.total_interest_student) + "</div>" : "");
+      var d = o.stress ? o.stress.dsr : o.dsr;
       var notes = o.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") +
-        '<li>來源：' + link(o.sourceUrl, o.sourceLabel) + "，" + esc(o.consulted) + " 查核。</li>";
-      return "<tr><td>" + esc(o.rank) + '</td><td><span class="line-name">' + esc(o.name) + '</span> <span class="tag">' + esc(o.providerType) + "</span>" +
+        "<li>公式：" + esc(o.formula) + "</li>" +
+        "<li>來源：" + link(o.source_url, o.source_label) + "，" + esc(o.updated_at) + " 查核。</li>";
+      return "<tr><td>" + esc(o.rank) + '</td><td><span class="line-name">' + esc(o.name) + '</span> <span class="tag">' + esc(o.provider_type) + "</span>" +
         '<details class="row-more"><summary title="說明與來源" aria-label="說明與來源">i</summary><ul class="more-list src">' + notes + "</ul></details></td>" +
-        '<td class="num">' + money(o.loanAmount) + (o.shortfall > 0 ? '<div class="src">不足 ' + money(o.shortfall) + "</div>" : "") + "</td>" +
+        '<td class="num">' + money(o.loan_amount) + (o.shortfall_twd > 0 ? '<div class="src">不足 ' + money(o.shortfall_twd) + "</div>" : "") + "</td>" +
         '<td class="num">' + rate + "</td>" +
         '<td class="num">' + grace + "</td>" +
         '<td class="num">' + monthly + "</td>" +
         '<td class="num">' + interest + "</td>" +
-        "<td>" + dsrTag(light) + (light.burdenPercent === null ? "" : '<div class="src">' + (o.stress ? "保守 " : "") + esc(light.burdenPercent) + "%</div>") + "</td></tr>";
+        "<td>" + dsrTag(d) + (d.dsr === null ? "" : '<div class="src">' + (o.stress ? "保守 " : "") + esc(Math.round(d.dsr * 1000) / 10) + "%</div>") + "</td></tr>";
     }).join("");
     var excluded = cmp.excluded.map(function (x) {
       return '<p class="fine"><span class="tag bad">不符資格</span> ' + esc(x.name) + "：" + esc(x.reasons.join("")) + "</p>";
     }).join("");
-    return head + '<p class="fine">' + label + " " + esc(cmp.rankingBasis) + "</p>" + excluded +
+    return head + '<p class="fine">' + label + " " + esc(cmp.ranking_basis) + "</p>" + excluded +
       '<div class="g-scroll scenario-table"><table class="loan-table"><thead><tr><th>#</th><th>方案</th><th class="num">借得</th><th class="num">年利率</th>' +
       '<th class="num">寬限期每月</th><th class="num">攤還月付</th><th class="num">學生總利息</th><th>負擔比</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p class="fine">' + esc(cmp.note) + " 燈號：≤20% 綠、≤30% 黃、其餘紅。</p></article>";
+  }
+
+  // 固定 7 步流程（照 agent_c）跑一次這個方案，得到共用信封；E 沒放行時只回 insufficient。
+  function cEnvelope(model) {
+    var key = (model.programme && model.programme.program_id) || $("preset").value;
+    return CPipeline.runC(CPipeline.requestFromPublished([{
+      key: key,
+      published: model.published,
+      released: !!model.summary.complete,
+      hold: model.scenario.complete ? "E 審查不是 PASS，確定值先不輸出" : null,
+      courseMonths: numOrNull($("course-months").value),
+    }], {
+      plan_id: "plan-" + key,
+      livingMonths: numOrNull($("living-months").value),
+      familyIncomeTwd: numOrNull($("family-income").value),
+      siblingsAbroad: $("siblings").checked ? 2 : 0,
+      loanRateOverrides: pageRateOverrides(),
+    }), { now: model.published.snapshot && model.published.snapshot.published_at });
+  }
+
+  // 每個數字的公式與出處：列出這次用到的 fin-calc 工具。
+  function provenanceCard(model, run) {
+    var school = run.envelope && run.envelope.payload.schools[0];
+    var rows = [];
+    function row(tool, what, formula, src, updated) {
+      rows.push("<tr><td><code>" + esc(tool) + "</code></td><td>" + esc(what) + "</td><td>" + esc(formula) + "</td><td>" +
+        (src ? link(src, "來源") : '<span class="tag assumption">純計算</span>') + (updated ? '<div class="src">' + esc(String(updated).slice(0, 10)) + "</div>" : "") + "</td></tr>");
+    }
+    if (school && school.status === "ok") {
+      var cost = school.cost_breakdown;
+      row("fx_rate", "匯率 " + school.fx.rate, school.fx.fx_snapshot_id ? "快照 " + school.fx.fx_snapshot_id : "學生自填的假設", null, school.fx.as_of);
+      row("cost_calc", "總成本 " + money(cost.total_cost_twd), cost.formula, cost.source_url, cost.updated_at);
+      row("gap_calc", "缺口 " + money(school.gap_twd) + "、建議貸款 " + money(school.loan_amount), school.gap_calc.formula, null, school.gap_calc.updated_at);
+      school.loans.forEach(function (o) {
+        row("loan_match", o.name + " 月付 " + money(o.monthly), o.formula, o.source_url, o.updated_at);
+      });
+      row("scenario_sim", school.scenarios.length + " 個壓力情境", "每個情境以 cost_calc → gap_calc → amortize → dsr 重算", null, null);
+    } else if (school) {
+      rows.push('<tr><td colspan="4">' + esc(school.note) + "</td></tr>");
+    }
+    if (school && school.fx_settlement) {
+      row("fx_settlement", "結匯 " + money(school.fx_settlement.suggested_amount_twd), school.fx_settlement.formula + "。" + school.fx_settlement.basis, null, school.fx_settlement.updated_at);
+    }
+    var check = "";
+    if (school && school.status === "ok" && model.summary.final_total_twd !== null) {
+      var same = Math.abs(school.total_cost_twd - model.summary.final_total_twd) <= 1;
+      check = '<p class="fine">' + (same ? '<span class="tag ok">核對一致</span>' : '<span class="tag bad">核對不一致</span>') +
+        " 工具層 cost_calc 與頁面計算器的總成本" + (same ? "相同（差 1 元以內是捨入）。" : "不同，請回報。") + "</p>";
+    }
+    return '<details class="card more-card"><summary>計算出處（fin-calc 工具）</summary>' +
+      '<p class="fine">照 agent_c 的 MCP 工具介面：每個數字都由唯讀工具算出，附公式與來源。網站沒有真的伺服器，工具在瀏覽器裡執行。</p>' + check +
+      '<div class="g-scroll"><table class="fee-table"><thead><tr><th>工具</th><th>結果</th><th>公式</th><th>出處</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div></details>";
   }
 
   function renderC(model) {
@@ -632,6 +705,7 @@
       lastValue = money(summary.reference_only.gap);
     }
     var shown = scenarioForDisplay(scenario, summary, review);
+    var cRun = cEnvelope(model);
     var jsonTitle = shown === scenario ? "交給 A 的情境 JSON" : "情境 JSON（E 還沒放行，確定值先遮成 null）";
     $("c-results").innerHTML = banner + rejectedNote + loanNotes +
       '<div class="kpis"><div class="kpi"><span>已知小計</span><strong>' + money(summary.known_subtotal_twd) + "</strong></div>" +
@@ -642,7 +716,10 @@
       '<article class="card"><h3>費用明細</h3><p class="fine">' + esc(depositLine) + "</p>" + fxLine(plan) + settlementLine(plan, programme) + loanLine + feeTable(plan) + "</article>" +
       loanCompareCard(model) +
       scenarioSection(model) +
+      provenanceCard(model, cRun) +
       '<details class="card more-card"><summary>' + jsonTitle + '</summary><pre class="json">' + esc(JSON.stringify(shown, null, 2)) + "</pre></details>" +
+      '<details class="card more-card"><summary>共用信封 c_result（' + esc(cRun.state) + (cRun.envelope ? "・" + esc(cRun.envelope.status) : "") + '）</summary><pre class="json">' +
+      esc(JSON.stringify(cRun.envelope || cRun, null, 2)) + "</pre></details>" +
       '<details class="card more-card"><summary>IHS 怎麼算</summary><p class="fine">' + esc(ihs.reason || "") + "</p></details>";
     $("tuition-src").innerHTML = programme && programme._tuitionEdited
       ? "你改過學費，這格改標假設，不再掛校方公布價。"
@@ -661,7 +738,20 @@
   ];
   var fxAssumption = Constants.byId("fx-gbp-twd");
   // 試算輸入留字串，跟 input.value 一樣；空白不會被偷偷補成預設值。
-  var dState = { tab: "pay", amountGbp: "30000", count: "1", fxRate: String(fxAssumption.amount) };
+  // fxRate 為 null 時沿用 C 頁的匯率（含快照），同一次規劃 C、D 用同一份；使用者在 D 頁改了才另算。
+  var dState = { tab: "pay", amountGbp: "30000", count: "1", fxRate: null };
+  function dFxValue() {
+    if (dState.fxRate !== null) return dState.fxRate;
+    var c = $("fx").value;
+    return c === "" ? String(fxAssumption.amount) : c;
+  }
+  function dFxHint() {
+    if (dState.fxRate !== null) return "你在這裡改過，不再跟 C 頁同步。不是即時牌價。";
+    var snap = C.fxSnapshot($("fx-snapshot").value, "GBP");
+    return snap && String(snap.rate) === $("fx").value
+      ? "沿用 C 頁的匯率快照 " + esc(snap.id) + "（示意，不是當天牌價）。"
+      : "沿用 C 頁的匯率假設，不是即時牌價，可以改。";
+  }
 
   function dTabs() {
     return '<div class="subtabs" role="tablist" aria-label="金融工具類別">' + D_TABS.map(function (tab) {
@@ -672,18 +762,18 @@
   }
 
   function dInput() {
-    return { amountGbp: numOrNull(dState.amountGbp), count: numOrNull(dState.count), fxRate: numOrNull(dState.fxRate) };
+    return { amountGbp: numOrNull(dState.amountGbp), count: numOrNull(dState.count), fxRate: numOrNull(dFxValue()) };
   }
 
   function dCalcForm() {
     function field(id, label, hint) {
       return '<div class="field"><label for="d-' + id + '">' + label + '</label><input id="d-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-d-field="' + id +
-        '" value="' + esc(dState[id]) + '" />' + (hint ? '<div class="src">' + hint + "</div>" : "") + "</div>";
+        '" value="' + esc(id === "fxRate" ? dFxValue() : dState[id]) + '" />' + (hint ? '<div class="src">' + hint + "</div>" : "") + "</div>";
     }
     return '<article class="card d-calc"><h3>同條件試算</h3><div class="d-fields">' +
       field("amountGbp", "每筆金額（GBP）", "例如學費 £30,000，或每月生活費。") +
       field("count", "筆數", "學費一次付填 1；每月匯生活費填月數。") +
-      field("fxRate", '匯率 GBP→TWD <span class="tag assumption">假設</span>', "不是即時牌價，可以改。") +
+      field("fxRate", '匯率 GBP→TWD <span class="tag assumption">假設</span>', dFxHint()) +
       '</div><p class="fine">改完按 Tab 或點別處就會重算。每個工具套同一組輸入，照資料順序列出，不排名、不選最划算。</p></article>';
   }
 
@@ -740,7 +830,7 @@
     }).join("");
     return dCalcForm() + (base.ok ? "" : '<div class="banner bad">' + esc(base.error) + "</div>") +
       '<article class="card"><h3>海外刷卡手續費試算</h3><p class="fine">刷卡金額換算 ' + (base.ok ? money(base.totalTwd) : "—") +
-      "（" + esc(dState.amountGbp) + " GBP × " + esc(dState.count) + " 筆 × 匯率 " + esc(dState.fxRate) + "）。手續費＝發卡組織費＋銀行費。回饋另列，不拿來抵手續費。</p>" +
+      "（" + esc(dState.amountGbp) + " GBP × " + esc(dState.count) + " 筆 × 匯率 " + esc(dFxValue()) + "）。手續費＝發卡組織費＋銀行費。回饋另列，不拿來抵手續費。</p>" +
       '<div class="g-scroll"><table><thead><tr><th>卡片</th><th class="num">發卡組織費</th><th class="num">銀行費</th><th class="num">試算費率</th><th class="num">估計手續費</th></tr></thead><tbody>' +
       rows + '</tbody></table></div><p class="fine">發卡組織的結匯匯率不是即時牌價，匯差不在表內。學校收不收信用卡、單筆上限多少，請看「匯款／支付」分頁，並先向發卡行確認額度。</p></article>' +
       '<h3 class="d-sub">各卡費率、回饋與來源</h3><div class="grid-2">' + details + "</div>";

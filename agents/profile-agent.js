@@ -14,12 +14,13 @@
       require("./base.js"),
       require("../modules/a/aggregate.js"),
       require("../modules/b/programmes.js"),
-      require("../modules/guided/flow.js")
+      require("../modules/guided/flow.js"),
+      require("../modules/c/engine.js")
     );
   } else {
-    root.ProfileAgent = factory(root.AgentBase, root.AModule, root.BModule, root.GuidedFlow);
+    root.ProfileAgent = factory(root.AgentBase, root.AModule, root.BModule, root.GuidedFlow, root.CModule);
   }
-})(typeof globalThis !== "undefined" ? globalThis : this, function (Base, A, B, G) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Base, A, B, G, C) {
   "use strict";
 
   var twd = Base.twd;
@@ -51,6 +52,7 @@
       snapshot_id: "snap-agent-" + programme.program_id,
       assumptions: {
         fxRate: v.fxRate,
+        fxSnapshot: C.fxSnapshot(state.profile && state.profile.fxSnapshotId, "GBP"),
         reserveRate: v.reservePct / 100,
         livingMonthlyGbp: v.livingMonthly,
         livingMonths: v.livingMonths,

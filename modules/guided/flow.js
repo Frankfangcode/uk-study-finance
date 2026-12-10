@@ -80,7 +80,7 @@
   }
 
   function createState() {
-    var profile = { fxShockPct: "10" };
+    var profile = { fxShockPct: "10", fxSnapshotId: "" };
     FIELDS.forEach(function (f) { profile[f.id] = f.def || ""; });
     return {
       step: 1,
@@ -212,6 +212,7 @@
       snapshot_id: "snap-guided-" + programme.program_id,
       assumptions: {
         fxRate: v.fxRate,
+        fxSnapshot: C.fxSnapshot(state.profile.fxSnapshotId, "GBP"),
         reserveRate: v.reservePct / 100,
         livingMonthlyGbp: v.livingMonthly,
         livingMonths: v.livingMonths,
@@ -387,7 +388,26 @@
     return error + '<div class="g-nav">' + prev + next + "</div>";
   }
 
+  // 匯率快照（與 C 頁、D 頁共用同一份清單）：選了就把匯率換成快照值；自己改匯率就解除。
+  function fxSnapshotHtml(state) {
+    var current = state.profile.fxSnapshotId || "";
+    var options = ['<option value=""' + (current ? "" : " selected") + ">自己填（不鎖快照）</option>"].concat(
+      Object.keys(C.FX_SNAPSHOTS).map(function (id) {
+        var snap = C.fxSnapshot(id, "GBP");
+        return '<option value="' + esc(id) + '"' + (current === id ? " selected" : "") + ">" + esc(id + "・" + snap.asOf.slice(0, 10) + "・" + snap.rate) + "</option>";
+      })
+    ).join("");
+    return '<div class="field"><label for="g-fxSnapshotId">匯率快照 <span class="tag assumption">示意</span></label>' +
+      '<select id="g-fxSnapshotId" data-g-field="fxSnapshotId" data-g-rerender="1">' + options + "</select>" +
+      '<div class="src">選了就鎖同一份匯率，C 頁、D 頁與報告都帶同一個快照編號。快照數值是示意，不是當天牌價。</div></div>';
+  }
+
   function fieldHtml(state, f) {
+    if (f.id === "fxRate") return fieldInputHtml(state, f) + fxSnapshotHtml(state);
+    return fieldInputHtml(state, f);
+  }
+
+  function fieldInputHtml(state, f) {
     var error = state.errors[f.id];
     return '<div class="field"><label for="g-' + f.id + '">' + esc(f.label) + (f.tag ? ' <span class="tag ' + (f.tagClass || "assumption") + '">' + esc(f.tag) + "</span>" : "") + "</label>" +
       '<input id="g-' + f.id + '" type="number" inputmode="decimal" step="any" data-g-field="' + f.id + '" value="' + esc(state.profile[f.id]) + '"' +
@@ -761,6 +781,14 @@
       var field = attr(target, "data-g-field");
       if (field) {
         state.profile[field] = target.value;
+        if (field === "fxSnapshotId") {
+          var snap = C.fxSnapshot(target.value, "GBP");
+          if (snap) state.profile.fxRate = String(snap.rate);
+        }
+        if (field === "fxRate" && state.profile.fxSnapshotId) {
+          var locked = C.fxSnapshot(state.profile.fxSnapshotId, "GBP");
+          if (!locked || Number(target.value) !== locked.rate) state.profile.fxSnapshotId = "";
+        }
         return true;
       }
       var pendingField = attr(target, "data-g-pending-field");

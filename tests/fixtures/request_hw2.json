@@ -1,0 +1,28 @@
+{
+  "_comment": "A 經 A2A 傳給 C 的 DataPart。programs 沿用 B 的成本 JSON 格式；數字為 HW2 C 分頁的假設情境",
+  "plan_id": "plan_20261202_008",
+  "revision": 1,
+  "consent_level": 2,
+  "fx_snapshot_id": "fx_demo_hw2",
+  "profile": {
+    "own_funds_twd": 300000,
+    "family_support_twd": 1000000,
+    "family_income_band": "<=114萬",
+    "expected_monthly_income_twd": 55000,
+    "degree": "master",
+    "other_unsecured_debt": false
+  },
+  "twd_expenses_twd": 60000,
+  "programs": [{
+    "program_id": "uk-xxx-msc-ds",
+    "university": "示意大學（HW2 假設情境）",
+    "program": "MSc Data Science",
+    "city": "Glasgow", "in_london": false, "duration_months": 12,
+    "costs": {
+      "tuition": {"amount": 32000, "currency": "GBP", "deposit": 2000, "status": "verified"},
+      "living": {"monthly": 1500, "months": 12, "currency": "GBP", "status": "verified"},
+      "other_one_off": [{"item": "簽證費、健保附加費等", "amount": 1300}]
+    },
+    "scholarships": [{"id": "school-merit", "eligibility": "eligible", "amount_total_est": 5000, "currency": "GBP"}]
+  }]
+}

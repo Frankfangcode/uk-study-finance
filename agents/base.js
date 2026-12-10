@@ -151,7 +151,8 @@
   var FREE_WORDS = ["免費", "無此費用", "不用付", "不需要付", "不收費"];
 
   // 搬自 agent_c explain.py：說明不能做出保證。「不保證」「不一定」是免責，不算。
-  var FORBIDDEN_WORDS = ["保證", "一定", "穩賺", "零風險", "必定"];
+  // 與 agent_c explain.py 的 BANNED 相同，另加「穩賺」「零風險」。
+  var FORBIDDEN_WORDS = ["保證", "一定", "絕對", "穩過", "肯定能", "必定", "推薦你", "建議你選", "最划算", "穩賺", "零風險"];
   function forbiddenIn(text) {
     var found = [];
     FORBIDDEN_WORDS.forEach(function (word) {
@@ -257,7 +258,21 @@
     });
   }
 
+  // 有共用信封（例如 C 的 c_result）的 agent：把最後採用的說明與作者寫回信封，方便 E 稽核。
+  function stampEnvelope(result) {
+    var env = result.data && result.data.envelope;
+    if (env && env.payload) {
+      env.payload.explanation = result.summary;
+      env.payload.explanation_by = result.summary_source;
+    }
+    return result;
+  }
+
   function finish(prep, model, text, error) {
+    return stampEnvelope(finishRaw(prep, model, text, error));
+  }
+
+  function finishRaw(prep, model, text, error) {
     var result = {
       agent: prep.agent,
       module: prep.module,

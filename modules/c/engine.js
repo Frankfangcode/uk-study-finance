@@ -91,6 +91,7 @@
     var income = asNum(familyIncomeTwd);
     return {
       product: MOE_LOAN.id,
+      degree: d,
       productName: MOE_LOAN.name,
       annualRate: MOE_LOAN.rate,
       graceRate: MOE_LOAN.graceRate,
@@ -187,8 +188,9 @@
     if (gr === null) gr = asNum(annualRate) || 0;
     var graceMonthly = graceInterestMonthly(p, gr);
     var monthly = monthlyPayment(p, annualRate, termMonths);
-    var graceTotal = round2(graceMonthly * g);
-    var amortTotal = round2(monthly * termMonths - p);
+    // 總利息用未四捨五入的月付算，避免捨入誤差乘上期數（與 agent_c amortize 相同）。
+    var graceTotal = round2(p * (gr / 12) * g);
+    var amortTotal = round2(rawMonthlyPayment(p, annualRate, termMonths) * termMonths - p);
     return {
       principal: p,
       graceMonthly: graceMonthly,
@@ -292,8 +294,8 @@
         providerType: "本行承辦",
         rate: asNum(moe.annualRate) === null ? MOE_LOAN.rate : asNum(moe.annualRate),
         graceRate: asNum(moe.graceRate) === null ? MOE_LOAN.graceRate : asNum(moe.graceRate),
-        capTwd: asNum(moe.capTwd) === null ? MOE_LOAN.capByDegree.master : asNum(moe.capTwd),
-        firstYearCapTwd: MOE_LOAN.firstYearCapByDegree.master,
+        capTwd: asNum(moe.capTwd) === null ? MOE_LOAN.capByDegree[moe.degree || "master"] : asNum(moe.capTwd),
+        firstYearCapTwd: MOE_LOAN.firstYearCapByDegree[moe.degree || "master"] || null,
         oneShotMaxMonths: MOE_LOAN.oneShotMaxMonths,
         graceMonths: asNum(moe.graceMonths) === null ? 36 : asNum(moe.graceMonths),
         termMonths: asNum(moe.termMonths) === null ? 108 : asNum(moe.termMonths),
@@ -456,6 +458,14 @@
     if (r === 0) return round2(principal / months);
     var pow = Math.pow(1 + r, months);
     return round2((principal * r * pow) / (pow - 1));
+  }
+
+  function rawMonthlyPayment(principal, annualRate, months) {
+    if (!principal || principal <= 0 || !months || months <= 0) return 0;
+    var r = (asNum(annualRate) || 0) / 12;
+    if (r === 0) return principal / months;
+    var pow = Math.pow(1 + r, months);
+    return (principal * r * pow) / (pow - 1);
   }
 
   function graceInterestMonthly(principal, annualRate) {
@@ -1113,6 +1123,7 @@
     moeLoanInput: moeLoanInput,
     moeSubsidyShare: moeSubsidyShare,
     monthlyPayment: monthlyPayment,
+    rawMonthlyPayment: rawMonthlyPayment,
     graceInterestMonthly: graceInterestMonthly,
     calculatePlan: calculatePlan,
     buildStudentFees: buildStudentFees,

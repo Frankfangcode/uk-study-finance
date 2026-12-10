@@ -441,3 +441,4 @@ details.more-card[open] > summary { margin-bottom: 10px; }
 .scenario-table .loan-table td:first-child, .scenario-table .loan-table th:first-child { min-width: 2em; }
 .loan-table td:nth-child(2) { min-width: 9em; }
 .loan-table .tag, .kpi .tag, .muted .tag, .step-list .tag { white-space: nowrap; }
+.fee-table .tag { white-space: nowrap; }

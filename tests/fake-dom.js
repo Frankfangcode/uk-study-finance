@@ -78,6 +78,8 @@ function loadApp() {
     AModule: require("../modules/a/aggregate.js"),
     BModule: require("../modules/b/programmes.js"),
     CModule: require("../modules/c/engine.js"),
+    CTools: require("../modules/c/tools.js"),
+    CPipeline: require("../modules/c/pipeline.js"),
     DModule: require("../modules/d/payments.js"),
     DProducts: require("../modules/d/products.js"),
     EModule: require("../modules/e/review.js"),
