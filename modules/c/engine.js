@@ -226,16 +226,20 @@
     var siblings = asNum(opts.siblingsAbroad);
     if (siblings === null) siblings = asNum(moe.siblingsAbroad) || 0;
     var options = [];
+    var products = [];
     var excluded = [];
 
-    function build(p) {
-      var loanAmount = Math.min(amount, p.capTwd);
+    // 同額比較：每個方案都用 compareAmount（缺口與各方案上限中最小者）算月付與總利息，
+    // 排名才公平；各方案最多能借多少、還缺多少另外列出。
+    function build(p, compareAmount) {
+      var maxLoan = Math.min(amount, p.capTwd);
+      var loanAmount = compareAmount;
       var notes = [];
       if (amount > p.capTwd) {
-        notes.push("缺口超過額度上限 NT$" + p.capTwd.toLocaleString("en-US") + "，不足的 NT$" +
+        notes.push("缺口超過額度上限 NT$" + p.capTwd.toLocaleString("en-US") + "，只靠這個方案時不足的 NT$" +
           Math.round(amount - p.capTwd).toLocaleString("en-US") + " 需要另行籌措。");
       }
-      if (p.firstYearCapTwd && courseMonths !== null && courseMonths > p.oneShotMaxMonths && loanAmount > p.firstYearCapTwd) {
+      if (p.firstYearCapTwd && courseMonths !== null && courseMonths > p.oneShotMaxMonths && maxLoan > p.firstYearCapTwd) {
         notes.push("學制超過 " + p.oneShotMaxMonths + " 個月，第一年最多撥貸 NT$" + p.firstYearCapTwd.toLocaleString("en-US") + "。");
       }
       var sched = amortize(loanAmount, p.rate, p.graceMonths, p.termMonths, p.graceRate);
@@ -258,7 +262,9 @@
         name: p.name,
         providerType: p.providerType,
         loanAmount: loanAmount,
-        shortfall: round2(amount - loanAmount),
+        maxLoanTwd: maxLoan,
+        capTwd: p.capTwd,
+        shortfall: round2(amount - maxLoan),
         rate: p.rate,
         graceRate: p.graceRate === undefined ? p.rate : p.graceRate,
         rateIsFloor: !!p.rateIsFloor,
@@ -288,7 +294,7 @@
     if (moeReasons.length) {
       excluded.push({ id: MOE_LOAN.id, name: MOE_LOAN.name, reasons: moeReasons });
     } else {
-      var moeOption = build({
+      products.push({
         id: MOE_LOAN.id,
         name: MOE_LOAN.name,
         providerType: "本行承辦",
@@ -306,9 +312,10 @@
         sourceLabel: MOE_LOAN.sourceLabel,
         consulted: MOE_LOAN.consulted,
       });
-      options.push(moeOption);
     }
-    options.push(build(PERSONAL_LOAN));
+    products.push(PERSONAL_LOAN);
+    var compareAmount = products.reduce(function (m, p) { return Math.min(m, p.capTwd); }, amount);
+    options = products.map(function (p) { return build(p, compareAmount); });
 
     options.sort(function (a, b) {
       return (a.stress || a).totalInterestStudent - (b.stress || b).totalInterestStudent;
@@ -317,10 +324,14 @@
     return {
       ok: true,
       amountTwd: amount,
+      compareAmountTwd: compareAmount,
       options: options,
       excluded: excluded,
-      rankingBasis: "依學生實際負擔的總利息由低到高（利率只有下限的方案以下限 +3 個百分點計）；本行或他行承辦不影響排序。",
-      note: "各方案額度上限不同，借到的金額可能不一樣；不保證核貸。",
+      rankingBasis: "每個方案都借同樣的 NT$" + Math.round(compareAmount).toLocaleString("en-US") +
+        "，依學生實際負擔的總利息由低到高（利率只有下限的方案以下限 +3 個百分點計）；本行或他行承辦不影響排序。",
+      note: compareAmount < amount
+        ? "缺口 NT$" + Math.round(amount).toLocaleString("en-US") + " 超過部分方案的上限，所以用每個方案都借得到的金額比較；各方案最多可借多少另外列出。不保證核貸。"
+        : "不保證核貸。",
     };
   }
 

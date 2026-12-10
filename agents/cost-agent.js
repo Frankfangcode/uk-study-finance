@@ -77,12 +77,13 @@
     } else if (school.loans.length) {
       var list = school.loans.map(function (o) {
         var d = o.stress ? o.stress.dsr : o.dsr;
-        return o.rank + ". " + o.name + " 借 " + twd(o.loan_amount) + "、攤還月付 " + twd(o.monthly) +
+        return o.rank + ". " + o.name + (o.max_loan_twd > o.loan_amount ? "（最多可借 " + twd(o.max_loan_twd) + "）" : "") + "：攤還月付 " + twd(o.monthly) +
           (o.stress ? "（利率只有下限，保守月付 " + twd(o.stress.monthly) + "）" : "") +
           "、學生總利息 " + twd(o.stress ? o.stress.total_interest_student : o.total_interest_student) +
           (d.dsr === null ? "、負擔比無法判斷" : "、負擔比 " + Base.pct(d.dsr * 100) + "（" + d.label + "）");
       });
-      parts.push(name + "的貸款方案（依學生總利息排序，不保證核貸）：" + list.join("；") + "。");
+      var same = school.loans[0].loan_amount;
+      parts.push(name + "的貸款方案（每個方案都借 " + twd(same) + " 來比，依學生總利息排序，不保證核貸）：" + list.join("；") + "。");
     } else {
       parts.push(name + "：可用資金足以支應，不需要貸款。");
     }

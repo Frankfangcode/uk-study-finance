@@ -220,6 +220,8 @@
         provider_type: o.providerType,
         rank: o.rank,
         loan_amount: yuan(o.loanAmount),
+        max_loan_twd: yuan(o.maxLoanTwd),
+        cap_twd: o.capTwd,
         shortfall_twd: yuan(o.shortfall),
         rate: o.rate,
         grace_rate: o.graceRate,
@@ -243,11 +245,13 @@
       };
     });
     return {
+      loan_amount: yuan(cmp.amountTwd),
+      compare_amount_twd: yuan(cmp.compareAmountTwd),
       options: options,
       excluded: cmp.excluded.map(function (x) { return { loan_id: x.id.toUpperCase(), name: x.name, reasons: x.reasons }; }),
       ranking_basis: cmp.rankingBasis,
       note: cmp.note,
-      formula: "依學生實際負擔的總利息排序；利率只有下限的方案以下限 +3 個百分點計",
+      formula: "每個方案借同樣金額（缺口與各方案上限的最小值），依學生實際負擔的總利息排序；利率只有下限的方案以下限 +3 個百分點計",
       source_url: C.MOE_LOAN.sourceUrl,
       updated_at: C.MOE_LOAN.consulted,
     };

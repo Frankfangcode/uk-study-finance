@@ -582,7 +582,8 @@
         "<li>來源：" + link(o.source_url, o.source_label) + "，" + esc(o.updated_at) + " 查核。</li>";
       return "<tr><td>" + esc(o.rank) + '</td><td><span class="line-name">' + esc(o.name) + '</span> <span class="tag">' + esc(o.provider_type) + "</span>" +
         '<details class="row-more"><summary title="說明與來源" aria-label="說明與來源">i</summary><ul class="more-list src">' + notes + "</ul></details></td>" +
-        '<td class="num">' + money(o.loan_amount) + (o.shortfall_twd > 0 ? '<div class="src">不足 ' + money(o.shortfall_twd) + "</div>" : "") + "</td>" +
+        '<td class="num">' + money(o.loan_amount) + (o.max_loan_twd > o.loan_amount ? '<div class="src">最多可借 ' + money(o.max_loan_twd) + "</div>" : "") +
+        (o.shortfall_twd > 0 ? '<div class="src">只靠它還缺 ' + money(o.shortfall_twd) + "</div>" : "") + "</td>" +
         '<td class="num">' + rate + "</td>" +
         '<td class="num">' + grace + "</td>" +
         '<td class="num">' + monthly + "</td>" +
@@ -593,7 +594,7 @@
       return '<p class="fine"><span class="tag bad">不符資格</span> ' + esc(x.name) + "：" + esc(x.reasons.join("")) + "</p>";
     }).join("");
     return head + '<p class="fine">' + label + " " + esc(cmp.ranking_basis) + "</p>" + excluded +
-      '<div class="g-scroll scenario-table"><table class="loan-table"><thead><tr><th>#</th><th>方案</th><th class="num">借得</th><th class="num">年利率</th>' +
+      '<div class="g-scroll scenario-table"><table class="loan-table"><thead><tr><th>#</th><th>方案</th><th class="num">比較金額</th><th class="num">年利率</th>' +
       '<th class="num">寬限期每月</th><th class="num">攤還月付</th><th class="num">學生總利息</th><th>負擔比</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p class="fine">' + esc(cmp.note) + " 燈號：≤20% 綠、≤30% 黃、其餘紅。</p></article>";
   }

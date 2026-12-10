@@ -61,17 +61,26 @@ check("貸款比較：依學生總利息排序，信貸用下限 +3 個百分點
   assert.strictEqual(byId(full.options, "moe-study-abroad").rank, 1);
 });
 
-check("貸款比較：額度上限各自套用；第一年撥貸上限只在學制超過 15 個月時提醒", function () {
+check("貸款比較：同額比較——缺口超過部分方案上限時，都用借得到的最小金額算；最多可借與不足額另列", function () {
   var cmp = C.compareLoans({ amountTwd: 1500000, moe: C.moeLoanInput({ degree: "master" }), courseMonths: 24, incomeMonthly: 55000 });
   var moe = byId(cmp.options, "moe-study-abroad");
   var personal = byId(cmp.options, "personal-unsecured");
-  assert.strictEqual(moe.loanAmount, 1200000);
-  assert.strictEqual(moe.shortfall, 300000);
+  assert.strictEqual(cmp.compareAmountTwd, 1000000);
+  assert.strictEqual(moe.loanAmount, 1000000);
   assert.strictEqual(personal.loanAmount, 1000000);
+  assert.strictEqual(moe.maxLoanTwd, 1200000);
+  assert.strictEqual(moe.shortfall, 300000);
+  assert.strictEqual(personal.maxLoanTwd, 1000000);
   assert.strictEqual(personal.shortfall, 500000);
+  assert.ok(cmp.rankingBasis.indexOf("每個方案都借同樣的 NT$1,000,000") >= 0);
+  assert.ok(cmp.note.indexOf("用每個方案都借得到的金額比較") >= 0);
   assert.ok(moe.notes.some(function (n) { return n.indexOf("第一年最多撥貸 NT$600,000") >= 0; }));
   var oneYear = C.compareLoans({ amountTwd: 1500000, courseMonths: 12 });
   assert.ok(!byId(oneYear.options, "moe-study-abroad").notes.some(function (n) { return n.indexOf("第一年") >= 0; }));
+  // 缺口在所有上限內：每個方案都借全額，不另列最多可借。
+  var small = C.compareLoans({ amountTwd: 800000 });
+  assert.strictEqual(small.compareAmountTwd, 800000);
+  small.options.forEach(function (o) { assert.strictEqual(o.loanAmount, 800000); assert.strictEqual(o.shortfall, 0); });
 });
 
 check("貸款比較：家庭年收入超過 200 萬就排除教育部貸款，除非 2 人以上同時出國", function () {
