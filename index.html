@@ -166,6 +166,14 @@
               </div>
             </div>
             <div class="field">
+              <label for="fx-snapshot">匯率快照 <span class="tag assumption">示意</span></label>
+              <select id="fx-snapshot">
+                <option value="" selected>自己填（不鎖快照）</option>
+                <option value="fx_demo_hw2">fx_demo_hw2・2026-10-28・41.0</option>
+                <option value="fx_20261202_1000">fx_20261202_1000・2026-12-02・41.2</option>
+              </select>
+            </div>
+            <div class="field">
               <label for="fx-shock">情境模擬：匯率變動幅度（%）</label>
               <input id="fx-shock" type="number" min="0.1" max="99" step="0.1" value="10" />
             </div>
@@ -173,6 +181,7 @@
               <summary>說明</summary>
               <ul class="more-list">
                 <li>匯率 41.0 是試算示例，不是即時牌價。</li>
+                <li>選了快照，同一次規劃就鎖同一份匯率，情境 JSON 會帶快照編號與時間。快照數值是示意，不是當天<a href="https://rate.bot.com.tw/xrt" target="_blank" rel="noopener">臺灣銀行牌告</a>；自己改匯率就會解除快照。</li>
                 <li>預備金：換算後的合計再加這一個比例（原稿做法，尚未定案）。</li>
                 <li>情境模擬用這個幅度算英鎊升、貶兩種情況。預設 10% 是演練用的假設，不是匯率預測。</li>
               </ul>
@@ -241,6 +250,7 @@
                 <option value="2000001">200 萬以上：通常不符資格</option>
               </select>
             </div>
+            <label class="check-line"><input id="siblings" type="checkbox" /> 本人與兄弟姊妹 2 人以上同時出國（不受家庭年收入 200 萬限制）</label>
             <details class="more">
               <summary>說明與來源</summary>
               <ul class="more-list">

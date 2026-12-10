@@ -28,7 +28,8 @@
     "三、標成「待確認」的項目只能寫「待確認」，不可以猜金額，也不可以寫成免費、零或無此費用。",
     "四、草稿寫「尚未確定」的地方必須保留「尚未確定」四個字，不可以改寫成確定的總額。",
     "五、「假設」「學生自報，非本站查證」「示範」「虛構」這些標記要保留。",
-    "六、用繁體中文，只輸出說明本身，不要加開場白、結語或 Markdown 標題。",
+    "六、不可以寫「保證」「一定」「必定」「穩賺」「零風險」這類保證結果的字；「不保證」「不一定」可以。",
+    "七、用繁體中文，只輸出說明本身，不要加開場白、結語或 Markdown 標題。",
   ].join("\n");
 
   function clone(value) {
@@ -149,6 +150,25 @@
 
   var FREE_WORDS = ["免費", "無此費用", "不用付", "不需要付", "不收費"];
 
+  // 搬自 agent_c explain.py：說明不能做出保證。「不保證」「不一定」是免責，不算。
+  var FORBIDDEN_WORDS = ["保證", "一定", "穩賺", "零風險", "必定"];
+  function forbiddenIn(text) {
+    var found = [];
+    FORBIDDEN_WORDS.forEach(function (word) {
+      var from = 0;
+      var at;
+      while ((at = text.indexOf(word, from)) !== -1) {
+        from = at + word.length;
+        if (text.charAt(at - 1) === "不") continue;
+        if (found.indexOf(word) === -1) found.push(word);
+      }
+    });
+    return found;
+  }
+
+  // 模型說明沒通過檢查時，帶著問題清單重寫的次數（不含第一次）。用完就退回規則模板。
+  var DEFAULT_RETRIES = 2;
+
   /**
    * 檢查一段說明。opts.facts 是可以引用的資料（通常是 { data, pending }），
    * opts.pending 是待確認清單，opts.mustInclude 是必要字句。
@@ -202,6 +222,10 @@
 
     (opts.mustInclude || []).forEach(function (phrase) {
       if (summary.indexOf(normalise(phrase)) === -1) problems.push("少了必要的字句「" + phrase + "」。");
+    });
+
+    forbiddenIn(summary).forEach(function (word) {
+      problems.push("不能寫「" + word + "」：說明只能試算，不能保證結果。");
     });
 
     return { ok: problems.length === 0, problems: problems };
@@ -265,8 +289,22 @@
     return result;
   }
 
-  function request(prep) {
-    return { system: SYSTEM_PROMPT, prompt: buildPrompt(prep), template: prep.template };
+  function withAttempts(result, n) {
+    result.attempts = n;
+    return result;
+  }
+
+  function request(prep, problems) {
+    var prompt = buildPrompt(prep);
+    if (problems && problems.length) {
+      prompt += "\n\n上一版沒有通過檢查，請修正後重寫：\n" + problems.map(function (p) { return "- " + p; }).join("\n");
+    }
+    return { system: SYSTEM_PROMPT, prompt: prompt, template: prep.template };
+  }
+
+  function retriesOf(opts) {
+    var n = opts && opts.retries;
+    return typeof n === "number" && n >= 0 ? Math.floor(n) : DEFAULT_RETRIES;
   }
 
   /**
@@ -294,26 +332,43 @@
       opts = opts || {};
       var model = opts.model;
       if (opts.templateOnly || !model) return finish(prep, model, null, null);
-      var text;
-      try {
-        if (typeof model.generateSync !== "function") throw new Error("這個模型層沒有同步介面，請改用 run()。");
-        text = model.generateSync(request(prep));
-      } catch (err) {
-        return finish(prep, model, null, err);
+      var max = retriesOf(opts);
+      var problems = null;
+      for (var n = 0; ; n++) {
+        var text;
+        try {
+          if (typeof model.generateSync !== "function") throw new Error("這個模型層沒有同步介面，請改用 run()。");
+          text = model.generateSync(request(prep, problems));
+        } catch (err) {
+          return withAttempts(finish(prep, model, null, err), n + 1);
+        }
+        var check = text === null || text === undefined ? null : verifyFor(prep, text);
+        if (check && !check.ok && n < max) {
+          problems = check.problems;
+          continue;
+        }
+        return withAttempts(finish(prep, model, text, null), n + 1);
       }
-      return finish(prep, model, text, null);
     }
 
     function complete(prep, opts) {
       opts = opts || {};
       var model = opts.model;
       if (opts.templateOnly || !model) return Promise.resolve(finish(prep, model, null, null));
-      return Promise.resolve()
-        .then(function () { return model.generate(request(prep)); })
-        .then(
-          function (text) { return finish(prep, model, text, null); },
-          function (err) { return finish(prep, model, null, err); }
-        );
+      var max = retriesOf(opts);
+      function attempt(n, problems) {
+        return Promise.resolve()
+          .then(function () { return model.generate(request(prep, problems)); })
+          .then(
+            function (text) {
+              var check = text === null || text === undefined ? null : verifyFor(prep, text);
+              if (check && !check.ok && n < max) return attempt(n + 1, check.problems);
+              return withAttempts(finish(prep, model, text, null), n + 1);
+            },
+            function (err) { return withAttempts(finish(prep, model, null, err), n + 1); }
+          );
+      }
+      return attempt(0, null);
     }
 
     return {
@@ -341,6 +396,8 @@
     numbersIn: numbersIn,
     collectFacts: collectFacts,
     verifySummary: verifySummary,
+    FORBIDDEN_WORDS: FORBIDDEN_WORDS,
+    DEFAULT_RETRIES: DEFAULT_RETRIES,
     verifyFor: verifyFor,
     buildPrompt: buildPrompt,
     makeAgent: makeAgent,

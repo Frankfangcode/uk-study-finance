@@ -90,6 +90,7 @@
       loan: assumptions.loan,
       deposit: assumptions.deposit,
       incomeMonthly: assumptions.incomeMonthly,
+      fxSnapshot: assumptions.fxSnapshot || null,
     });
     var scenario = C.toScenario(plan, {
       plan_id: snapshot.plan_id,
@@ -391,6 +392,7 @@
         funds: funds,
         loan: assumptions.loan || null,
         incomeMonthly: assumptions.incomeMonthly,
+        fxSnapshot: assumptions.fxSnapshot || null,
         deposit: {
           amount: programme.deposit.amount,
           currency: programme.deposit.currency || "GBP",

@@ -84,7 +84,7 @@
   MOE_LOAN.rate = rate5(MOE_LOAN.postFloatingRate + MOE_LOAN.markupAfter);       // 2.835%
 
   // 依學位給教育部留學貸款的預設條件：寬限期只繳息，之後本息平均攤還。
-  function moeLoanTerms(degree, familyIncomeTwd) {
+  function moeLoanTerms(degree, familyIncomeTwd, siblingsAbroad) {
     var d = degree === "phd" ? "phd" : "master";
     var graceYears = MOE_LOAN.graceYearsByDegree[d];
     var share = moeSubsidyShare(familyIncomeTwd);
@@ -99,14 +99,15 @@
       capTwd: MOE_LOAN.capByDegree[d],
       subsidyShare: share,
       familyIncomeTwd: income,
-      eligible: income === null || income <= MOE_LOAN.familyIncomeCap,
+      siblingsAbroad: asNum(siblingsAbroad) || 0,
+      eligible: income === null || income <= MOE_LOAN.familyIncomeCap || (asNum(siblingsAbroad) || 0) >= 2,
     };
   }
 
   // 頁面與 agent 共用：以教育部條件為底，使用者有填的利率、期數蓋過預設；額度上限與補貼一律照教育部。
   function moeLoanInput(opts) {
     opts = opts || {};
-    var terms = moeLoanTerms(opts.degree, opts.familyIncomeTwd);
+    var terms = moeLoanTerms(opts.degree, opts.familyIncomeTwd, opts.siblingsAbroad);
     ["annualRate", "graceRate", "termMonths", "graceMonths"].forEach(function (key) {
       var v = asNum(opts[key]);
       if (v !== null) terms[key] = v;
@@ -130,6 +131,236 @@
     if (needed === null || needed === undefined) return null;
     if (cap === null || cap < 0) return needed;
     return Math.min(needed, cap);
+  }
+
+  // 一般信用貸款（他行）。2.598% 是央行公布的五大銀行消費性貸款平均利率，學生通常拿不到，
+  // 所以只當「下限」：比較與排序一律用下限 +3 個百分點的保守值。來源與 agent_c/params.py 相同。
+  var PERSONAL_LOAN = {
+    id: "personal-unsecured",
+    name: "一般信用貸款",
+    providerType: "他行",
+    rate: 0.02598,
+    rateIsFloor: true,
+    floorStressAdd: 0.03,
+    capTwd: 1000000,
+    graceMonths: 0,
+    termMonths: 84,
+    notes: [
+      "利率 2.598% 是央行公布的五大銀行消費性貸款平均利率（2026 年 10 月），實際依個人信用條件核定，通常較高。",
+      "無擔保債務總額以月收入 22 倍為上限（DBR 22 倍）；學生沒有收入時需要保證人。",
+    ],
+    sourceUrl: "https://www.cbc.gov.tw/tw/cp-302-194209-e9729-1.html",
+    sourceLabel: "中央銀行〈115年10月五大銀行新承做放款平均利率〉",
+    consulted: "2026-11-20",
+  };
+
+  // 還款負擔比燈號（月付 ÷ 出國後月收入）：≤20% 綠、≤30% 黃、其餘紅。
+  var DSR_LIGHTS = [
+    { maxPercent: 20, light: "green", label: "綠燈", advice: "負擔在正常範圍。" },
+    { maxPercent: 30, light: "yellow", label: "黃燈", advice: "負擔偏重，建議降低缺口（提高自備款、改選生活費較低的城市）。" },
+  ];
+  var DSR_RED = { light: "red", label: "紅燈", advice: "負擔偏高，不建議當成優先方案；先降低缺口或拉長攤還期數。" };
+  var DSR_UNKNOWN = { light: "unknown", label: "無法判斷", advice: "沒有出國後月收入，要改用保證人或家庭收入評估還款能力。" };
+
+  function dsrLight(burdenPercent) {
+    var p = asNum(burdenPercent);
+    if (p === null) return { light: DSR_UNKNOWN.light, label: DSR_UNKNOWN.label, advice: DSR_UNKNOWN.advice, burdenPercent: null };
+    for (var i = 0; i < DSR_LIGHTS.length; i++) {
+      if (p <= DSR_LIGHTS[i].maxPercent) {
+        return { light: DSR_LIGHTS[i].light, label: DSR_LIGHTS[i].label, advice: DSR_LIGHTS[i].advice, burdenPercent: p };
+      }
+    }
+    return { light: DSR_RED.light, label: DSR_RED.label, advice: DSR_RED.advice, burdenPercent: p };
+  }
+
+  function burdenOf(payment, income) {
+    var inc = asNum(income);
+    if (payment === null || payment === undefined || inc === null || inc <= 0) return null;
+    return round2((payment / inc) * 100);
+  }
+
+  // 寬限期只繳息，之後本息平均攤還。回傳月付與兩段總利息（未扣補貼）。
+  function amortize(principal, annualRate, graceMonths, termMonths, graceRate) {
+    var p = asNum(principal) || 0;
+    var g = asNum(graceMonths) || 0;
+    var gr = asNum(graceRate);
+    if (gr === null) gr = asNum(annualRate) || 0;
+    var graceMonthly = graceInterestMonthly(p, gr);
+    var monthly = monthlyPayment(p, annualRate, termMonths);
+    var graceTotal = round2(graceMonthly * g);
+    var amortTotal = round2(monthly * termMonths - p);
+    return {
+      principal: p,
+      graceMonthly: graceMonthly,
+      monthly: monthly,
+      graceMonths: g,
+      termMonths: termMonths,
+      graceInterestTotal: graceTotal,
+      amortizeInterestTotal: amortTotal,
+      totalInterest: round2(graceTotal + amortTotal),
+    };
+  }
+
+  /**
+   * 貸款方案比較（搬自 agent_c loan_match）：依資格篩選，依「學生實際負擔的總利息」由低到高排序。
+   * 利率只有下限的方案用下限 +3 個百分點的保守值排序，避免拿不到的低利率排到前面。
+   * 承辦身分（本行／他行）只標示，不影響排序。
+   *
+   * opts.amountTwd      要借的金額（通常是建議貸款或暫估貸款）
+   * opts.moe            moeLoanInput 的結果（沿用頁面上的利率、期數、家庭年收入）
+   * opts.courseMonths   學制月數（超過 15 個月時，教育部第一年最多撥 60 萬）
+   * opts.incomeMonthly  出國後月收入（算負擔比燈號）
+   * opts.siblingsAbroad 本人與兄弟姊妹同時出國人數（≥2 時不受家庭年收入限制）
+   */
+  function compareLoans(opts) {
+    opts = opts || {};
+    var amount = asNum(opts.amountTwd);
+    if (amount === null || amount <= 0) {
+      return { ok: false, error: amount === null ? "缺口還沒算出來，先不比較貸款。" : "沒有資金缺口，不需要貸款。", options: [], excluded: [] };
+    }
+    var moe = opts.moe || moeLoanInput({ degree: "master" });
+    var income = asNum(opts.incomeMonthly);
+    var courseMonths = asNum(opts.courseMonths);
+    var siblings = asNum(opts.siblingsAbroad);
+    if (siblings === null) siblings = asNum(moe.siblingsAbroad) || 0;
+    var options = [];
+    var excluded = [];
+
+    function build(p) {
+      var loanAmount = Math.min(amount, p.capTwd);
+      var notes = [];
+      if (amount > p.capTwd) {
+        notes.push("缺口超過額度上限 NT$" + p.capTwd.toLocaleString("en-US") + "，不足的 NT$" +
+          Math.round(amount - p.capTwd).toLocaleString("en-US") + " 需要另行籌措。");
+      }
+      if (p.firstYearCapTwd && courseMonths !== null && courseMonths > p.oneShotMaxMonths && loanAmount > p.firstYearCapTwd) {
+        notes.push("學制超過 " + p.oneShotMaxMonths + " 個月，第一年最多撥貸 NT$" + p.firstYearCapTwd.toLocaleString("en-US") + "。");
+      }
+      var sched = amortize(loanAmount, p.rate, p.graceMonths, p.termMonths, p.graceRate);
+      var share = p.subsidyShare || 0;
+      var studentGraceMonthly = round2(sched.graceMonthly * (1 - share));
+      var studentInterest = round2(sched.amortizeInterestTotal + sched.graceInterestTotal * (1 - share));
+      var burden = burdenOf(sched.monthly, income);
+      var stress = null;
+      if (p.rateIsFloor) {
+        var sRate = rate5(p.rate + p.floorStressAdd);
+        var s = amortize(loanAmount, sRate, p.graceMonths, p.termMonths, null);
+        var sBurden = burdenOf(s.monthly, income);
+        stress = { rate: sRate, monthly: s.monthly, totalInterestStudent: s.totalInterest, burdenPercent: sBurden, dsr: dsrLight(sBurden) };
+        notes.push("利率只有下限：若實際利率高 " + Math.round(p.floorStressAdd * 100) + " 個百分點（" + (sRate * 100).toFixed(3) +
+          "%），月付約 NT$" + Math.round(s.monthly).toLocaleString("en-US") + "、總利息約 NT$" +
+          Math.round(s.totalInterest).toLocaleString("en-US") + "；排序用這個保守值。");
+      }
+      return {
+        id: p.id,
+        name: p.name,
+        providerType: p.providerType,
+        loanAmount: loanAmount,
+        shortfall: round2(amount - loanAmount),
+        rate: p.rate,
+        graceRate: p.graceRate === undefined ? p.rate : p.graceRate,
+        rateIsFloor: !!p.rateIsFloor,
+        graceMonths: p.graceMonths,
+        termMonths: p.termMonths,
+        graceMonthly: sched.graceMonthly,
+        subsidyShare: share,
+        studentGraceMonthly: studentGraceMonthly,
+        monthly: sched.monthly,
+        totalInterestStudent: studentInterest,
+        burdenPercent: burden,
+        dsr: dsrLight(burden),
+        repaymentSource: income !== null && income > 0 ? "本人" : "保證人或家庭",
+        stress: stress,
+        notes: notes.concat(p.notes || []),
+        sourceUrl: p.sourceUrl,
+        sourceLabel: p.sourceLabel,
+        consulted: p.consulted,
+      };
+    }
+
+    var moeReasons = [];
+    var famIncome = asNum(moe.familyIncomeTwd);
+    if (siblings < 2 && famIncome !== null && famIncome > MOE_LOAN.familyIncomeCap) {
+      moeReasons.push("家庭年收入超過 NT$" + MOE_LOAN.familyIncomeCap.toLocaleString("en-US") + "（本人與兄弟姊妹 2 人以上同時出國除外）。");
+    }
+    if (moeReasons.length) {
+      excluded.push({ id: MOE_LOAN.id, name: MOE_LOAN.name, reasons: moeReasons });
+    } else {
+      var moeOption = build({
+        id: MOE_LOAN.id,
+        name: MOE_LOAN.name,
+        providerType: "本行承辦",
+        rate: asNum(moe.annualRate) === null ? MOE_LOAN.rate : asNum(moe.annualRate),
+        graceRate: asNum(moe.graceRate) === null ? MOE_LOAN.graceRate : asNum(moe.graceRate),
+        capTwd: asNum(moe.capTwd) === null ? MOE_LOAN.capByDegree.master : asNum(moe.capTwd),
+        firstYearCapTwd: MOE_LOAN.firstYearCapByDegree.master,
+        oneShotMaxMonths: MOE_LOAN.oneShotMaxMonths,
+        graceMonths: asNum(moe.graceMonths) === null ? 36 : asNum(moe.graceMonths),
+        termMonths: asNum(moe.termMonths) === null ? 108 : asNum(moe.termMonths),
+        subsidyShare: asNum(moe.subsidyShare) || 0,
+        notes: (famIncome === null ? ["家庭年收入沒填：資格與寬限期補貼待確認，補貼先以 0 計。"] : [])
+          .concat(["利率 = 郵政一年期定儲機動利率 1.685% + 加碼（寬限期內 1.4%、寬限期後 1.15%），機動計息，實際以承貸銀行公告為準。"]),
+        sourceUrl: MOE_LOAN.sourceUrl,
+        sourceLabel: MOE_LOAN.sourceLabel,
+        consulted: MOE_LOAN.consulted,
+      });
+      options.push(moeOption);
+    }
+    options.push(build(PERSONAL_LOAN));
+
+    options.sort(function (a, b) {
+      return (a.stress || a).totalInterestStudent - (b.stress || b).totalInterestStudent;
+    });
+    options.forEach(function (o, i) { o.rank = i + 1; });
+    return {
+      ok: true,
+      amountTwd: amount,
+      options: options,
+      excluded: excluded,
+      rankingBasis: "依學生實際負擔的總利息由低到高（利率只有下限的方案以下限 +3 個百分點計）；本行或他行承辦不影響排序。",
+      note: "各方案額度上限不同，借到的金額可能不一樣；不保證核貸。",
+    };
+  }
+
+  // 結匯申報提醒（搬自 agent_c fx_settlement）：單筆結匯達新臺幣 50 萬元以上要填申報書。
+  var SETTLEMENT_DECLARATION_TWD = 500000;
+  function fxSettlement(amountForeign, fxRate) {
+    var a = asNum(amountForeign);
+    var fx = asNum(fxRate);
+    if (a === null || fx === null || fx <= 0) return null;
+    var twd = Math.round(a * fx);
+    return {
+      amountTwd: twd,
+      needsDeclaration: twd >= SETTLEMENT_DECLARATION_TWD,
+      thresholdTwd: SETTLEMENT_DECLARATION_TWD,
+      note: "單筆結匯達新臺幣 50 萬元以上須填申報書；不得拆單規避申報。",
+    };
+  }
+
+  // 匯率快照（搬自 agent_c FX_SNAPSHOTS）：同一次規劃鎖定同一份。數值都是示意，不是當天牌價，
+  // 一律標假設；正式版要改成抓臺灣銀行牌告後寫入新快照。
+  var FX_SNAPSHOTS = {
+    fx_demo_hw2: {
+      asOf: "2026-10-28T10:00:00+08:00",
+      rates: { GBP: 41.0 },
+      isEstimate: true,
+      sourceUrl: "https://rate.bot.com.tw/xrt",
+      note: "HW2 計算範例用的假設匯率",
+    },
+    fx_20261202_1000: {
+      asOf: "2026-12-02T10:00:00+08:00",
+      rates: { GBP: 41.2 },
+      isEstimate: true,
+      sourceUrl: "https://rate.bot.com.tw/xrt",
+      note: "HW3 範例的快照編號；數值為示意",
+    },
+  };
+
+  function fxSnapshot(id, currency) {
+    var snap = FX_SNAPSHOTS[id];
+    var cur = (currency || "GBP").toUpperCase();
+    if (!snap || snap.rates[cur] === undefined) return null;
+    return { id: id, currency: cur, rate: snap.rates[cur], asOf: snap.asOf, isEstimate: snap.isEstimate, sourceUrl: snap.sourceUrl, note: snap.note };
   }
 
   var IHS_YEAR_GBP = 776;
@@ -403,7 +634,7 @@
     var gracePay = loan === null || graceRate === null ? null : graceInterestMonthly(loan, graceRate);
     var graceStudent = gracePay === null ? null : round2(gracePay * (1 - subsidyShare));
     var income = asNum(input.incomeMonthly);
-    var burden = payment === null || income === null || income <= 0 ? null : round2((payment / income) * 100);
+    var burden = burdenOf(payment, income);
 
     var refTotal = knownSubtotal;
     var refGap = round2(refTotal - available);
@@ -453,6 +684,8 @@
       annualRate: annualRate,
       incomeMonthly: income,
       burdenPercent: burden,
+      dsr: dsrLight(burden),
+      fxSnapshot: input.fxSnapshot && input.fxSnapshot.rate === fxRate ? input.fxSnapshot : null,
       reference: complete
         ? null
         : {
@@ -683,6 +916,8 @@
       burden_percent: complete ? plan.burdenPercent : null,
       deposit: deposit,
       fx_rate: plan ? plan.fxRate : null,
+      fx_snapshot_id: plan && plan.fxSnapshot ? plan.fxSnapshot.id : null,
+      fx_as_of: plan && plan.fxSnapshot ? plan.fxSnapshot.asOf : null,
       reserve_rate: plan ? plan.reserveRate : null,
       warnings: (plan && plan.warnings) || [],
     };
@@ -711,6 +946,7 @@
    * 只有已知小計與可用資金的變化；未知金額不當 0。
    */
   var SCENARIO_FX_SHOCK_DEFAULT_PCT = 10;
+  var SCENARIO_RATE_SHOCK_DEFAULT_PP = 1;
 
   function scholarshipTwd(amount, currency, fxRate) {
     if (currency === "TWD" || currency === "NTD") return amount;
@@ -754,7 +990,12 @@
     }
     var hasAwarded = awards.length > 0;
 
-    function run(id, label, fxFactor, lost) {
+    var ratePp = opts.rateShockPp === undefined ? SCENARIO_RATE_SHOCK_DEFAULT_PP : asNum(opts.rateShockPp);
+    if (ratePp === null || ratePp <= 0 || ratePp >= 20) {
+      return { ok: false, error: "利率變動幅度要填大於 0、小於 20 的百分點。" };
+    }
+
+    function run(id, label, fxFactor, lost, rateAdd) {
       var fx = Math.round(baseFx * fxFactor * 1e6) / 1e6;
       var known = round2((plan.twdKnown + plan.gbpKnown * fx) * (1 + reserve));
       var scholarship = (funds.scholarship || 0) - countedTotal;
@@ -768,18 +1009,18 @@
       var gap = confirmed ? round2(total - available) : null;
       var needed = suggestLoan(gap);
       var loan = capLoan(needed, plan.loanCap);
-      var payment = loan === null || plan.annualRate === null || plan.termMonths === null
+      var rate = plan.annualRate === null ? null : rate5(plan.annualRate + (rateAdd || 0));
+      var payment = loan === null || rate === null || plan.termMonths === null
         ? null
-        : monthlyPayment(loan, plan.annualRate, plan.termMonths);
-      var income = plan.incomeMonthly;
-      var burden = payment === null || income === null || income === undefined || income <= 0
-        ? null
-        : round2((payment / income) * 100);
+        : monthlyPayment(loan, rate, plan.termMonths);
+      var burden = burdenOf(payment, plan.incomeMonthly);
       return {
         id: id,
         label: label,
         fxRate: fx,
         scholarshipLost: !!lost,
+        annualRate: rate,
+        rateShocked: !!rateAdd,
         confirmed: confirmed,
         status: confirmed ? "確定" : "尚未確定",
         knownSubtotal: known,
@@ -791,6 +1032,7 @@
         loanShortfall: needed === null ? null : round2(needed - loan),
         monthlyPayment: payment,
         burdenPercent: burden,
+        dsr: dsrLight(burden),
       };
     }
 
@@ -803,6 +1045,9 @@
       run("fx-up", "英鎊兌台幣 +" + pctText + "%", up, false),
       run("fx-down", "英鎊兌台幣 −" + pctText + "%", down, false),
     ];
+    if (plan.annualRate !== null && plan.annualRate !== undefined) {
+      list.push(run("rate-up", "貸款利率 +" + ratePp + " 個百分點", 1, false, ratePp / 100));
+    }
     if (hasAwarded) {
       list.push(run("scholarship-lost", "已核定的獎學金落空", 1, true));
       list.push(run("worst", "最壞情況：英鎊 +" + pctText + "% 且獎學金落空", up, true));
@@ -827,6 +1072,7 @@
       ok: true,
       kind: "演練，不是預測",
       fxShockPct: pct,
+      rateShockPp: ratePp,
       baseFxRate: baseFx,
       confirmed: confirmed,
       status: confirmed ? "確定" : "尚未確定",
@@ -843,6 +1089,16 @@
   return {
     simulateScenarios: simulateScenarios,
     SCENARIO_FX_SHOCK_DEFAULT_PCT: SCENARIO_FX_SHOCK_DEFAULT_PCT,
+    SCENARIO_RATE_SHOCK_DEFAULT_PP: SCENARIO_RATE_SHOCK_DEFAULT_PP,
+    PERSONAL_LOAN: PERSONAL_LOAN,
+    DSR_LIGHTS: DSR_LIGHTS,
+    dsrLight: dsrLight,
+    amortize: amortize,
+    compareLoans: compareLoans,
+    SETTLEMENT_DECLARATION_TWD: SETTLEMENT_DECLARATION_TWD,
+    fxSettlement: fxSettlement,
+    FX_SNAPSHOTS: FX_SNAPSHOTS,
+    fxSnapshot: fxSnapshot,
     SOURCES: SOURCES,
     PRESETS: PRESETS,
     IHS_YEAR_GBP: IHS_YEAR_GBP,

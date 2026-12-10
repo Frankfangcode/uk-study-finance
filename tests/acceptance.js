@@ -797,7 +797,7 @@ check("畫面 C 頁：預設待確認時沒有確定總額；已知小計照常�
   assert.strictEqual(kpi(html, "確定總額"), "尚未確定");
   assert.strictEqual(kpi(html, "確定缺口"), "尚未確定");
   assert.ok(/^NT\$/.test(kpi(html, "已知小計")));
-  assert.ok(/^NT\$/.test(kpi(html, "暫估總額")));
+  assert.ok(/^NT\$/.test(kpi(html, "暫估缺口（不是確定值）")));
   assert.ok(html.indexOf("交給 A 的情境 JSON") >= 0);
 });
 
@@ -893,6 +893,10 @@ require("./scenarios.js");
 // C 的貸款條件（教育部留學貸款額度上限、寬限期、補貼）驗收在 tests/c-loan.js。
 console.log("");
 require("./c-loan.js");
+
+// 從 agent_c 搬過來的 C 功能（貸款比較、燈號、利率情境、結匯、匯率快照、說明重試）在 tests/c-agentc.js。
+console.log("");
+require("./c-agentc.js");
 
 // 引導流程的驗收在 tests/guided-flow.js，同樣從這裡載入。
 console.log("");

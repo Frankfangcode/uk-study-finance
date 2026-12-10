@@ -69,7 +69,7 @@ check("基準情境：與目前方案完全相同，差額都是 0", function ()
   assert.strictEqual(sim.ok, true);
   assert.strictEqual(sim.confirmed, true);
   assert.strictEqual(sim.fxShockPct, 10, "預設幅度 10%");
-  assert.deepStrictEqual(sim.scenarios.map(function (item) { return item.id; }), ["baseline", "fx-up", "fx-down", "scholarship-lost", "worst"]);
+  assert.deepStrictEqual(sim.scenarios.map(function (item) { return item.id; }), ["baseline", "fx-up", "fx-down", "rate-up", "scholarship-lost", "worst"]);
   var base = byId(sim, "baseline");
   sameAsEngine(base, plan);
   assert.strictEqual(base.finalTotal, 500000);
@@ -141,7 +141,7 @@ check("最壞情況（英鎊 +10% 且獎學金落空）：缺口 240,000、貸�
 
 check("未核定的獎學金沒有落空情境，也沒有最壞情況；其他已入帳的錢不會被拿掉", function () {
   var sim = simulate({ funds: { savings: 300000, family: 0, scholarship: 40000 } }, { awardedScholarships: [] });
-  assert.deepStrictEqual(sim.scenarios.map(function (item) { return item.id; }), ["baseline", "fx-up", "fx-down"]);
+  assert.deepStrictEqual(sim.scenarios.map(function (item) { return item.id; }), ["baseline", "fx-up", "fx-down", "rate-up"]);
   assert.strictEqual(sim.hasAwardedScholarship, false);
   assert.ok(sim.scholarshipNote.indexOf("未核定") >= 0);
   // 沒列為已核定的 40,000 是已入帳的台幣，匯率變動時不跟著換算。
@@ -149,7 +149,7 @@ check("未核定的獎學金沒有落空情境，也沒有最壞情況；其他�
   // 金額是 null 或 0 的獎項不算已核定。
   var blank = simulate({}, { awardedScholarships: [{ name: "沒金額", amount: null, currency: "GBP" }, { name: "零", amount: 0 }] });
   assert.strictEqual(blank.hasAwardedScholarship, false);
-  assert.strictEqual(blank.scenarios.length, 3);
+  assert.strictEqual(blank.scenarios.length, 4);
 });
 
 check("已核定與已入帳並存：落空只拿掉已核定那一筆", function () {
@@ -188,7 +188,7 @@ check("必要費用待確認：每個情境的確定值都是 null，只有已�
   assert.strictEqual(sim.confirmed, false);
   assert.strictEqual(sim.status, "尚未確定");
   assert.ok(sim.unconfirmedReason.indexOf("待確認") >= 0);
-  assert.strictEqual(sim.scenarios.length, 5);
+  assert.strictEqual(sim.scenarios.length, 6);
   sim.scenarios.forEach(function (item) {
     assert.strictEqual(item.status, "尚未確定");
     ["finalTotal", "confirmedGap", "loanAmount", "monthlyPayment", "burdenPercent"].forEach(function (key) {
@@ -257,7 +257,7 @@ function glasgowPlan(awarded, insurance) {
   });
 }
 
-check("格拉斯哥真實路徑：校保待確認，減免 £10,000 已核定時五個情境都只有已知小計", function () {
+check("格拉斯哥真實路徑：校保待確認，減免 £10,000 已核定時六個情境都只有已知小計", function () {
   var pub = glasgowPlan(true);
   var review = E.review({ lines: pub.plan.lines, scenario: pub.scenario });
   var summary = A.summarize(pub, review);
@@ -266,7 +266,7 @@ check("格拉斯哥真實路徑：校保待確認，減免 £10,000 已核定時
     awardedScholarships: [{ name: "Global Leadership Scholarship", amount: 10000, currency: "GBP", countedTwd: pub.funding.waiverTwd }],
     reviewVerdict: summary.complete ? review.verdict : "未放行",
   });
-  assert.strictEqual(sim.scenarios.length, 5);
+  assert.strictEqual(sim.scenarios.length, 6);
   assert.strictEqual(sim.confirmed, false);
   var base = byId(sim, "baseline");
   assert.strictEqual(base.knownSubtotal, pub.scenario.known_subtotal_twd);
@@ -300,8 +300,8 @@ check("畫面 C 頁：預設有情境模擬表，標明是演練不是預測；�
   assert.ok(card.indexOf("落空</div>") < 0 && card.indexOf("已核定的獎學金落空") < 0);
   assert.ok(card.indexOf("最壞情況：") < 0);
   assert.ok(card.indexOf("沒有已核定的獎學金") >= 0);
-  // 3 列 × 缺口、貸款、月付 3 格。
-  assert.strictEqual(card.split('<td class="num">尚未確定</td>').length - 1, 9);
+  // 4 列（含利率 +1）× 缺口、貸款、月付 3 格。
+  assert.strictEqual(card.split('<td class="num">尚未確定</td>').length - 1, 12);
   assert.ok(card.indexOf("負擔比") < 0);
 });
 
@@ -313,7 +313,7 @@ check("畫面 C 頁：勾選已核定後出現落空與最壞情況；改幅度�
   assert.ok(card.indexOf("最壞情況：英鎊 +10% 且獎學金落空") >= 0);
   assert.ok(card.indexOf("NT$1,910,000") >= 0, "基準可用資金含減免 410,000");
   assert.ok(card.indexOf("−NT$410,000") >= 0, "落空時可用資金少 410,000");
-  assert.strictEqual(card.split('<td class="num">尚未確定</td>').length - 1, 15);
+  assert.strictEqual(card.split('<td class="num">尚未確定</td>').length - 1, 18);
   app.set("fx-shock", "20");
   card = scenarioCard(app.html("c-results"));
   assert.ok(card.indexOf("英鎊兌台幣 +20%") >= 0 && card.indexOf("匯率 49.2") >= 0);
@@ -348,7 +348,7 @@ check("畫面 C 頁：金額都填了但 E 沒放行時，情境表不露出任�
   var html = app.html("c-results");
   var card = scenarioCard(html);
   assert.ok(card.indexOf("E 審查不是 PASS") >= 0);
-  assert.strictEqual(card.split('<td class="num">尚未確定</td>').length - 1, 15);
+  assert.strictEqual(card.split('<td class="num">尚未確定</td>').length - 1, 18);
   raw.scenarios.forEach(function (item) {
     [item.confirmedGap, item.loanAmount, item.monthlyPayment].forEach(function (n) {
       assert.ok(n > 0);
