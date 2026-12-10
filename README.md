@@ -18,6 +18,12 @@ python3 -m http.server 8080
 
 然後打開 `http://localhost:8080/`。預設開在「引導流程」`#g`，原本五個模組分頁是 `#a`、`#b`、`#c`、`#d`、`#e`，「AI 助理（試作）」是 `#ai`。
 
+## 外觀與吉祥物「小財」
+
+- 樣式全部在 `styles.css`：海軍藍主色，卡片用凸起／凹陷的柔光陰影（Neumorphism），提示框與頂欄用毛玻璃（Glassmorphism）。類別名稱沿用原本的，分頁也照原本規劃。
+- 右下角的「小財」在 `assets/`：`buddy.js` 管互動與提示，`buddy-3d.js` 用 WebGL 畫可轉頭的 3D 版，不支援時改用 `xiaocai.webp`。兩支都是一般 `<script>`，直接打開 `index.html` 也能跑。
+- 小財只說固定的使用提示，會依目前分頁換內容，不顯示任何試算數字。可以縮小或隱藏，設定記在瀏覽器的 localStorage。
+
 ## 引導流程（預設頁）
 
 給學生一步一步走完：個人資料 → 選校與待確認項目 → 成本計算 → 合規檢查。程式在 `modules/guided/flow.js`，只管步驟、欄位驗證和畫面；數字全部來自既有的 `A.buildStudentPlan`（內含 `C.calculatePlan`）、`C.simulateScenarios`、`E.review`、`A.summarize`。
