@@ -442,3 +442,38 @@ details.more-card[open] > summary { margin-bottom: 10px; }
 .loan-table td:nth-child(2) { min-width: 9em; }
 .loan-table .tag, .kpi .tag, .muted .tag, .step-list .tag { white-space: nowrap; }
 .fee-table .tag { white-space: nowrap; }
+
+/* 手機：貸款比較表改成每個方案一張卡片 */
+@media (max-width: 640px) {
+  .scenario-table .loan-table { min-width: 0; }
+  .loan-table thead { display: none; }
+  .loan-table, .loan-table tbody, .loan-table tr, .loan-table td { display: block; width: 100%; box-sizing: border-box; }
+  .loan-table tr {
+    margin: 0 0 12px; padding: 10px 12px; background: var(--card);
+    border: var(--b-thin); border-radius: var(--r-md); box-shadow: var(--sh-sm);
+  }
+  .loan-table td {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 5px 0; border: 0; border-bottom: 1px dashed var(--line); text-align: right;
+  }
+  .loan-table td:last-child { border-bottom: 0; }
+  .loan-table td::before { content: attr(data-label); flex: none; font-weight: 800; font-size: 12px; color: var(--ink-2); text-align: left; }
+  .loan-table td > * { text-align: right; }
+  .loan-table td.lt-rank { display: none; }
+  .loan-table td.lt-name { display: block; text-align: left; padding-bottom: 8px; font-size: 15px; }
+  .loan-table td.lt-name::before { display: none; }
+  .scenario-table .loan-table td:first-child { min-width: 0; }
+  .loan-table td.num > div, .loan-table td > div { display: block; }
+  tbody tr:hover td { background: transparent; }
+}
+.lt-rank-badge { display: none; }
+@media (max-width: 640px) {
+  .lt-rank-badge {
+    display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px;
+    font-weight: 900; font-size: 13px; background: var(--yellow); border: var(--b-thin); border-radius: 50%;
+  }
+}
+@media (max-width: 640px) {
+  .loan-table td { flex-wrap: wrap; }
+  .loan-table td > div.src { flex-basis: 100%; text-align: right; }
+}

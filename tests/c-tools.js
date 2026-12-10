@@ -289,5 +289,73 @@ check("畫面 C 頁：金額都填了但 E 沒放行時，信封帶 hold 是 ins
   assert.ok(html.indexOf("&quot;total_cost_twd&quot;") < 0, "信封不能有總成本");
 });
 
+check("C 頁填了保險金額與來源（學生自報）就能放行：確定總額、核對一致、信封 ok；下一步會提醒填來源", function () {
+  var app = loadApp();
+  var html = app.html("c-results");
+  assert.ok(html.indexOf("兩種都要在「來源」填網址或回信日期") >= 0);
+  app.set("ins-flag", "extra");
+  app.set("ins-amt", "500");
+  html = app.html("c-results");
+  assert.ok(html.indexOf("<span>確定總額</span><strong>尚未確定</strong>") >= 0, "沒有來源仍待確認");
+  app.set("ins-src", "校方 2026-11-20 回信");
+  html = app.html("c-results");
+  assert.ok(/<span>確定總額<\/span><strong>NT\$/.test(html), "有來源就放行");
+  assert.ok(html.indexOf("核對一致") >= 0);
+  assert.ok(html.indexOf("共用信封 c_result（completed・ok）") >= 0);
+  assert.ok(html.indexOf("學生自報") >= 0);
+});
+
+check("情境只有一套算法：scenario_sim 與 C 頁的 simulateScenarios 同一組數字（四捨五入到元）", function () {
+  var C = require("../modules/c/engine.js");
+  var base = {
+    tuition: 32000, monthly_living: 1500, months: 12, one_off_foreign: 1300, fx: FX, twd_expenses: 60000,
+    own_funds_twd: 300000, family_support_twd: 1000000, confirmed_scholarship_foreign: 5000,
+    loan_rate: 0.02835, amortize_months: 108, loan_cap: 1200000, monthly_income: 55000,
+  };
+  var tool = T.scenario_sim({ base: base, scenarios: ["base", "fx_up_10", "fx_down_10", "rate_up_1"] }).scenarios;
+  var plan = C.calculatePlan({
+    fees: [{ id: "t", amount: 32000 + 18000 + 1300, currency: "GBP", inclusion: "extra", required: true },
+      { id: "w", amount: 60000, currency: "TWD", inclusion: "extra" }],
+    fxRate: FX, reserveRate: 0.05,
+    funds: { savings: 300000, family: 1000000, scholarship: 205000 },
+    loan: { annualRate: 0.02835, termMonths: 108, graceMonths: 0, capTwd: 1200000 },
+    incomeMonthly: 55000,
+  });
+  var sim = C.simulateScenarios(plan, { awardedScholarships: [{ amount: 5000, currency: "GBP", countedTwd: 205000 }], reviewVerdict: "PASS" });
+  var map = { base: "baseline", fx_up_10: "fx-up", fx_down_10: "fx-down", rate_up_1: "rate-up" };
+  tool.forEach(function (t) {
+    var e = sim.scenarios.filter(function (x) { return x.id === map[t.id]; })[0];
+    assert.strictEqual(t.gap_twd, T.yuan(e.confirmedGap), t.id);
+    assert.strictEqual(t.loan_amount, e.loanAmount, t.id);
+    assert.strictEqual(t.monthly, T.yuan(e.monthlyPayment), t.id);
+  });
+  assert.ok(T.scenario_sim({ base: base }).formula.indexOf("simulateScenarios") >= 0);
+});
+
+check("C 頁畫面拆到 modules/c/view.js；手機卡片用的欄名與寬限期佔月收入比例都有", function () {
+  var fs = require("fs");
+  var path = require("path");
+  var html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+  assert.ok(html.indexOf('<script src="modules/c/view.js"></script>') < html.indexOf('<script src="app.js"></script>'));
+  var appSrc = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8");
+  assert.ok(appSrc.indexOf("function loanCompareCard") < 0 && appSrc.indexOf("function nextStepsCard") < 0, "C 頁畫面不在 app.js 裡");
+  var app = loadApp();
+  var c = app.html("c-results");
+  ["比較金額", "年利率", "寬限期每月", "攤還月付", "學生總利息", "負擔比"].forEach(function (label) {
+    assert.ok(c.indexOf('data-label="' + label + '"') >= 0, label);
+  });
+  assert.ok(/36 個月只繳息，約月收入 [0-9.]+%/.test(c));
+  assert.ok(c.indexOf("寬限期利息多半要由家庭先負擔") >= 0);
+});
+
+check("博士：工具層照教育部博士條件（上限 240 萬、寬限期 5 年、攤還 11 年、沒有第一年撥貸上限）", function () {
+  var r = T.loan_match({ loan_amount: 2000000, degree: "phd", family_income_twd: 1000000, duration_months: 48, monthly_income: 80000 });
+  var moe = r.options.filter(function (o) { return o.loan_id === "MOE-STUDY-ABROAD"; })[0];
+  assert.strictEqual(moe.max_loan_twd, 2000000);
+  assert.strictEqual(moe.grace_months, 60);
+  assert.strictEqual(moe.amortize_months, 132);
+  assert.ok(!moe.notes.some(function (n) { return n.indexOf("第一年") >= 0; }));
+});
+
 if (process.exitCode) console.error("\nC tools tests failed.");
 else console.log("\nAll " + passed + " C tools tests passed.");

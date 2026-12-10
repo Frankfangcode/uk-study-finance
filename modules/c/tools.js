@@ -258,70 +258,84 @@
   }
 
   // -------------------------------------------------------- 5. scenario_sim
+  // 介面同 agent_c；計算交給 CModule.simulateScenarios（C 頁情境表用的同一套），兩邊不會各算各的。
   var SCENARIO_LABELS = {
     base: "基準",
     fx_up_10: "匯率 +10%",
+    fx_down_10: "匯率 −10%",
     scholarship_lost: "獎學金落空",
     rate_up_1: "利率 +1%",
     fx_up_10_and_scholarship_lost: "匯率 +10% 且獎學金落空",
   };
   var DEFAULT_SCENARIOS = ["base", "fx_up_10", "scholarship_lost", "rate_up_1", "fx_up_10_and_scholarship_lost"];
+  // agent_c 情境 → 引擎情境。沒有已確定獎學金時，引擎不產生落空情境，落空就等於基準、最壞就等於匯率上升。
+  var ENGINE_ID = {
+    base: "baseline",
+    fx_up_10: "fx-up",
+    fx_down_10: "fx-down",
+    rate_up_1: "rate-up",
+    scholarship_lost: "scholarship-lost",
+    fx_up_10_and_scholarship_lost: "worst",
+  };
+  var FALLBACK_ID = { "scholarship-lost": "baseline", worst: "fx-up" };
 
   /**
    * base 需含：tuition, monthly_living, months, one_off_foreign, fx, twd_expenses,
    *           own_funds_twd, family_support_twd, confirmed_scholarship_foreign,
    *           loan_rate（null = 不符合任何貸款，只算缺口）, amortize_months, loan_cap, monthly_income
    * 選填：scholarship_fx、confirmed_scholarship_twd（台幣計價的已確定獎學金，不隨匯率變動）、reserve_ratio。
+   * 情境另可要 fx_down_10（C 頁情境表有這一列）。
    */
   function scenarioSim(args) {
     args = args || {};
     var base = args.base || {};
     var ids = args.scenarios || DEFAULT_SCENARIOS;
+    need(base, ["tuition", "monthly_living", "months", "one_off_foreign", "fx", "own_funds_twd", "family_support_twd"]);
+    var fx = num(base.fx);
+    var schFx = num(base.scholarship_fx) === null ? fx : num(base.scholarship_fx);
+    var schForeign = num(base.confirmed_scholarship_foreign) || 0;
+    var schTwd = num(base.confirmed_scholarship_twd) || 0;
+    var rate = num(base.loan_rate);
+    var reserve = num(base.reserve_ratio);
+    var awards = [];
+    if (schForeign > 0) awards.push({ id: "confirmed-foreign", name: "已確定獎學金（外幣）", amount: schForeign, currency: "GBP", countedTwd: schForeign * schFx });
+    if (schTwd > 0) awards.push({ id: "confirmed-twd", name: "已確定獎學金（台幣）", amount: schTwd, currency: "TWD", countedTwd: schTwd });
+    var plan = C.calculatePlan({
+      fees: [
+        { id: "tuition", name: "學費", amount: num(base.tuition), currency: "GBP", inclusion: "extra", required: true },
+        { id: "living", name: "生活費", amount: num(base.monthly_living) * num(base.months), currency: "GBP", inclusion: "extra", required: true },
+        { id: "other", name: "一次性外幣支出", amount: num(base.one_off_foreign), currency: "GBP", inclusion: "extra" },
+        { id: "twd-expenses", name: "台幣支出", amount: num(base.twd_expenses) || 0, currency: "TWD", inclusion: "extra" },
+      ],
+      fxRate: fx,
+      reserveRate: reserve === null ? RESERVE_RATIO : reserve,
+      funds: { savings: num(base.own_funds_twd), family: num(base.family_support_twd), scholarship: schForeign * schFx + schTwd },
+      loan: { annualRate: rate === null ? 0 : rate, termMonths: num(base.amortize_months) || 1, graceMonths: 0, capTwd: num(base.loan_cap) || 0 },
+      incomeMonthly: num(base.monthly_income),
+    });
+    var sim = C.simulateScenarios(plan, { fxShockPct: 10, rateShockPp: 1, awardedScholarships: awards, reviewVerdict: "PASS" });
+    if (!sim.ok) throw toolError("bad_input", sim.error);
+    var byId = {};
+    sim.scenarios.forEach(function (s) { byId[s.id] = s; });
     var out = ids.map(function (sid) {
-      var fx = num(base.fx);
-      var schFx = num(base.scholarship_fx) === null ? fx : num(base.scholarship_fx);
-      var rate = num(base.loan_rate);
-      var schForeign = num(base.confirmed_scholarship_foreign) || 0;
-      var schTwd = num(base.confirmed_scholarship_twd) || 0;
-      if (sid.indexOf("fx_up_10") >= 0) {
-        fx = Number((fx * 1.1).toFixed(6));
-        schFx = Number((schFx * 1.1).toFixed(6));
-      }
-      if (sid.indexOf("scholarship_lost") >= 0) {
-        schForeign = 0;
-        schTwd = 0;
-      }
-      if (sid === "rate_up_1" && rate !== null) rate = Number((rate + 0.01).toFixed(6));
-      var cost = costCalc({
-        tuition: base.tuition, monthly_living: base.monthly_living, months: base.months,
-        one_off_foreign: base.one_off_foreign, fx: fx, twd_expenses: base.twd_expenses || 0,
-        reserve_ratio: base.reserve_ratio,
-      });
-      // 獎學金用未四捨五入的值帶進缺口，避免兩次捨入（同 agent_c）。
-      var gap = gapCalc({
-        total_cost_twd: cost.total_cost_twd, own_funds_twd: base.own_funds_twd,
-        family_support_twd: base.family_support_twd, confirmed_scholarship_twd: schForeign * schFx + schTwd,
-      });
+      var eid = ENGINE_ID[sid];
+      if (!eid) throw toolError("bad_input", "沒有這個情境：" + sid);
+      var s = byId[eid] || byId[FALLBACK_ID[eid]];
+      var needed = s.loanAmount === null ? null : s.loanAmount + (s.loanShortfall || 0);
+      var loan = rate === null ? 0 : yuan(s.loanAmount);
+      var monthly = rate === null || !loan ? 0 : yuan(s.monthlyPayment);
+      var d = dsr({ monthly_payment: monthly, monthly_income: base.monthly_income });
       var cap = num(base.loan_cap) || 0;
-      var loan = rate === null ? 0 : Math.min(gap.suggested_loan_twd, cap);
-      var monthly = 0;
-      var d;
-      if (loan > 0) {
-        monthly = amortize({ principal: loan, annual_rate: rate, grace_months: 0, amortize_months: base.amortize_months }).monthly;
-        d = dsr({ monthly_payment: monthly, monthly_income: base.monthly_income });
-      } else {
-        d = dsr({ monthly_payment: 0, monthly_income: base.monthly_income });
-      }
       return {
         id: sid,
-        label: SCENARIO_LABELS[sid] || sid,
-        fx: fx,
-        loan_rate: rate,
-        total_cost_twd: cost.total_cost_twd,
-        gap_twd: gap.gap_twd,
+        label: SCENARIO_LABELS[sid],
+        fx: s.fxRate,
+        loan_rate: s.annualRate === null || rate === null ? null : s.annualRate,
+        total_cost_twd: yuan(s.finalTotal),
+        gap_twd: yuan(s.confirmedGap),
         loan_amount: loan,
-        loan_capped: rate !== null && gap.suggested_loan_twd >= cap,
-        loan_shortfall_twd: rate === null ? gap.suggested_loan_twd : Math.max(0, gap.suggested_loan_twd - cap),
+        loan_capped: rate !== null && needed >= cap,
+        loan_shortfall_twd: rate === null ? needed : yuan(s.loanShortfall || 0),
         monthly: monthly,
         dsr: d.dsr,
         light: d.light,
@@ -330,7 +344,7 @@
     return {
       scenarios: out,
       kind: "演練，不是預測",
-      formula: "每個情境以 cost_calc → gap_calc → amortize → dsr 重算；月付只算攤還期",
+      formula: "與 C 頁情境表同一套（CModule.simulateScenarios）：每個情境重算總成本 → 缺口 → 貸款（套上限）→ 攤還月付 → 負擔比；月付只算攤還期",
       source_url: null,
       updated_at: RULES_UPDATED,
     };

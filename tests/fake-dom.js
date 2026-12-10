@@ -80,6 +80,7 @@ function loadApp() {
     CModule: require("../modules/c/engine.js"),
     CTools: require("../modules/c/tools.js"),
     CPipeline: require("../modules/c/pipeline.js"),
+    CView: require("../modules/c/view.js"),
     DModule: require("../modules/d/payments.js"),
     DProducts: require("../modules/d/products.js"),
     EModule: require("../modules/e/review.js"),

@@ -69,10 +69,15 @@ C 的架構跟 `AgenticAI/agent_c`（Python 版 C，A2A＋MCP）相同，分三�
 |---|---|---|---|
 | 工具 | `modules/c/tools.js`（`CTools`） | `fin_calc_mcp.py` | 8 個唯讀工具：`fx_rate`、`cost_calc`、`gap_calc`、`loan_match`、`amortize`、`dsr`、`scenario_sim`、`fx_settlement`；資源 `fin://moe-loan-terms`。每個回傳都附 `formula`、`source_url`、`updated_at`，金額四捨五入到元 |
 | 流程 | `modules/c/pipeline.js`（`CPipeline`） | `agent_c.py` | 固定 7 步：驗證輸入 → 匯率 → 總成本 → 缺口 → 貸款配對 → 情境與結匯 → 說明。回 `auth-required`／`input-required`（附 `missing_fields`）／`completed`，輸出 9 欄位共用信封 `c_result`，每校附 `for_D` |
+| 畫面 | `modules/c/view.js`（`CView`） | `frontend/static/app.js` 的 C 區塊 | C 頁的下一步、費用明細、貸款比較、情境表、計算出處與信封；`app.js` 只把共用小工具傳進來 |
 | 說明 | `agents/cost-agent.js`＋`agents/base.js` | `explain.py` | 數字檢查、禁用字（一定、保證、絕對…）、不通過就帶著問題重寫，最多 2 次，仍不過用規則模板；作者寫進 `payload.explanation_by` |
 
 - 權限照 HW3 圖 7：`CTools.callTool("B", "fx_rate", …)` 可以，B 呼叫其他工具、D 呼叫任何工具都會被拒（`forbidden`）。靜態網站沒有 OAuth，只能用程式約定。
 - 貸款比較是同額比較：每個方案都借「缺口與各方案上限的最小值」，最多可借與不足額另列。排序先看月付負擔（有月收入看負擔比燈號 綠→黃→紅，沒有就看月付），再比學生總利息；利率只有下限的信貸一律用下限 +3 個百分點的保守值。這和 agent_c 只看總利息的排序不同。
+- 情境只有一套算法：工具層 `scenario_sim` 照 agent_c 的介面，但計算交給 C 頁情境表用的 `simulateScenarios`，兩邊數字一致（另可要 `fx_down_10`）。
+- C 頁的校方保險有「來源」欄（學生自報：校方網址或回信日期）。選「另計」或「無此費用」都要填，填了 E 才能放行、C 頁才會出確定值。
+- 手機上貸款比較表改成每個方案一張卡片；寬限期每月利息另列佔月收入的比例（燈號仍用攤還月付判斷）。
+- 頁面只做碩士（B 收錄的都是碩士學程）；工具層與流程接受 `degree: "phd"`，照教育部博士條件計算。
 - C 頁的貸款比較、結匯提醒都透過工具呼叫；「計算出處」卡列出這次用了哪些工具、公式與來源，並核對工具層與頁面計算器的總成本（差 1 元以內是捨入）。
 - 同一次規劃共用一個匯率快照：C 頁或引導流程選了快照，A 發布、C 信封、D 頁試算都帶同一個 `fx_snapshot_id`。快照數值是示意，不是當天牌價。
 - `tests/c-tools.js` 用 HW2 C 分頁第六節的計算範例逐格核對（總成本 2,271,465、缺口 766,465、5 個情境的貸款／月付／負擔比），與 agent_c 的 pytest 數字相同。
@@ -148,7 +153,7 @@ node agents/run.js --provider anthropic-api --demo # 需要先在環境變數設
 | 引導流程 | `#g` | `modules/guided/flow.js` | 四個步驟的學生流程。不自己算數字，只呼叫 A／B／C／E |
 | A 彙整 | `#a` | `modules/a/aggregate.js`、`shared/contract.js` | 發布整案快照、學生彙整頁。只讀 C 同一個 `snapshot_id` |
 | B 選校與獎學金 | `#b` | `modules/b/programmes.js` | 格拉斯哥、愛丁堡示例：學費、訂金、獎學金 |
-| C 成本與貸款 | `#c` | `modules/c/engine.js`、`tools.js`、`pipeline.js` | 總成本、缺口、貸款、月付、情境模擬；工具層與固定流程照 agent_c。根目錄 `engine.js` 只是相容入口 |
+| C 成本與貸款 | `#c` | `modules/c/engine.js`、`tools.js`、`pipeline.js`、`view.js` | 總成本、缺口、貸款、月付、情境模擬；工具層與固定流程照 agent_c。根目錄 `engine.js` 只是相容入口 |
 | D 金融工具比較 | `#d` | `modules/d/payments.js`、`cards.js`、`fx-accounts.js`、`insurance.js`、`products.js` | 四個子分頁：匯款／支付（訂金與學費管道分開，用 C 的待付餘額）、信用卡、外幣帳戶、保險類型。沒報價不排名 |
 | E 審查 | `#e` | `modules/e/review.js` | 來源、假設、待確認。未知不能當 0 |
 | 共用常數 | — | `shared/constants.js` | 每個已核對數字和網址 |

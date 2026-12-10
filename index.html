@@ -145,11 +145,16 @@
                 <input id="ins-amt" type="number" min="0" step="1" placeholder="待確認請留空" />
               </div>
             </div>
+            <div class="field">
+              <label for="ins-src">來源 <span class="tag assumption">學生自報</span></label>
+              <input id="ins-src" type="text" placeholder="校方網址，或例如「校方 2026-11-20 回信」" />
+            </div>
             <label class="check-line"><input id="ins-evidence" type="checkbox" /> 我有可追溯的零費證據</label>
             <details class="more">
               <summary>說明</summary>
               <ul class="more-list">
-                <li>零費證據只在選「無此費用」時有意義；沒有網址仍不會放行。</li>
+                <li>選「另計」或「無此費用」都要填來源：校方網址，或回信、承辦人說明與日期。標成學生自報，不是本站查證。</li>
+                <li>零費證據只在選「無此費用」時有意義；沒有來源仍不會放行。</li>
               </ul>
             </details>
           </fieldset>
@@ -296,6 +301,7 @@
   <script src="modules/c/engine.js"></script>
   <script src="modules/c/tools.js"></script>
   <script src="modules/c/pipeline.js"></script>
+  <script src="modules/c/view.js"></script>
   <script src="modules/b/programmes.js"></script>
   <script src="modules/d/payments.js"></script>
   <script src="modules/d/cards.js"></script>
