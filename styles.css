@@ -391,3 +391,64 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px clamp(120px, 16vw, 1
   .buddy-dialogue { right: 0; bottom: calc(100% + 40px); width: min(260px, calc(100vw - 2 * max(20px, env(safe-area-inset-right)))); }
 }
 @media print { .buddy, .buddy-recall, .bg-orbs { display: none !important; } }
+
+/* ═════════════ C 頁：說明收合，平常只看欄位與數字 ═════════════ */
+#page-c .lede { margin-bottom: 22px; }
+#page-c .field.row:last-of-type { margin-bottom: 4px; }
+legend .tag, legend .tag.assumption { margin: 0 0 0 6px; vertical-align: 1px; color: #ffd9b8; background: rgba(255, 255, 255, .14); box-shadow: none; }
+.check-line { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.check-line input { width: 17px; height: 17px; flex: none; }
+
+details.more { margin-top: 10px; }
+details.more > summary,
+details.row-more > summary,
+details.more-card > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 600; color: var(--brand-2); user-select: none;
+}
+details.more > summary::-webkit-details-marker,
+details.row-more > summary::-webkit-details-marker,
+details.more-card > summary::-webkit-details-marker { display: none; }
+details.more > summary::before,
+details.row-more > summary::before,
+details.more-card > summary::before {
+  content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .25s ease; margin-right: 2px;
+}
+details[open].more > summary::before,
+details[open].row-more > summary::before,
+details[open].more-card > summary::before { transform: rotate(45deg); }
+.more-list {
+  margin: 10px 0 0; padding: 12px 14px 12px 30px; border-radius: var(--r-sm); box-shadow: var(--press-sm);
+  font-size: 12.5px; color: var(--ink-2); line-height: 1.65;
+}
+.more-list li + li { margin-top: 6px; }
+.more-list .row-actions { display: flex; margin-top: 8px; }
+.more-list .btn { padding: 6px 12px; font-size: 12px; }
+details[open] > .more-list, details[open] > .src, details[open] > pre, details[open] > p { animation: fade-in .3s ease both; }
+
+/* 費用明細：一列只看名稱、狀態、金額 */
+.fee-table .line-name { font-weight: 600; color: var(--ink); margin-right: 4px; }
+.fee-table .tag { margin-bottom: 0; }
+details.row-more { display: inline; }
+details.row-more > summary {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; vertical-align: 1px;
+  font: italic 700 11px/1 Georgia, serif; color: var(--muted); background: var(--bg); box-shadow: var(--raise-sm);
+}
+details.row-more > summary::before { display: none; }
+details[open].row-more > summary { color: #fff; background: var(--brand-2); box-shadow: none; }
+details.row-more .src { margin-top: 6px; padding: 8px 10px; border-radius: 10px; box-shadow: var(--press-sm); }
+details.row-more .src div + div { margin-top: 3px; }
+
+/* 右邊結果區的卡片間距一致 */
+#c-results > .card, #c-results > .banner { margin-top: 0; margin-bottom: 18px; }
+#c-results > .kpis { margin: 0 0 18px; }
+details.more-card { padding: 14px 20px; }
+details.more-card[open] > summary { margin-bottom: 10px; }
+
+/* 狀態框裡的小標籤不要被擠成直排 */
+.banner > .tag, .banner .tag { flex: none; white-space: nowrap; }
+/* 情境模擬表：第一欄留夠寬，字小一點，太窄時左右捲 */
+.scenario-table table { font-size: 12.5px; min-width: 560px; }
+.scenario-table td:first-child, .scenario-table th:first-child { min-width: 8.5em; }
+.scenario-table td .src { white-space: nowrap; }

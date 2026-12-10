@@ -35,11 +35,11 @@
     <section id="page-b" class="hidden"></section>
     <section id="page-c" class="hidden">
       <h2>成本、缺口、貸款</h2>
-      <p class="lede">學費用 B 帶進來的公布價。訂金是學費的預付，不會再加一次。還沒查到的費用保持空白，不當成 0。</p>
+      <p class="lede">左邊填條件，右邊即時算出總成本、資金缺口與貸款。還沒查到的費用留空，不當成 0。</p>
       <form class="calc" id="calc-form">
         <div>
           <fieldset>
-            <legend>學程與已公布費用</legend>
+            <legend>學程與公布費用</legend>
             <div class="field">
               <label for="preset">示例學程</label>
               <select id="preset">
@@ -63,7 +63,6 @@
               <div>
                 <label for="course-months">課程長度（月）</label>
                 <input id="course-months" type="number" min="1" step="1" />
-                <div class="src">用來估 IHS。規則見 <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" target="_blank" rel="noopener">Appendix Student ST 25.3</a>。長度未知時 IHS 留空。</div>
               </div>
               <div>
                 <label for="deposit-paid">訂金付款狀態</label>
@@ -72,54 +71,68 @@
                   <option value="unpaid">已確認未付</option>
                   <option value="paid">已確認已付</option>
                 </select>
-                <div class="src">尚未確認時，待付餘額留空，不假設已付或未付。</div>
               </div>
             </div>
             <div class="field row">
               <div>
                 <label for="ihs">IHS（GBP）</label>
                 <input id="ihs" type="text" readonly />
-                <div class="src">學生年費 £776。<a href="https://www.gov.uk/healthcare-immigration-application/how-much-pay" target="_blank" rel="noopener">GOV.UK IHS</a></div>
               </div>
               <div>
                 <label for="visa-fee">簽證費（GBP，境外申請）</label>
                 <input id="visa-fee" type="text" readonly />
-                <div class="src">£558。<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK Student visa</a></div>
               </div>
             </div>
+            <details class="more">
+              <summary>說明與來源</summary>
+              <ul class="more-list">
+                <li>課程長度用來估 IHS，規則見 <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" target="_blank" rel="noopener">Appendix Student ST 25.3</a>。長度未知時 IHS 留空。</li>
+                <li>訂金付款狀態尚未確認時，待付餘額留空，不假設已付或未付。</li>
+                <li>IHS 學生年費 £776（<a href="https://www.gov.uk/healthcare-immigration-application/how-much-pay" target="_blank" rel="noopener">GOV.UK IHS</a>）；簽證費 £558（<a href="https://www.gov.uk/student-visa" target="_blank" rel="noopener">GOV.UK Student visa</a>）。</li>
+              </ul>
+            </details>
           </fieldset>
           <fieldset>
-            <legend>假設與尚未查到的項目</legend>
+            <legend>生活費與其他支出 <span class="tag assumption">假設</span></legend>
             <div class="field row">
               <div>
-                <label for="living-m">每月生活費（GBP）<span class="tag assumption">假設</span></label>
+                <label for="living-m">每月生活費（GBP）</label>
                 <input id="living-m" type="number" min="0" step="1" value="1500" />
-                <div class="src">預設 1,500 是原稿示例，不是官價。簽證財力門檻（非倫敦）£1,171 × 最多 9 個月見 <a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK money</a>，不加入本列。</div>
               </div>
               <div>
-                <label for="living-months">生活費月數<span class="tag assumption">假設</span></label>
+                <label for="living-months">生活費月數</label>
                 <input id="living-months" type="number" min="1" step="1" value="12" />
               </div>
             </div>
             <div class="field row">
               <div>
-                <label for="other-gbp">其他外幣支出（GBP）<span class="tag assumption">假設</span></label>
+                <label for="other-gbp">其他外幣支出（GBP）</label>
                 <input id="other-gbp" type="number" min="0" step="1" value="0" />
-                <div class="src">空白不會被當成 0。填 0 只表示這次試算沒有另列。</div>
               </div>
               <div>
-                <label for="twd">台幣支出，如機票（TWD）<span class="tag assumption">假設</span></label>
+                <label for="twd">台幣支出，如機票（TWD）</label>
                 <input id="twd" type="number" min="0" step="1" value="55000" />
-                <div class="src">原稿文字是 55,000，顯示的總成本卻對得上 60,000。兩種都還沒拍板。</div>
-                <div class="row-actions">
-                  <button class="btn secondary" type="button" data-action="use-55k">改填 55,000</button>
-                  <button class="btn secondary" type="button" data-action="use-60k">改填 60,000</button>
-                </div>
               </div>
             </div>
+            <details class="more">
+              <summary>說明與來源</summary>
+              <ul class="more-list">
+                <li>生活費預設 1,500 是原稿示例，不是官價。簽證財力門檻（非倫敦）£1,171 × 最多 9 個月見 <a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK money</a>，不加入本列。</li>
+                <li>其他外幣支出空白不會被當成 0。填 0 只表示這次試算沒有另列。</li>
+                <li>台幣支出：原稿文字是 55,000，顯示的總成本卻對得上 60,000，兩種都還沒拍板。
+                  <span class="row-actions">
+                    <button class="btn secondary" type="button" data-action="use-55k">改填 55,000</button>
+                    <button class="btn secondary" type="button" data-action="use-60k">改填 60,000</button>
+                  </span>
+                </li>
+              </ul>
+            </details>
+          </fieldset>
+          <fieldset>
+            <legend>校方強制保險</legend>
             <div class="field row">
               <div>
-                <label for="ins-flag">校方強制保險</label>
+                <label for="ins-flag">狀態</label>
                 <select id="ins-flag">
                   <option value="pending" selected>待確認（金額留空）</option>
                   <option value="extra">另計（必須有來源，否則仍待確認）</option>
@@ -128,35 +141,46 @@
                 </select>
               </div>
               <div>
-                <label for="ins-amt">校保金額（GBP）</label>
+                <label for="ins-amt">金額（GBP）</label>
                 <input id="ins-amt" type="number" min="0" step="1" placeholder="待確認請留空" />
               </div>
             </div>
-            <label class="fine"><input id="ins-evidence" type="checkbox" /> 我有可追溯的零費證據（只在「無此費用」時有意義；沒有網址仍不會放行）</label>
-            <div class="field row" style="margin-top:10px">
-              <div>
-                <label for="fx">匯率 GBP→TWD <span class="tag assumption">假設</span></label>
-                <input id="fx" type="number" min="0" step="0.01" value="41" />
-                <div class="src">試算示例 41.0，不是即時牌價。</div>
-              </div>
-              <div>
-                <label for="reserve">預備金比例 <span class="tag assumption">假設</span></label>
-                <input id="reserve" type="number" min="0" step="0.01" value="0.05" />
-                <div class="src">原稿：換算後的合計再加這一個比例。尚未定案。</div>
-              </div>
-            </div>
-            <div class="field">
-              <label for="fx-shock">情境模擬：匯率變動幅度（%）<span class="tag assumption">演練</span></label>
-              <input id="fx-shock" type="number" min="0.1" max="99" step="0.1" value="10" />
-              <div class="src">右邊「情境模擬」用這個幅度算英鎊升、貶兩種情況。預設 10%，是演練用的假設，不是匯率預測。</div>
-            </div>
+            <label class="check-line"><input id="ins-evidence" type="checkbox" /> 我有可追溯的零費證據</label>
+            <details class="more">
+              <summary>說明</summary>
+              <ul class="more-list">
+                <li>零費證據只在選「無此費用」時有意義；沒有網址仍不會放行。</li>
+              </ul>
+            </details>
           </fieldset>
           <fieldset>
-            <legend>資金與貸款（假設，不保證核貸）</legend>
-            <div class="field">
-              <label class="fine"><input id="awarded" type="checkbox" /> 格拉斯哥 Global Leadership Scholarship 已獲核定（£10,000 學費減免，只扣一次）</label>
-              <div class="src">沒勾選就當未核定，不計入資金。愛丁堡這個示例還沒有收錄獎學金。<a href="https://www.gla.ac.uk/scholarships/globalleadershipscholarship/" target="_blank" rel="noopener">獎學金頁</a></div>
+            <legend>匯率與預備金 <span class="tag assumption">假設</span></legend>
+            <div class="field row">
+              <div>
+                <label for="fx">匯率 GBP→TWD</label>
+                <input id="fx" type="number" min="0" step="0.01" value="41" />
+              </div>
+              <div>
+                <label for="reserve">預備金比例</label>
+                <input id="reserve" type="number" min="0" step="0.01" value="0.05" />
+              </div>
             </div>
+            <div class="field">
+              <label for="fx-shock">情境模擬：匯率變動幅度（%）</label>
+              <input id="fx-shock" type="number" min="0.1" max="99" step="0.1" value="10" />
+            </div>
+            <details class="more">
+              <summary>說明</summary>
+              <ul class="more-list">
+                <li>匯率 41.0 是試算示例，不是即時牌價。</li>
+                <li>預備金：換算後的合計再加這一個比例（原稿做法，尚未定案）。</li>
+                <li>情境模擬用這個幅度算英鎊升、貶兩種情況。預設 10% 是演練用的假設，不是匯率預測。</li>
+              </ul>
+            </details>
+          </fieldset>
+          <fieldset>
+            <legend>資金</legend>
+            <label class="check-line"><input id="awarded" type="checkbox" /> 格拉斯哥 Global Leadership Scholarship 已核定（£10,000 學費減免）</label>
             <div class="field row">
               <div>
                 <label for="savings">自備款（TWD）<span class="tag assumption">假設</span></label>
@@ -171,29 +195,43 @@
               <div>
                 <label for="scholarship">其他已入帳獎學金（TWD）</label>
                 <input id="scholarship" type="number" min="0" step="1" placeholder="未定則留空" />
-                <div class="src">留空表示沒有另一筆已入帳的錢。不要把上面的減免再填一次。</div>
               </div>
               <div>
                 <label for="income">出國後月收入（TWD）<span class="tag assumption">假設</span></label>
                 <input id="income" type="number" min="0" step="1" value="55000" />
               </div>
             </div>
+            <details class="more">
+              <summary>說明與來源</summary>
+              <ul class="more-list">
+                <li>獎學金沒勾選就當未核定，不計入資金；核定後只扣一次。愛丁堡這個示例還沒有收錄獎學金。<a href="https://www.gla.ac.uk/scholarships/globalleadershipscholarship/" target="_blank" rel="noopener">獎學金頁</a></li>
+                <li>「其他已入帳獎學金」留空表示沒有另一筆已入帳的錢，不要把上面的減免再填一次。</li>
+              </ul>
+            </details>
+          </fieldset>
+          <fieldset>
+            <legend>貸款 <span class="tag assumption">假設，不保證核貸</span></legend>
             <div class="field row">
               <div>
-                <label for="rate">年利率 <span class="tag assumption">假設</span></label>
+                <label for="rate">年利率</label>
                 <input id="rate" type="number" min="0" step="0.0001" value="0.03" />
-                <div class="src">預設 3%，不是銀行報價。原稿的月息和月付對不上同一個利率。</div>
               </div>
               <div>
-                <label for="term">攤還期數（月）<span class="tag assumption">假設</span></label>
+                <label for="term">攤還期數（月）</label>
                 <input id="term" type="number" min="1" step="1" value="108" />
               </div>
             </div>
             <div class="field">
-              <label for="grace">寬限期（月，期間只估利息）<span class="tag assumption">假設</span></label>
+              <label for="grace">寬限期（月，期間只估利息）</label>
               <input id="grace" type="number" min="0" step="1" value="0" />
-              <div class="src">留空會先擋下來，不會偷偷當成 0；要表示沒有寬限，請保留 0。</div>
             </div>
+            <details class="more">
+              <summary>說明</summary>
+              <ul class="more-list">
+                <li>年利率預設 3%，不是銀行報價。原稿的月息和月付對不上同一個利率。</li>
+                <li>寬限期留空會先擋下來，不會偷偷當成 0；要表示沒有寬限，請保留 0。</li>
+              </ul>
+            </details>
           </fieldset>
         </div>
         <div class="results" id="c-results"></div>

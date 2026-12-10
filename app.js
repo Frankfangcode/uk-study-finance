@@ -221,12 +221,14 @@
       var amount = view.blocked ? "不顯示" : (line.amount === null ? "null" : (line.currency === "GBP" ? money(line.amount, "GBP") : money(line.amount)));
       var contribute = view.blocked || line.contributeTwd === null ? "不計入" : money(line.contributeTwd);
       if (!view.blocked && line.inclusion === "included") contribute = "已含，不另加";
-      var src = line.sourceUrl ? '<div class="src">' + link(line.sourceUrl, line.source || line.sourceUrl) + "</div>" : "";
-      var note = line.note ? '<div class="src">' + esc(line.note) + "</div>" : "";
+      // 來源與說明收進「說明」，表格平常只看名稱、狀態、金額；被擋下的原因一定直接顯示。
+      var src = line.sourceUrl ? "<div>" + link(line.sourceUrl, line.source || line.sourceUrl) + "</div>" : "";
+      var note = line.note ? "<div>" + esc(line.note) + "</div>" : "";
+      var more = src || note ? '<details class="row-more"><summary title="說明與來源" aria-label="說明與來源">i</summary><div class="src">' + src + note + "</div></details>" : "";
       var blocked = view.blocked ? '<div class="src">' + esc(view.reason) + "</div>" : "";
-      return "<tr><td>" + esc(line.name) + "<br>" + statusTag(line, view) + blocked + src + note + '</td><td class="num">' + amount + '</td><td class="num">' + contribute + "</td></tr>";
+      return '<tr><td><span class="line-name">' + esc(line.name) + "</span> " + statusTag(line, view) + blocked + more + '</td><td class="num">' + amount + '</td><td class="num">' + contribute + "</td></tr>";
     }).join("");
-    return '<table><thead><tr><th>項目</th><th class="num">金額</th><th class="num">計入成本（未含預備金）</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    return '<div class="g-scroll"><table class="fee-table"><thead><tr><th>項目</th><th class="num">金額</th><th class="num">計入成本</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="fine">計入成本未含預備金。</p>';
   }
 
   function channelCard(ch) {
@@ -295,8 +297,8 @@
   // 情境模擬表。確定值只在 A.summarize（已套 E 審查）放行時才有；否則只列已知小計與可用資金的變化。
   function scenarioSection(model) {
     var shock = numOrNull($("fx-shock").value);
-    var head = '<article class="card" style="margin-top:12px"><h3>情境模擬</h3>' +
-      '<p class="fine">這是演練，不是預測：不猜匯率會怎麼走，也不猜獎學金會不會落空，只算「如果發生了，數字會變多少」，讓你先演練再決定。匯率、利率、期數都沿用左邊的假設，不保證核貸。</p>';
+    var head = '<article class="card"><h3>情境模擬</h3>' +
+      '<p class="fine">這是演練，不是預測：只算「如果發生了，數字會變多少」。其他條件沿用左邊的假設，不保證核貸。</p>';
     if (shock === null) {
       return head + '<div class="banner bad">匯率變動幅度留空時先不模擬，不會默默當成 10%。</div></article>';
     }
@@ -341,7 +343,7 @@
       ? '<div class="banner ok">必要費用都有金額、E 審查 PASS。下表是這組假設下的試算，每格第二行是與基準的差額。</div>'
       : '<div class="banner"><span class="tag pending">尚未確定</span> ' + esc(sim.unconfirmedReason) + "下表的已知小計不是總成本，缺口、貸款、月付維持空白。</div>";
     return head + status +
-      '<div style="overflow-x:auto"><table><thead><tr><th>情境</th><th class="num">' + (sim.confirmed ? "總成本（台幣）" : "已知小計（不是總成本）") +
+      '<div class="g-scroll scenario-table"><table><thead><tr><th>情境</th><th class="num">' + (sim.confirmed ? "總成本（台幣）" : "已知小計（不是總成本）") +
       '</th><th class="num">可用資金</th><th class="num">資金缺口</th><th class="num">建議貸款</th><th class="num">每月還款</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p class="fine">' + esc(sim.scholarshipNote) + (sim.hasAwardedScholarship ? "「落空」只針對已勾選核定的減免；其他已入帳的獎學金不動。" : "") +
       " 匯率變動幅度 " + esc(sim.fxShockPct) + "% 可在左邊調整。</p></article>";
@@ -482,8 +484,8 @@
       '<div class="kpi warn"><span>' + lastLabel + "</span><strong>" + lastValue + "</strong></div></div>" +
       '<article class="card"><h3>費用明細</h3><p class="fine">' + esc(depositLine) + "</p>" + loanLine + feeTable(plan) + "</article>" +
       scenarioSection(model) +
-      '<details class="card" style="margin-top:12px"><summary>' + jsonTitle + '</summary><pre class="json">' + esc(JSON.stringify(shown, null, 2)) + "</pre></details>" +
-      '<p class="fine">IHS 說明：' + esc(ihs.reason || "") + "</p>";
+      '<details class="card more-card"><summary>' + jsonTitle + '</summary><pre class="json">' + esc(JSON.stringify(shown, null, 2)) + "</pre></details>" +
+      '<details class="card more-card"><summary>IHS 怎麼算</summary><p class="fine">' + esc(ihs.reason || "") + "</p></details>";
     $("tuition-src").innerHTML = programme && programme._tuitionEdited
       ? "你改過學費，這格改標假設，不再掛校方公布價。"
       : "來源：" + link(programme.tuition.source.url, programme.tuition.source.label) + "。";
