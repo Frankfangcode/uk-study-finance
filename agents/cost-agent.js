@@ -83,7 +83,7 @@
           (d.dsr === null ? "、負擔比無法判斷" : "、負擔比 " + Base.pct(d.dsr * 100) + "（" + d.label + "）");
       });
       var same = school.loans[0].loan_amount;
-      parts.push(name + "的貸款方案（每個方案都借 " + twd(same) + " 來比，依學生總利息排序，不保證核貸）：" + list.join("；") + "。");
+      parts.push(name + "的貸款方案（每個方案都借 " + twd(same) + " 來比，先看月付負擔再比總利息，不保證核貸）：" + list.join("；") + "。");
     } else {
       parts.push(name + "：可用資金足以支應，不需要貸款。");
     }

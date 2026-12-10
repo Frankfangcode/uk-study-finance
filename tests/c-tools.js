@@ -236,7 +236,7 @@ check("C agent：走固定流程產生共用信封，explanation_by 記錄說明
     var entry = cost.data.plans[key];
     if (entry.released) assert.strictEqual(entry.tools_check.consistent, true, key);
   });
-  assert.ok(/貸款方案（每個方案都借 NT\$[0-9,]+ 來比，依學生總利息排序，不保證核貸）/.test(cost.summary));
+  assert.ok(/貸款方案（每個方案都借 NT\$[0-9,]+ 來比，先看月付負擔再比總利息，不保證核貸）/.test(cost.summary));
   assert.ok(cost.summary.indexOf("不得拆單規避申報") >= 0);
 });
 

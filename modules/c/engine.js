@@ -317,7 +317,18 @@
     var compareAmount = products.reduce(function (m, p) { return Math.min(m, p.capTwd); }, amount);
     options = products.map(function (p) { return build(p, compareAmount); });
 
+    // 排序：先看月付負擔，再比總利息。利率只有下限的方案一律用保守值（下限 +3 個百分點）。
+    //   有月收入：負擔比燈號 綠 < 黃 < 紅，同燈號比學生總利息。
+    //   沒有月收入：判斷不了燈號，先比月付，再比學生總利息。
+    var TIER = { green: 0, yellow: 1, red: 2 };
+    var hasIncome = income !== null && income > 0;
+    function burdenKey(o) {
+      var v = o.stress || o;
+      return hasIncome ? TIER[(v.dsr || o.dsr).light] : v.monthly;
+    }
     options.sort(function (a, b) {
+      var d = burdenKey(a) - burdenKey(b);
+      if (d !== 0) return d;
       return (a.stress || a).totalInterestStudent - (b.stress || b).totalInterestStudent;
     });
     options.forEach(function (o, i) { o.rank = i + 1; });
@@ -328,7 +339,10 @@
       options: options,
       excluded: excluded,
       rankingBasis: "每個方案都借同樣的 NT$" + Math.round(compareAmount).toLocaleString("en-US") +
-        "，依學生實際負擔的總利息由低到高（利率只有下限的方案以下限 +3 個百分點計）；本行或他行承辦不影響排序。",
+        (hasIncome
+          ? "，先比月付負擔（負擔比燈號 綠 → 黃 → 紅），同燈號再比學生實際負擔的總利息"
+          : "，沒有出國後月收入、判斷不了燈號，所以先比月付，再比學生實際負擔的總利息") +
+        "（利率只有下限的方案以下限 +3 個百分點計）；本行或他行承辦不影響排序。",
       note: compareAmount < amount
         ? "缺口 NT$" + Math.round(amount).toLocaleString("en-US") + " 超過部分方案的上限，所以用每個方案都借得到的金額比較；各方案最多可借多少另外列出。不保證核貸。"
         : "不保證核貸。",

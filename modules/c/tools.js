@@ -251,7 +251,7 @@
       excluded: cmp.excluded.map(function (x) { return { loan_id: x.id.toUpperCase(), name: x.name, reasons: x.reasons }; }),
       ranking_basis: cmp.rankingBasis,
       note: cmp.note,
-      formula: "每個方案借同樣金額（缺口與各方案上限的最小值），依學生實際負擔的總利息排序；利率只有下限的方案以下限 +3 個百分點計",
+      formula: "每個方案借同樣金額（缺口與各方案上限的最小值）；先比月付負擔（有月收入看燈號，沒有就看月付），再比學生總利息；利率只有下限的方案以下限 +3 個百分點計",
       source_url: C.MOE_LOAN.sourceUrl,
       updated_at: C.MOE_LOAN.consulted,
     };
@@ -359,7 +359,7 @@
     fx_rate: { fn: fxRate, description: "取匯率快照。同一次規劃請傳同一個 snapshot_id（B 與 C 共用）。" },
     cost_calc: { fn: costCalc, description: "總成本 = (學費 + 月生活費×月數 + 一次性外幣支出) × 匯率 + 台幣支出 + 預備金。" },
     gap_calc: { fn: gapCalc, description: "資金缺口與建議貸款（取整到萬元）。" },
-    loan_match: { fn: loanMatch, description: "依資格篩選貸款方案，依學生實際負擔的總利息排序。" },
+    loan_match: { fn: loanMatch, description: "依資格篩選貸款方案，同額比較，先比月付負擔再比學生總利息。" },
     amortize: { fn: amortize, description: "寬限期只繳息，期滿後本息平均攤還。" },
     dsr: { fn: dsr, description: "還款負擔比與燈號。" },
     scenario_sim: { fn: scenarioSim, description: "在基準參數上套情境，重算缺口、貸款、月付、負擔比。" },

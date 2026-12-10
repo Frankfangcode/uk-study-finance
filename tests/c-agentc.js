@@ -40,25 +40,34 @@ check("攤還：寬限期只繳息，之後本息平均攤還；總利息是兩�
   assert.strictEqual(s.totalInterest, Math.round((s.graceInterestTotal + s.amortizeInterestTotal) * 100) / 100);
 });
 
-check("貸款比較：依學生總利息排序，信貸用下限 +3 個百分點；有沒有寬限期補貼會改變排名", function () {
-  // 家庭年收入沒填：補貼以 0 計，教育部 3 年寬限期利息全自付，總利息反而比信貸保守值高。
+check("貸款比較：先看月付負擔再比總利息；信貸一律用下限 +3 個百分點的保守值", function () {
+  // 有月收入 55,000：信貸保守月付約 14,417（26%，黃燈），教育部 10,502（19%，綠燈）→ 教育部排第一，
+  // 雖然沒填家庭年收入時教育部的總利息比較高。
   var none = C.compareLoans({ amountTwd: 1000000, moe: C.moeLoanInput({ degree: "master" }), courseMonths: 12, incomeMonthly: 55000 });
   assert.strictEqual(none.ok, true);
-  assert.deepStrictEqual(none.options.map(function (o) { return o.id; }), ["personal-unsecured", "moe-study-abroad"]);
+  assert.deepStrictEqual(none.options.map(function (o) { return o.id; }), ["moe-study-abroad", "personal-unsecured"]);
   var moe = byId(none.options, "moe-study-abroad");
   var personal = byId(none.options, "personal-unsecured");
+  assert.strictEqual(moe.dsr.light, "green");
+  assert.strictEqual(personal.stress.dsr.light, "yellow");
+  assert.ok(personal.stress.totalInterestStudent < moe.totalInterestStudent, "總利息信貸較少，但月付負擔優先");
   assert.strictEqual(personal.rateIsFloor, true);
   assert.strictEqual(personal.stress.rate, 0.05598);
-  assert.ok(personal.stress.totalInterestStudent < moe.totalInterestStudent);
   assert.ok(personal.totalInterestStudent < personal.stress.totalInterestStudent, "排序用保守值，不用拿不到的下限");
   assert.strictEqual(personal.graceMonths, 0);
   assert.ok(personal.notes.some(function (n) { return n.indexOf("DBR 22 倍") >= 0; }));
   assert.ok(moe.notes.some(function (n) { return n.indexOf("家庭年收入沒填") >= 0; }), "沒填收入要提醒補貼先以 0 計");
-  assert.strictEqual(moe.dsr.light, C.dsrLight(moe.burdenPercent).light);
-  // 家庭年收入 114 萬以下：寬限期利息全額補貼，教育部排第一。
-  var full = C.compareLoans({ amountTwd: 1000000, moe: C.moeLoanInput({ degree: "master", familyIncomeTwd: 1000000 }), incomeMonthly: 55000 });
-  assert.deepStrictEqual(full.options.map(function (o) { return o.id; }), ["moe-study-abroad", "personal-unsecured"]);
-  assert.strictEqual(byId(full.options, "moe-study-abroad").rank, 1);
+  assert.ok(none.rankingBasis.indexOf("先比月付負擔（負擔比燈號 綠 → 黃 → 紅），同燈號再比學生實際負擔的總利息") >= 0);
+
+  // 同燈號才比總利息：月收入很高時兩個都是綠燈，信貸保守總利息較少就排前面。
+  var rich = C.compareLoans({ amountTwd: 1000000, moe: C.moeLoanInput({ degree: "master" }), incomeMonthly: 200000 });
+  assert.ok(rich.options.every(function (o) { return (o.stress || o).dsr.light === "green"; }));
+  assert.deepStrictEqual(rich.options.map(function (o) { return o.id; }), ["personal-unsecured", "moe-study-abroad"]);
+
+  // 沒有月收入：判斷不了燈號，先比月付（信貸保守月付較高）→ 教育部排第一。
+  var noIncome = C.compareLoans({ amountTwd: 1000000, moe: C.moeLoanInput({ degree: "master" }) });
+  assert.deepStrictEqual(noIncome.options.map(function (o) { return o.id; }), ["moe-study-abroad", "personal-unsecured"]);
+  assert.ok(noIncome.rankingBasis.indexOf("先比月付，再比學生實際負擔的總利息") >= 0);
 });
 
 check("貸款比較：同額比較——缺口超過部分方案上限時，都用借得到的最小金額算；最多可借與不足額另列", function () {
