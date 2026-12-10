@@ -69,7 +69,7 @@ C 的架構跟 `AgenticAI/agent_c`（Python 版 C，A2A＋MCP）相同，分三�
 |---|---|---|---|
 | 工具 | `modules/c/tools.js`（`CTools`） | `fin_calc_mcp.py` | 8 個唯讀工具：`fx_rate`、`cost_calc`、`gap_calc`、`loan_match`、`amortize`、`dsr`、`scenario_sim`、`fx_settlement`；資源 `fin://moe-loan-terms`。每個回傳都附 `formula`、`source_url`、`updated_at`，金額四捨五入到元 |
 | 流程 | `modules/c/pipeline.js`（`CPipeline`） | `agent_c.py` | 固定 7 步：驗證輸入 → 匯率 → 總成本 → 缺口 → 貸款配對 → 情境與結匯 → 說明。回 `auth-required`／`input-required`（附 `missing_fields`）／`completed`，輸出 9 欄位共用信封 `c_result`，每校附 `for_D` |
-| 畫面 | `modules/c/view.js`（`CView`） | `frontend/static/app.js` 的 C 區塊 | C 頁的下一步、費用明細、貸款比較、情境表、計算出處與信封；`app.js` 只把共用小工具傳進來 |
+| 畫面 | `modules/c/view.js`（`CView`） | 舊 UI（`frontend/static/app.js`，已移除）的 C 區塊 | C 頁的下一步、費用明細、貸款比較、情境表、計算出處與信封；`app.js` 只把共用小工具傳進來 |
 | 說明 | `agents/cost-agent.js`＋`agents/base.js` | `explain.py` | 數字檢查、禁用字（一定、保證、絕對…）、不通過就帶著問題重寫，最多 2 次，仍不過用規則模板；作者寫進 `payload.explanation_by` |
 
 - 權限照 HW3 圖 7：`CTools.callTool("B", "fx_rate", …)` 可以，B 呼叫其他工具、D 呼叫任何工具都會被拒（`forbidden`）。靜態網站沒有 OAuth，只能用程式約定。
