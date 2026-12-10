@@ -175,7 +175,7 @@ AGENT_CARD = AgentCard(
                    description="依 B 的成本 JSON 與 Level 2 財務欄位逐校計算總成本與資金缺口",
                    tags=["finance", "gap"]),
         AgentSkill(id="match_loans", name="留學貸款配對與還款試算",
-                   description="依資格篩選貸款、依總利息排序，計算寬限期月付、攤還月付與負擔比",
+                   description="依資格篩選貸款、同額比較、先看月付負擔再比總利息，計算寬限期月付、攤還月付與負擔比",
                    tags=["loan", "dsr"]),
         AgentSkill(id="run_scenarios", name="壓力情境模擬",
                    description="匯率 +10%、獎學金落空、利率 +1%、匯率 +10% 且獎學金落空",

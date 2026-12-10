@@ -202,11 +202,16 @@ def loan_match(
     monthly_income: float | None = None,
     siblings_abroad: int = 0,
 ) -> dict[str, Any]:
-    """依資格篩選貸款方案，計算月付與總利息，依「學生實際負擔的總利息」由低到高排序。
+    """依資格篩選貸款方案，同額比較月付與總利息，先看月付負擔、再比學生實際負擔的總利息。
 
-    排序只看總利息；provider_type（本行承辦／合作／他行）只標示，不影響排序（R-08）。
+    同額比較：每個方案都借 compare_amount（缺口與各方案上限中最小者），排名才公平；
+    各方案最多可借多少（max_loan_amount）與只靠它還缺多少另外列出。
+    排序：有月收入時先比負擔比燈號（綠 → 黃 → 紅），同燈號再比總利息；
+    沒有月收入時判斷不了燈號，先比月付，再比總利息。利率只有下限的方案一律用保守值。
+    provider_type（本行承辦／合作／他行）只標示，不影響排序（R-08）。
+    與網站版 modules/c/engine.js compareLoans 的規則相同。
     """
-    options, excluded = [], []
+    eligible, excluded = [], []
     for p in LOAN_PRODUCTS:
         reasons = []
         if degree not in p["degrees"]:
@@ -219,15 +224,20 @@ def loan_match(
                 reasons.append(f"家庭年收入超過 {inc_cap:,} 元")
         if reasons:
             excluded.append({"loan_id": p["loan_id"], "reasons": reasons})
-            continue
+        else:
+            eligible.append(p)
 
+    compare_amount = min([loan_amount] + [p["cap_by_degree"][degree] for p in eligible])
+    options = []
+    for p in eligible:
         cap = p["cap_by_degree"][degree]
-        amount = min(loan_amount, cap)
+        max_amount = min(loan_amount, cap)
+        amount = compare_amount
         notes = []
         if loan_amount > cap:
-            notes.append(f"缺口超過額度上限 {cap:,} 元，不足 {int(loan_amount - cap):,} 元需另行籌措")
+            notes.append(f"缺口超過額度上限 {cap:,} 元，只靠這個方案時不足 {int(loan_amount - cap):,} 元需另行籌措")
         fy_cap = p.get("first_year_cap_by_degree", {}).get(degree)
-        if fy_cap and duration_months > p.get("one_shot_max_months", 0) and amount > fy_cap:
+        if fy_cap and duration_months > p.get("one_shot_max_months", 0) and max_amount > fy_cap:
             notes.append(f"學制超過 {p['one_shot_max_months']} 個月，第一年最多撥貸 {fy_cap:,} 元")
 
         grace_m = p["grace_years_by_degree"][degree] * 12
@@ -254,6 +264,8 @@ def loan_match(
             "name": p["name"],
             "provider_type": p["provider_type"],
             "loan_amount": int(amount),
+            "max_loan_amount": int(max_amount),
+            "shortfall_twd": int(loan_amount - max_amount),
             "rate": p["rate"],
             "rate_is_estimate": p["rate_is_estimate"],
             "rate_is_floor": bool(p.get("rate_is_floor")),
@@ -271,15 +283,28 @@ def loan_match(
             "source_url": p["source_url"],
             "updated_at": p["updated_at"],
         })
-    # 利率只有下限的方案，用保守值排序，避免拿不到的低利率排到前面
-    options.sort(key=lambda o: (o["stress"] or o)["total_interest_student"])
+
+    has_income = bool(monthly_income)
+    tier = {"green": 0, "yellow": 1, "red": 2}
+
+    def sort_key(o: dict[str, Any]) -> tuple:
+        v = o["stress"] or o  # 利率只有下限的方案用保守值，避免拿不到的低利率排到前面
+        burden = tier.get(v["dsr"]["light"], 3) if has_income else v["monthly"]
+        return (burden, v["total_interest_student"])
+
+    options.sort(key=sort_key)
     for i, o in enumerate(options, 1):
         o["rank"] = i
+    basis = (f"每個方案都借同樣的 {int(compare_amount):,} 元，"
+             + ("先比月付負擔（負擔比燈號 綠 → 黃 → 紅），同燈號再比學生實際負擔的總利息"
+                if has_income else
+                "沒有出國後月收入、判斷不了燈號，所以先比月付，再比學生實際負擔的總利息")
+             + "（利率只有下限的方案以下限 +3 個百分點計）；本行與合作身分不影響排序")
     return {
         "options": options,
         "excluded": excluded,
-        "ranking_basis": "依學生實際負擔的總利息由低到高（利率只有下限的方案以下限 +3 個百分點計）；"
-                         "本行與合作身分不影響排序",
+        "compare_amount": int(compare_amount),
+        "ranking_basis": basis,
     }
 
 

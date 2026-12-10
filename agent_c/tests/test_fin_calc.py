@@ -86,3 +86,38 @@ def test_floor_rate_loan_is_ranked_by_conservative_rate():
     assert personal["total_interest_student"] < moe["total_interest_student"]  # 照下限算比較少
     assert personal["stress"]["total_interest_student"] > moe["total_interest_student"]
     assert any("排序用這個保守值" in n for n in personal["notes"])
+
+
+def test_rank_by_monthly_burden_then_interest():
+    """先看月付負擔再比總利息（與網站 modules/c/engine.js 相同）。"""
+    # 沒填家庭年收入時 agent_c 會排除教育部，這裡用 2 人同時出國讓它留在比較裡。
+    r = loan_match(loan_amount=1_000_000, degree="master", family_income_twd=None,
+                   duration_months=12, monthly_income=55_000, siblings_abroad=2)
+    moe, personal = r["options"]
+    assert moe["loan_id"] == "MOE-STUDY-ABROAD"
+    assert moe["dsr"]["light"] == "green" and personal["stress"]["dsr"]["light"] == "yellow"
+    # 信貸保守總利息較少，但月付負擔較重，所以排後面
+    assert personal["stress"]["total_interest_student"] < moe["total_interest_student"]
+    assert "先比月付負擔" in r["ranking_basis"]
+    # 同燈號才比總利息：收入很高時兩個都綠燈，信貸保守總利息較少就排前面
+    rich = loan_match(loan_amount=1_000_000, degree="master", family_income_twd=None,
+                      duration_months=12, monthly_income=200_000, siblings_abroad=2)
+    assert [o["loan_id"] for o in rich["options"]] == ["PERSONAL-UNSECURED", "MOE-STUDY-ABROAD"]
+    # 沒有月收入：先比月付
+    none = loan_match(loan_amount=1_000_000, degree="master", family_income_twd=None,
+                      duration_months=12, siblings_abroad=2)
+    assert none["options"][0]["loan_id"] == "MOE-STUDY-ABROAD"
+    assert "先比月付，再比" in none["ranking_basis"]
+
+
+def test_equal_amount_comparison():
+    """同額比較：缺口超過信貸上限時，兩個方案都用 100 萬比；最多可借與不足額另列。"""
+    r = loan_match(loan_amount=1_500_000, degree="master", family_income_twd=1_000_000,
+                   duration_months=24, monthly_income=55_000)
+    assert r["compare_amount"] == 1_000_000
+    by = {o["loan_id"]: o for o in r["options"]}
+    assert all(o["loan_amount"] == 1_000_000 for o in r["options"])
+    assert by["MOE-STUDY-ABROAD"]["max_loan_amount"] == 1_200_000
+    assert by["MOE-STUDY-ABROAD"]["shortfall_twd"] == 300_000
+    assert by["PERSONAL-UNSECURED"]["shortfall_twd"] == 500_000
+    assert any("第一年最多撥貸 600,000" in n for n in by["MOE-STUDY-ABROAD"]["notes"])

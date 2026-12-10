@@ -3,7 +3,7 @@
   1. 驗證輸入   缺必要欄位 → 回報 A 追問（A2A input-required）；授權不足 → auth-required
   2. 取得參數   匯率快照（沿用 B 鎖定的 fx_snapshot_id）
   3. 成本與缺口 逐校 cost_calc → gap_calc
-  4. 貸款配對   loan_match（依總利息排序）
+  4. 貸款配對   loan_match（同額比較，先看月付負擔再比總利息）
   5. 還款試算   amortize / dsr（包含在 loan_match 結果中）
   6. 情境模擬   scenario_sim
   7. 白話說明   explain.py：模型只能引用上面算出的數字

@@ -51,7 +51,7 @@ def gap_calc(total_cost_twd: float, own_funds_twd: float, family_support_twd: fl
 def loan_match(loan_amount: float, degree: str, family_income_twd: float | None,
                duration_months: int, monthly_income: float | None = None,
                siblings_abroad: int = 0) -> dict[str, Any]:
-    """依資格篩選貸款，依學生實際負擔總利息排序，附排除原因。"""
+    """依資格篩選貸款，同額比較，先看月付負擔（燈號或月付）再比學生總利息，附排除原因。"""
     return fin_calc.loan_match(loan_amount, degree, family_income_twd, duration_months,
                                monthly_income, siblings_abroad)
 
