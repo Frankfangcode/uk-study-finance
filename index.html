@@ -210,26 +210,44 @@
             </details>
           </fieldset>
           <fieldset>
-            <legend>貸款 <span class="tag assumption">假設，不保證核貸</span></legend>
+            <legend>貸款 <span class="tag sourced">教育部留學貸款・碩士</span></legend>
             <div class="field row">
               <div>
-                <label for="rate">年利率</label>
-                <input id="rate" type="number" min="0" step="0.0001" value="0.03" />
+                <label for="grace-rate">寬限期內年利率</label>
+                <input id="grace-rate" type="number" min="0" step="0.00001" value="0.03085" />
               </div>
               <div>
-                <label for="term">攤還期數（月）</label>
+                <label for="rate">寬限期後年利率</label>
+                <input id="rate" type="number" min="0" step="0.00001" value="0.02835" />
+              </div>
+            </div>
+            <div class="field row">
+              <div>
+                <label for="grace">寬限期（月，只繳息）</label>
+                <input id="grace" type="number" min="0" step="1" value="36" />
+              </div>
+              <div>
+                <label for="term">寬限期後攤還期數（月）</label>
                 <input id="term" type="number" min="1" step="1" value="108" />
               </div>
             </div>
             <div class="field">
-              <label for="grace">寬限期（月，期間只估利息）</label>
-              <input id="grace" type="number" min="0" step="1" value="0" />
+              <label for="family-income">家庭年收入（決定寬限期利息補貼）</label>
+              <select id="family-income">
+                <option value="" selected>未填（保守估計，不算補貼）</option>
+                <option value="1140000">114 萬以下：寬限期利息全額補貼</option>
+                <option value="1200000">114–120 萬：補貼一半</option>
+                <option value="2000000">120–200 萬：自付</option>
+                <option value="2000001">200 萬以上：通常不符資格</option>
+              </select>
             </div>
             <details class="more">
-              <summary>說明</summary>
+              <summary>說明與來源</summary>
               <ul class="more-list">
-                <li>年利率預設 3%，不是銀行報價。原稿的月息和月付對不上同一個利率。</li>
-                <li>寬限期留空會先擋下來，不會偷偷當成 0；要表示沒有寬限，請保留 0。</li>
+                <li>利率＝郵政一年期定儲機動利率 1.685%（<a href="https://www.cna.com.tw/postwrite/chi/366531" target="_blank" rel="noopener">113/3/27 起</a>）＋加碼：寬限期內 1.4%、寬限期後 1.15%，機動計息，實際以承貸銀行公告為準。見<a href="https://ws.moe.edu.tw/001/Upload/7/relfile/6629/91840/567e02e1-900e-4d7f-b783-1001a761dc87.pdf" target="_blank" rel="noopener">教育部〈留學貸款常見問答〉第二十七題</a>，2026-12-09 查核。</li>
+                <li>碩士額度上限 120 萬元；缺口超過上限時，建議貸款只算到 120 萬，不足的部分會另外列出。學制超過 15 個月時，第一年最多撥貸 60 萬。</li>
+                <li>碩士寬限期 3 年（只繳息）、還款期 9 年。寬限期利息依家庭年收入補貼：114 萬以下全額、120 萬以下半額。</li>
+                <li>寬限期留空會先擋下來，不會偷偷當成 0；不要寬限期請填 0。改了利率或期數就變成你的假設，額度上限仍以教育部為準。不保證核貸。</li>
               </ul>
             </details>
           </fieldset>

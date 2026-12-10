@@ -53,8 +53,8 @@
     { id: "otherGbp", group: "more", label: "其他外幣支出（英鎊）", kind: "num", required: true, zeroOk: true, def: "0", tag: "假設" },
     { id: "twdExpenses", group: "more", label: "台幣支出，如機票（台幣）", kind: "num", required: true, zeroOk: true, def: "55000", tag: "假設" },
     { id: "reservePct", group: "more", label: "預備金比例（%）", kind: "num", required: true, zeroOk: true, def: "5", tag: "假設", hint: "換算後的合計再加這個比例。不留預備金請填 0。" },
-    { id: "ratePct", group: "more", label: "貸款年利率（%）", kind: "num", required: true, zeroOk: true, def: "3", tag: "假設", hint: "預設 3% 不是銀行報價，不保證核貸。" },
-    { id: "termMonths", group: "more", label: "貸款攤還期數（月）", kind: "int", required: true, positive: true, def: "108", tag: "假設", positiveMsg: "攤還期數必須大於 0。0 期或負數算不出月付，不能顯示成月付 0。" },
+    { id: "ratePct", group: "more", label: "貸款年利率（%，寬限期後）", kind: "num", required: true, zeroOk: true, def: "2.835", tag: "教育部", tagClass: "sourced", hint: "教育部留學貸款：郵政一年期定儲機動利率 1.685%＋加碼 1.15%，機動計息，實際以承貸銀行為準。寬限期 3 年只繳息（利率 3.085%），額度上限 120 萬。不保證核貸。" },
+    { id: "termMonths", group: "more", label: "寬限期後攤還期數（月）", kind: "int", required: true, positive: true, def: "108", tag: "教育部", tagClass: "sourced", positiveMsg: "攤還期數必須大於 0。0 期或負數算不出月付，不能顯示成月付 0。" },
   ];
   var GROUPS = [
     { id: "basic", title: "入學與課程" },
@@ -62,6 +62,12 @@
     { id: "fx", title: "匯率與還款能力" },
     { id: "more", title: "生活費與貸款假設（已有預設，可以改）" },
   ];
+
+  // 教育部留學貸款（碩士）：寬限期、寬限期利率、額度上限照教育部；
+  // 引導流程沒有問家庭年收入，所以不算寬限期利息補貼（保守估計）。
+  function loanFor(v) {
+    return C.moeLoanInput({ degree: "master", annualRate: v.ratePct / 100, termMonths: v.termMonths });
+  }
 
   function isBlank(v) {
     return v === null || v === undefined || String(v).trim() === "";
@@ -215,7 +221,7 @@
         family: v.family,
         manualScholarshipTwd: awardedTwd + otherTwd,
         incomeMonthly: null,
-        loan: { annualRate: v.ratePct / 100, termMonths: v.termMonths, graceMonths: 0 },
+        loan: loanFor(v),
       },
     });
     if (!published || !published.ok || !published.plan || published.plan.ok === false) {
@@ -383,7 +389,7 @@
 
   function fieldHtml(state, f) {
     var error = state.errors[f.id];
-    return '<div class="field"><label for="g-' + f.id + '">' + esc(f.label) + (f.tag ? ' <span class="tag assumption">' + esc(f.tag) + "</span>" : "") + "</label>" +
+    return '<div class="field"><label for="g-' + f.id + '">' + esc(f.label) + (f.tag ? ' <span class="tag ' + (f.tagClass || "assumption") + '">' + esc(f.tag) + "</span>" : "") + "</label>" +
       '<input id="g-' + f.id + '" type="number" inputmode="decimal" step="any" data-g-field="' + f.id + '" value="' + esc(state.profile[f.id]) + '"' +
       (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") + (error ? ' aria-invalid="true"' : "") + " />" +
       (error ? '<div class="g-error" role="alert">' + esc(error) + "</div>" : "") +
@@ -576,7 +582,12 @@
     if (s.complete) {
       loanNote = s.loan_amount_twd === 0
         ? '<p class="muted">可用資金已經蓋過總成本，這組假設下不需要貸款。</p>'
-        : '<p class="muted">缺口向上取整到萬元當建議貸款。年利率 ' + esc(model.values.ratePct) + "%、" + esc(model.values.termMonths) + " 期（假設）。你的月付上限是 " + money(model.monthlyCap) + "。</p>";
+        : '<p class="muted">以教育部留學貸款（碩士）試算：缺口向上取整到萬元，最多貸 ' + money(model.plan.loanCap) +
+          "。寬限期 " + esc(model.plan.graceMonths) + " 個月只繳息（每月約 " + money(model.plan.graceInterestMonthly) +
+          "），之後 " + esc(model.values.termMonths) + " 期每月攤還，年利率 " + esc(model.values.ratePct) + "%。你的月付上限是 " + money(model.monthlyCap) + "。</p>";
+      if (s.loan_shortfall_twd > 0) {
+        loanNote += '<div class="banner bad">缺口超過貸款額度上限，不足的 ' + money(s.loan_shortfall_twd) + " 需要另行籌措（提高自備款、家庭支援或改選學程）。</div>";
+      }
     } else {
       loanNote = '<p class="muted">目前只有已知小計（含預備金）' + money(s.known_subtotal_twd) + "，這不是總成本，待確認的費用還沒算進去。</p>";
     }
@@ -827,6 +838,7 @@
     DEMO_SOURCE: DEMO_SOURCE,
     createState: createState,
     validateProfile: validateProfile,
+    loanFor: loanFor,
     applyPending: applyPending,
     insuranceFor: insuranceFor,
     evaluate: evaluate,

@@ -430,6 +430,8 @@
       confirmed_gap_twd: showFinal ? scenario.confirmed_gap_twd : null,
       loan_amount_twd: showFinal ? scenario.loan_amount_twd : null,
       monthly_payment_twd: showFinal ? scenario.monthly_payment_twd : null,
+      loan_shortfall_twd: showFinal ? scenario.loan_shortfall_twd : null,
+      grace_interest_student_monthly_twd: showFinal ? scenario.grace_interest_student_monthly_twd : null,
       reference_only: showFinal ? null : scenario && scenario.reference_only,
       formal_demo: "尚未放行",
       blocked_by_pending: !!blocked,

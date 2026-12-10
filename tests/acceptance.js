@@ -831,7 +831,8 @@ check("畫面 E 頁：比率顯示成百分比，不是 NT$0", function () {
   }
   assert.strictEqual(cell("臺銀個人網銀外匯匯出費率"), "0.05%");
   assert.strictEqual(cell("預備金比例"), "5%");
-  assert.strictEqual(cell("貸款年利率示例"), "3%");
+  assert.strictEqual(cell("教育部留學貸款寬限期後年利率"), "2.835%"); // 原本的「貸款年利率示例 3%」改成有來源的教育部利率
+  assert.strictEqual(cell("教育部留學貸款寬限期內年利率"), "3.085%");
   assert.strictEqual(cell("臺銀個人網銀外匯匯出最低費"), "NT$120");
   assert.strictEqual(cell("IHS 學生年費"), "£776");
   assert.ok(html.indexOf('<td class="num">NT$0</td>') < 0);
@@ -888,6 +889,10 @@ else console.log("\nAll " + passed + " acceptance tests passed.");
 // C 情境模擬的驗收在 tests/scenarios.js。從這裡載入，CI 的 Acceptance tests 步驟就會一併跑到。
 console.log("");
 require("./scenarios.js");
+
+// C 的貸款條件（教育部留學貸款額度上限、寬限期、補貼）驗收在 tests/c-loan.js。
+console.log("");
+require("./c-loan.js");
 
 // 引導流程的驗收在 tests/guided-flow.js，同樣從這裡載入。
 console.log("");

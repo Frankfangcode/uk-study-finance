@@ -295,7 +295,7 @@ check("選 (a) 有來源：E 放行、出現數字，結果與審查都標學生
   assert.strictEqual(model.summary.final_total_twd, GLASGOW_TOTAL);
   assert.strictEqual(model.summary.confirmed_gap_twd, GLASGOW_GAP);
   assert.strictEqual(model.summary.loan_amount_twd, GLASGOW_LOAN);
-  assert.strictEqual(model.summary.monthly_payment_twd, C.monthlyPayment(GLASGOW_LOAN, 0.03, 108));
+  assert.strictEqual(model.summary.monthly_payment_twd, C.monthlyPayment(GLASGOW_LOAN, C.MOE_LOAN.rate, 108)); // 預設改用教育部留學貸款寬限期後利率
   assert.strictEqual(model.sim.confirmed, true);
   var ins = model.plan.lines.filter(function (l) { return l.id === "school-insurance"; })[0];
   assert.strictEqual(ins.inclusion, "none");

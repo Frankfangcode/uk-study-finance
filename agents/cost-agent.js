@@ -20,8 +20,8 @@
   var gbp = Base.gbp;
   var NOT_FINAL = Base.NOT_FINAL;
   var SELF_REPORTED = "學生自報，非本站查證";
-  var PLAN_CONFIRMED_KEYS = ["finalTotal", "confirmedGap", "loanAmount", "monthlyPayment", "graceInterestMonthly", "burdenPercent", "reference"];
-  var SCENARIO_CONFIRMED_KEYS = ["final_total_twd", "confirmed_gap_twd", "loan_amount_twd", "monthly_payment_twd", "grace_interest_monthly_twd", "burden_percent", "reference_only"];
+  var PLAN_CONFIRMED_KEYS = ["finalTotal", "confirmedGap", "loanAmount", "loanNeeded", "loanShortfall", "monthlyPayment", "graceInterestMonthly", "graceInterestStudentMonthly", "burdenPercent", "reference"];
+  var SCENARIO_CONFIRMED_KEYS = ["final_total_twd", "confirmed_gap_twd", "loan_amount_twd", "loan_needed_twd", "loan_shortfall_twd", "monthly_payment_twd", "grace_interest_monthly_twd", "grace_interest_student_monthly_twd", "burden_percent", "reference_only"];
 
   function money(amount, currency) {
     return currency === "GBP" ? gbp(amount) : twd(amount);

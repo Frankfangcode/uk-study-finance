@@ -134,11 +134,15 @@
         family: numOrNull($("family").value),
         manualScholarshipTwd: numOrNull($("scholarship").value),
         incomeMonthly: numOrNull($("income").value),
-        loan: {
+        // 教育部留學貸款（碩士）：額度上限、補貼照教育部；利率與期數用頁面上的值。
+        loan: C.moeLoanInput({
+          degree: "master",
+          familyIncomeTwd: numOrNull($("family-income").value),
           annualRate: numOrNull($("rate").value),
+          graceRate: numOrNull($("grace-rate").value),
           termMonths: numOrNull($("term").value),
           graceMonths: numOrNull($("grace").value),
-        },
+        }),
       },
       tuitionAssumption: programme._tuitionEdited,
       depositAssumption: programme._depositEdited,
@@ -262,6 +266,11 @@
   }
 
   // 比率（unit 為「比例」）顯示成百分比，不能套台幣格式變成 NT$0。
+  function pctText(rate) {
+    if (rate === null || rate === undefined) return "—";
+    return parseFloat((rate * 100).toFixed(3)) + "%";
+  }
+
   function percent(n) {
     var value = Number(n);
     if (!isFinite(value)) return "—";
@@ -281,7 +290,7 @@
     if (summary.complete || !scenario.complete) return scenario;
     var copy = JSON.parse(JSON.stringify(scenario));
     copy.complete = false;
-    ["final_total_twd", "confirmed_gap_twd", "loan_amount_twd", "monthly_payment_twd", "grace_interest_monthly_twd", "burden_percent"].forEach(function (key) {
+    ["final_total_twd", "confirmed_gap_twd", "loan_amount_twd", "loan_needed_twd", "loan_shortfall_twd", "monthly_payment_twd", "grace_interest_monthly_twd", "grace_interest_student_monthly_twd", "burden_percent"].forEach(function (key) {
       copy[key] = null;
     });
     copy.review_verdict = review.verdict;
@@ -463,12 +472,21 @@
     else depositLine += money(plan.deposit.balanceDue, "GBP") + "（訂金" + (plan.deposit.paid ? "已付" : "未付") + "）。總學費不因訂金改變。";
     var loanLine = "";
     if (summary.complete && summary.monthly_payment_twd !== null) {
-      loanLine = '<p class="muted">假設年利率 ' + (plan.annualRate === null ? "—" : (plan.annualRate * 100).toFixed(2)) +
-        "%、" + esc(plan.termMonths) + " 期，估月付 " + money(summary.monthly_payment_twd) +
+      var graceText = "";
+      if (plan.graceMonths > 0 && summary.grace_interest_student_monthly_twd !== null) {
+        graceText = "寬限期 " + esc(plan.graceMonths) + " 個月每月只繳息 " + money(summary.grace_interest_student_monthly_twd) +
+          (plan.subsidyShare > 0 ? "（已扣教育部補貼 " + (plan.subsidyShare === 1 ? "全額" : "一半") + "）" : "") + "，之後";
+      }
+      loanLine = '<p class="muted">' + esc(plan.loanProduct || "貸款") + "：" + graceText +
+        esc(plan.termMonths) + " 期每月 " + money(summary.monthly_payment_twd) +
+        "（年利率 " + pctText(plan.graceRate) + "／" + pctText(plan.annualRate) + "）" +
         (plan.burdenPercent === null ? "" : "，負擔比 " + plan.burdenPercent + "%") + "。不保證核貸。</p>";
     } else if (summary.reference_only) {
       loanLine = '<p class="muted">若只看已知名目，暫估缺口 ' + money(summary.reference_only.gap) + "，暫估貸款 " + money(summary.reference_only.loan) + "。這不是確定值。</p>";
     }
+    var loanNotes = (plan.loanNotes || []).map(function (note) {
+      return '<div class="banner bad">' + esc(note) + "</div>";
+    }).join("");
     var lastLabel = "建議貸款（假設）";
     var lastValue = summary.loan_amount_twd === null ? "尚未確定" : money(summary.loan_amount_twd);
     if (!summary.complete && summary.reference_only) {
@@ -477,7 +495,7 @@
     }
     var shown = scenarioForDisplay(scenario, summary, review);
     var jsonTitle = shown === scenario ? "交給 A 的情境 JSON" : "情境 JSON（E 還沒放行，確定值先遮成 null）";
-    $("c-results").innerHTML = banner + rejectedNote +
+    $("c-results").innerHTML = banner + rejectedNote + loanNotes +
       '<div class="kpis"><div class="kpi"><span>已知小計</span><strong>' + money(summary.known_subtotal_twd) + "</strong></div>" +
       '<div class="kpi alt"><span>確定總額</span><strong>' + (summary.final_total_twd === null ? "尚未確定" : money(summary.final_total_twd)) + "</strong></div>" +
       '<div class="kpi alt"><span>確定缺口</span><strong>' + (summary.confirmed_gap_twd === null ? "尚未確定" : money(summary.confirmed_gap_twd)) + "</strong></div>" +
@@ -762,7 +780,7 @@
     if (action === "use-55k" || action === "use-60k") render();
   });
 
-  ["preset", "tuition", "deposit", "course-months", "deposit-paid", "living-m", "living-months", "other-gbp", "twd", "ins-flag", "ins-amt", "ins-evidence", "fx", "reserve", "fx-shock", "awarded", "savings", "family", "scholarship", "income", "rate", "term", "grace"].forEach(function (id) {
+  ["preset", "tuition", "deposit", "course-months", "deposit-paid", "living-m", "living-months", "other-gbp", "twd", "ins-flag", "ins-amt", "ins-evidence", "fx", "reserve", "fx-shock", "awarded", "savings", "family", "scholarship", "income", "rate", "grace-rate", "term", "grace", "family-income"].forEach(function (id) {
     var el = $(id);
     el.addEventListener("input", render);
     el.addEventListener("change", function () {

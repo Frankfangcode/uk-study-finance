@@ -60,7 +60,7 @@
         family: v.family,
         manualScholarshipTwd: (v.awardedTwd || 0) + (v.otherScholarshipTwd || 0),
         incomeMonthly: null,
-        loan: { annualRate: v.ratePct / 100, termMonths: v.termMonths, graceMonths: 0 },
+        loan: G.loanFor(v),
       },
     });
     published.year_mismatch = yearMismatch;

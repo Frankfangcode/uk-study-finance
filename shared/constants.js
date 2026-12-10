@@ -30,6 +30,7 @@
     return entry;
   }
 
+  var MOE_LOAN_URL = "https://ws.moe.edu.tw/001/Upload/7/relfile/6629/91840/567e02e1-900e-4d7f-b783-1001a761dc87.pdf";
   var IHS_URL = "https://www.gov.uk/healthcare-immigration-application/how-much-pay";
   var VISA_URL = "https://www.gov.uk/student-visa";
   var VISA_LENGTH_URL = "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student";
@@ -280,19 +281,50 @@
       unit: "月",
       note: "原稿示例，不是官價。不要加上簽證財力門檻。",
     }),
-    assumption({
-      id: "loan-rate-example",
-      label: "貸款年利率示例",
-      amount: 0.03,
+    sourced({
+      id: "moe-loan-grace-rate",
+      label: "教育部留學貸款寬限期內年利率",
+      amount: 0.03085,
       unit: "比例",
-      note: "不是銀行報價。原稿月息與月付反推的利率彼此不同，不寫成官方利率。",
+      url: MOE_LOAN_URL,
+      consulted: "2026-12-09",
+      note: "郵政一年期定儲機動利率 1.685%（113/3/27 起）＋加碼 1.4%。機動計息，實際以承貸銀行公告為準。",
     }),
-    assumption({
-      id: "loan-term-example",
-      label: "攤還期數示例",
+    sourced({
+      id: "moe-loan-rate",
+      label: "教育部留學貸款寬限期後年利率",
+      amount: 0.02835,
+      unit: "比例",
+      url: MOE_LOAN_URL,
+      consulted: "2026-12-09",
+      note: "郵政一年期定儲機動利率 1.685%＋加碼 1.15%。機動計息，實際以承貸銀行公告為準。",
+    }),
+    sourced({
+      id: "moe-loan-cap-master",
+      label: "教育部留學貸款碩士額度上限",
+      amount: 1200000,
+      currency: "TWD",
+      url: MOE_LOAN_URL,
+      consulted: "2026-12-09",
+      note: "缺口超過上限時，建議貸款只算到上限，不足的部分另列。學制超過 15 個月時第一年最多撥貸 60 萬。",
+    }),
+    sourced({
+      id: "moe-loan-grace-master",
+      label: "教育部留學貸款碩士寬限期",
+      amount: 36,
+      unit: "月",
+      url: MOE_LOAN_URL,
+      consulted: "2026-12-09",
+      note: "寬限期 3 年只繳息；家庭年收入 114 萬以下利息全額補貼、120 萬以下半額。",
+    }),
+    sourced({
+      id: "moe-loan-term-master",
+      label: "教育部留學貸款碩士寬限期後攤還期數",
       amount: 108,
       unit: "月",
-      note: "原稿示例的 9 年。",
+      url: MOE_LOAN_URL,
+      consulted: "2026-12-09",
+      note: "還款期 12 年扣掉寬限期 3 年。原稿示例的 108 期剛好相同。",
     }),
     assumption({
       id: "manuscript-funds",

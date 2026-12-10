@@ -57,6 +57,81 @@
     },
   };
 
+  // 教育部留學貸款（碩士）。來源與 agent_c/params.py 相同，2026-12-09 查核。
+  // 利率 = 郵政儲金一年期定期儲金機動利率（指標）＋加碼，機動計息；指標調整時只改 postFloatingRate。
+  var MOE_LOAN = {
+    id: "moe-study-abroad",
+    name: "教育部留學貸款",
+    postFloatingRate: 0.01685,
+    postRateAsOf: "2024-03-27",
+    markupGrace: 0.014,
+    markupAfter: 0.0115,
+    capByDegree: { master: 1200000, phd: 2400000 },
+    firstYearCapByDegree: { master: 600000 },
+    oneShotMaxMonths: 15,
+    graceYearsByDegree: { master: 3, phd: 5 },
+    termYearsByDegree: { master: 12, phd: 16 },
+    familyIncomeCap: 2000000,
+    // 寬限期利息補貼：家庭年收入 ≤ 114 萬全額、≤ 120 萬半額，其餘自付。
+    subsidy: [{ maxIncome: 1140000, share: 1 }, { maxIncome: 1200000, share: 0.5 }],
+    sourceUrl: "https://ws.moe.edu.tw/001/Upload/7/relfile/6629/91840/567e02e1-900e-4d7f-b783-1001a761dc87.pdf",
+    sourceLabel: "教育部〈留學貸款常見問答〉第二十七題（112/9/28 修正）",
+    postRateUrl: "https://www.cna.com.tw/postwrite/chi/366531",
+    consulted: "2026-12-09",
+  };
+  function rate5(n) { return Math.round(n * 1e5) / 1e5; }
+  MOE_LOAN.graceRate = rate5(MOE_LOAN.postFloatingRate + MOE_LOAN.markupGrace); // 3.085%
+  MOE_LOAN.rate = rate5(MOE_LOAN.postFloatingRate + MOE_LOAN.markupAfter);       // 2.835%
+
+  // 依學位給教育部留學貸款的預設條件：寬限期只繳息，之後本息平均攤還。
+  function moeLoanTerms(degree, familyIncomeTwd) {
+    var d = degree === "phd" ? "phd" : "master";
+    var graceYears = MOE_LOAN.graceYearsByDegree[d];
+    var share = moeSubsidyShare(familyIncomeTwd);
+    var income = asNum(familyIncomeTwd);
+    return {
+      product: MOE_LOAN.id,
+      productName: MOE_LOAN.name,
+      annualRate: MOE_LOAN.rate,
+      graceRate: MOE_LOAN.graceRate,
+      graceMonths: graceYears * 12,
+      termMonths: (MOE_LOAN.termYearsByDegree[d] - graceYears) * 12,
+      capTwd: MOE_LOAN.capByDegree[d],
+      subsidyShare: share,
+      familyIncomeTwd: income,
+      eligible: income === null || income <= MOE_LOAN.familyIncomeCap,
+    };
+  }
+
+  // 頁面與 agent 共用：以教育部條件為底，使用者有填的利率、期數蓋過預設；額度上限與補貼一律照教育部。
+  function moeLoanInput(opts) {
+    opts = opts || {};
+    var terms = moeLoanTerms(opts.degree, opts.familyIncomeTwd);
+    ["annualRate", "graceRate", "termMonths", "graceMonths"].forEach(function (key) {
+      var v = asNum(opts[key]);
+      if (v !== null) terms[key] = v;
+    });
+    return terms;
+  }
+
+  // 寬限期利息由教育部補貼的比例。家庭年收入沒填就當 0（保守估計，不假設有補貼）。
+  function moeSubsidyShare(familyIncomeTwd) {
+    var income = asNum(familyIncomeTwd);
+    if (income === null) return 0;
+    for (var i = 0; i < MOE_LOAN.subsidy.length; i++) {
+      if (income <= MOE_LOAN.subsidy[i].maxIncome) return MOE_LOAN.subsidy[i].share;
+    }
+    return 0;
+  }
+
+  // 建議貸款不能超過額度上限；超過的部分要另外籌措，不默默吞掉。
+  function capLoan(needed, capTwd) {
+    var cap = asNum(capTwd);
+    if (needed === null || needed === undefined) return null;
+    if (cap === null || cap < 0) return needed;
+    return Math.min(needed, cap);
+  }
+
   var IHS_YEAR_GBP = 776;
   var VISA_FEE_OUTSIDE_GBP = 558;
   var MAINTENANCE_NON_LONDON_GBP = 1171;
@@ -311,18 +386,40 @@
     var complete = !pending && !requiredMissing && resolved.conflicts.length === 0;
     var finalTotal = complete ? knownSubtotal : null;
     var confirmedGap = complete ? round2(finalTotal - available) : null;
-    var loan = suggestLoan(confirmedGap);
-    var annualRate = asNum(input.loan && input.loan.annualRate);
-    var termMonths = asNum(input.loan && input.loan.termMonths);
-    var graceMonths = asNum(input.loan && input.loan.graceMonths) || 0;
+    var loanIn = input.loan || {};
+    var capTwd = asNum(loanIn.capTwd);
+    var loanNeeded = suggestLoan(confirmedGap);
+    var loan = capLoan(loanNeeded, capTwd);
+    var loanShortfall = loanNeeded === null ? null : round2(loanNeeded - loan);
+    var annualRate = asNum(loanIn.annualRate);
+    var graceRateIn = asNum(loanIn.graceRate);
+    var graceRate = graceRateIn === null ? annualRate : graceRateIn;
+    var termMonths = asNum(loanIn.termMonths);
+    var graceMonths = asNum(loanIn.graceMonths) || 0;
+    var subsidyShare = asNum(loanIn.subsidyShare);
+    if (subsidyShare === null || subsidyShare < 0) subsidyShare = 0;
+    if (subsidyShare > 1) subsidyShare = 1;
     var payment = loan === null || annualRate === null || termMonths === null ? null : monthlyPayment(loan, annualRate, termMonths);
-    var gracePay = loan === null || annualRate === null ? null : graceInterestMonthly(loan, annualRate);
+    var gracePay = loan === null || graceRate === null ? null : graceInterestMonthly(loan, graceRate);
+    var graceStudent = gracePay === null ? null : round2(gracePay * (1 - subsidyShare));
     var income = asNum(input.incomeMonthly);
     var burden = payment === null || income === null || income <= 0 ? null : round2((payment / income) * 100);
 
     var refTotal = knownSubtotal;
     var refGap = round2(refTotal - available);
-    var refLoan = suggestLoan(refGap);
+    var refNeeded = suggestLoan(refGap);
+    var refLoan = capLoan(refNeeded, capTwd);
+
+    // 貸款提醒：額度上限、資格。只是提醒，不擋計算。
+    var loanNotes = [];
+    var shortfallForNote = complete ? loanShortfall : round2(refNeeded - refLoan);
+    if (capTwd !== null && shortfallForNote > 0) {
+      loanNotes.push("缺口超過貸款額度上限 NT$" + capTwd.toLocaleString("en-US") + "，不足的 NT$" +
+        Math.round(shortfallForNote).toLocaleString("en-US") + " 需要另行籌措（提高自備款、家庭支援或改選學程）。");
+    }
+    if (loanIn.eligible === false) {
+      loanNotes.push("家庭年收入超過 200 萬元，除非本人與兄弟姊妹 2 人以上同時出國，否則不符教育部留學貸款申請資格。");
+    }
 
     return {
       ok: true,
@@ -340,9 +437,18 @@
       funds: { savings: savings, family: family, scholarship: scholarship },
       confirmedGap: confirmedGap,
       loanAmount: loan,
+      loanNeeded: loanNeeded,
+      loanCap: capTwd,
+      loanShortfall: loanShortfall,
+      loanProduct: loanIn.productName || null,
+      loanEligible: loanIn.eligible !== false,
+      loanNotes: loanNotes,
       monthlyPayment: payment,
       graceInterestMonthly: graceMonths > 0 ? gracePay : 0,
+      graceInterestStudentMonthly: graceMonths > 0 ? graceStudent : 0,
       graceMonths: graceMonths,
+      graceRate: graceRate,
+      subsidyShare: subsidyShare,
       termMonths: termMonths,
       annualRate: annualRate,
       incomeMonthly: income,
@@ -353,6 +459,7 @@
             total: refTotal,
             gap: refGap,
             loan: refLoan,
+            loanNeeded: refNeeded,
             monthlyPayment:
               annualRate === null || termMonths === null ? null : monthlyPayment(refLoan, annualRate, termMonths),
             note: "僅就已知名目加預備金的暫估，待確認項目未計入，不是確定總額或確定缺口。",
@@ -567,8 +674,12 @@
       available_funds_twd: plan && plan.ok ? plan.available : null,
       funds: plan && plan.ok ? plan.funds : null,
       loan_amount_twd: complete ? plan.loanAmount : null,
+      loan_needed_twd: complete ? plan.loanNeeded : null,
+      loan_shortfall_twd: complete ? plan.loanShortfall : null,
+      loan_cap_twd: plan && plan.ok ? plan.loanCap : null,
       monthly_payment_twd: complete ? plan.monthlyPayment : null,
       grace_interest_monthly_twd: complete ? plan.graceInterestMonthly : null,
+      grace_interest_student_monthly_twd: complete ? plan.graceInterestStudentMonthly : null,
       burden_percent: complete ? plan.burdenPercent : null,
       deposit: deposit,
       fx_rate: plan ? plan.fxRate : null,
@@ -655,7 +766,8 @@
       var available = round2((funds.savings || 0) + (funds.family || 0) + scholarship);
       var total = confirmed ? known : null;
       var gap = confirmed ? round2(total - available) : null;
-      var loan = suggestLoan(gap);
+      var needed = suggestLoan(gap);
+      var loan = capLoan(needed, plan.loanCap);
       var payment = loan === null || plan.annualRate === null || plan.termMonths === null
         ? null
         : monthlyPayment(loan, plan.annualRate, plan.termMonths);
@@ -676,6 +788,7 @@
         finalTotal: total,
         confirmedGap: gap,
         loanAmount: loan,
+        loanShortfall: needed === null ? null : round2(needed - loan),
         monthlyPayment: payment,
         burdenPercent: burden,
       };
@@ -738,6 +851,11 @@
     MAINTENANCE_MONTHS_MAX: MAINTENANCE_MONTHS_MAX,
     ihsAmountGbp: ihsAmountGbp,
     suggestLoan: suggestLoan,
+    capLoan: capLoan,
+    MOE_LOAN: MOE_LOAN,
+    moeLoanTerms: moeLoanTerms,
+    moeLoanInput: moeLoanInput,
+    moeSubsidyShare: moeSubsidyShare,
     monthlyPayment: monthlyPayment,
     graceInterestMonthly: graceInterestMonthly,
     calculatePlan: calculatePlan,
