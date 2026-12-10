@@ -238,6 +238,17 @@ def loan_match(
         student_grace_monthly = _twd(D(sched["grace_monthly"]) * D(str(1 - share)))
         student_interest = sched["interest_amortize_total"] + _twd(
             D(sched["interest_grace_total"]) * D(str(1 - share)))
+        stress = None
+        if p.get("rate_is_floor"):
+            s_rate = round(p["rate"] + p.get("floor_stress_add", 0.03), 5)
+            s_sched = amortize(amount, s_rate, grace_m, amort_m)
+            stress = {"rate": s_rate, "monthly": s_sched["monthly"],
+                      "total_interest_student": s_sched["interest_amortize_total"]
+                      + s_sched["interest_grace_total"],
+                      "dsr": dsr(s_sched["monthly"], monthly_income)}
+            notes.append(f"利率只有下限：若實際利率高 {p.get('floor_stress_add', 0.03) * 100:g} 個百分點"
+                         f"（{s_rate * 100:.3f}%），月付約 {stress['monthly']:,} 元、"
+                         f"總利息約 {stress['total_interest_student']:,} 元；排序用這個保守值")
         options.append({
             "loan_id": p["loan_id"],
             "name": p["name"],
@@ -245,6 +256,8 @@ def loan_match(
             "loan_amount": int(amount),
             "rate": p["rate"],
             "rate_is_estimate": p["rate_is_estimate"],
+            "rate_is_floor": bool(p.get("rate_is_floor")),
+            "stress": stress,
             "grace_months": grace_m,
             "grace_monthly": sched["grace_monthly"],
             "grace_subsidy_share": share,
@@ -258,13 +271,15 @@ def loan_match(
             "source_url": p["source_url"],
             "updated_at": p["updated_at"],
         })
-    options.sort(key=lambda o: o["total_interest_student"])
+    # 利率只有下限的方案，用保守值排序，避免拿不到的低利率排到前面
+    options.sort(key=lambda o: (o["stress"] or o)["total_interest_student"])
     for i, o in enumerate(options, 1):
         o["rank"] = i
     return {
         "options": options,
         "excluded": excluded,
-        "ranking_basis": "依學生實際負擔的總利息由低到高；本行與合作身分不影響排序",
+        "ranking_basis": "依學生實際負擔的總利息由低到高（利率只有下限的方案以下限 +3 個百分點計）；"
+                         "本行與合作身分不影響排序",
     }
 
 

@@ -45,9 +45,12 @@ uv run python demo_client_a.py
 用 Gemini（免費額度）：到 [Google AI Studio](https://aistudio.google.com/apikey) 建 API key，然後：
 
 ```bash
-export GEMINI_API_KEY=你的金鑰
-uv run python server.py
+cp .env.example .env          # 只要做一次，然後打開 .env 填入 GEMINI_API_KEY=你的金鑰
+uv run --env-file .env python server.py
 ```
+
+`.env` 已列在 `.gitignore`，不會被推到 GitHub。不要把金鑰寫進程式碼或 `.env.example`。
+也可以不用檔案，改成每次 `export GEMINI_API_KEY=你的金鑰` 再 `uv run python server.py`。
 
 不管用哪個模型，寫出來的說明都要通過同一套檢查：每個數字都要出自計算結果，也不能出現「一定」「保證」等字眼。
 不通過就要求重寫，最多 2 次，仍不通過就改用固定版型。
@@ -98,7 +101,9 @@ uv run python server.py
 
 ## Demo 前要換掉的示意值
 
-- **貸款利率**（`params.py`）：2.835%（攤還）和 3.086%（寬限期）是為了重現 HW2 範例表格反推出來的，不是公告利率。請換成「郵政儲金一年期定儲機動利率＋加碼」的實際值，並更新 `tests/test_fin_calc.py` 的預期數字。
+- **貸款利率**（`params.py`，2026-12-09 查核）：
+  - 教育部留學貸款＝郵政一年期定儲機動利率 1.685%（113/3/27 起）＋加碼（寬限期內 1.4%、寬限期後 1.15%）＝ **3.085%／2.835%**，出處為教育部〈留學貸款常見問答〉第二十七題。郵局利率調整時只改 `POST_1Y_FLOATING_RATE`。
+  - 一般信用貸款沒有統一公告利率，用央行公布的五大銀行消費性貸款平均利率 **2.598%**（2026 年 10 月）當下限，並以「下限 +3 個百分點」保守排序，避免學生拿不到的低利率排到第一。
 - **匯率快照**（`params.py` 的 `FX_SNAPSHOTS`）：目前是靜態表。正式版應改成抓臺灣銀行牌告匯率，再寫入新的快照。
 - **一般信用貸款**：條件是示意值，用來滿足「至少 2 種貸款方案」的完成標準。
 - **OAuth 2.1 與 Agent Card 簽章**：HW3 表 8 有寫，Demo 版尚未實作，`server.py` 和 `fin_calc_mcp.py` 都標了 TODO。

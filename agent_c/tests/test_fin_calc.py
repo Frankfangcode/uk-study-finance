@@ -74,3 +74,15 @@ def test_dsr_without_income():
 
 def test_amortize_formula():
     assert amortize(770_000, 0.02835, 36, 108, grace_rate=0.03086)["monthly"] == 8_086
+
+
+def test_floor_rate_loan_is_ranked_by_conservative_rate():
+    """信貸的 2.598% 只是平均值（下限）：照下限算利息較少，但要用 +3 個百分點的保守值排序。"""
+    r = loan_match(loan_amount=960000, degree="master", family_income_twd=1140000,
+                      duration_months=12, monthly_income=55000)
+    moe, personal = r["options"]
+    assert moe["loan_id"] == "MOE-STUDY-ABROAD" and moe["rate"] == 0.02835
+    assert personal["rate_is_floor"] and personal["stress"]["rate"] == 0.05598
+    assert personal["total_interest_student"] < moe["total_interest_student"]  # 照下限算比較少
+    assert personal["stress"]["total_interest_student"] > moe["total_interest_student"]
+    assert any("排序用這個保守值" in n for n in personal["notes"])

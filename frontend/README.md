@@ -14,7 +14,7 @@
 # 1. C 的計算工具與 C（見 ../agent_c/README.md）
 cd ../agent_c
 uv run python fin_calc_mcp.py          # 終端機 1
-uv run python server.py                # 終端機 2（要 Gemini 說明就先 export GEMINI_API_KEY）
+uv run --env-file .env python server.py   # 終端機 2（.env 放 GEMINI_API_KEY，見 ../agent_c/README.md）
 
 # 2. 前端
 cd ../frontend

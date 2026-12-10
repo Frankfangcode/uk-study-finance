@@ -37,6 +37,113 @@ const state = {
   agents: {},
 };
 
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 吉祥物「小財」
+const buddy = $("#buddy");
+const buddyButton = $("#buddy-btn");
+const buddyFigure = $(".buddy-figure", buddyButton);
+const buddyMini = $("#buddy-mini");
+const buddyRecall = $("#buddy-recall");
+let buddyReaction;
+let buddyMode = "full";
+
+function setBuddyMode(mode) {
+  buddyMode = mode;
+  buddy.hidden = mode === "gone";
+  buddyRecall.hidden = !buddy.hidden;
+  const mini = mode === "mini";
+  buddy.classList.toggle("mini", mini);
+  buddyMini.textContent = mini ? "+" : "−";
+  buddyMini.title = mini ? "放大" : "縮小";
+  buddyMini.setAttribute("aria-label", mini ? "放大小財" : "縮小小財");
+  try { localStorage.setItem("buddy-mode", mode); } catch {}
+}
+
+try {
+  const savedMode = localStorage.getItem("buddy-mode");
+  if (savedMode === "mini" || savedMode === "gone") setBuddyMode(savedMode);
+} catch {}
+
+buddyMini.addEventListener("click", () => setBuddyMode(buddyMode === "mini" ? "full" : "mini"));
+$("#buddy-hide").addEventListener("click", () => {
+  setBuddyMode("gone");
+  buddyRecall.focus();
+});
+buddyRecall.addEventListener("click", () => {
+  setBuddyMode("full");
+  buddyButton.focus();
+});
+
+buddyButton.addEventListener("pointermove", (event) => {
+  if (REDUCED || event.pointerType !== "mouse") return;
+  const rect = buddyButton.getBoundingClientRect();
+  buddyFigure.style.setProperty("--buddy-x", `${(event.clientX - rect.left - rect.width / 2) / 10}px`);
+  buddyFigure.style.setProperty("--buddy-y", `${(event.clientY - rect.top - rect.height / 2) / 10}px`);
+});
+buddyButton.addEventListener("pointerleave", () => {
+  buddyFigure.style.removeProperty("--buddy-x");
+  buddyFigure.style.removeProperty("--buddy-y");
+});
+buddyButton.addEventListener("click", () => {
+  buddyReaction?.cancel();
+  if (REDUCED) {
+    buddyReaction = buddyFigure.animate([{ opacity: .68 }, { opacity: 1 }], 220);
+    return;
+  }
+  const resting = getComputedStyle(buddyFigure).transform;
+  buddyReaction = buddyFigure.animate([
+    { transform: resting },
+    { transform: "scale(1.07, .91)", offset: .18 },
+    { transform: "translateY(-22px) rotate(-6deg) scale(.96, 1.06)", offset: .53 },
+    { transform: "scale(1.04, .96)", offset: .84 },
+    { transform: resting },
+  ], { duration: 520, easing: "ease-in-out" });
+});
+
+
+// 數字從 0 跳到目標值
+function countUp(el) {
+  const to = Number(el.dataset.count);
+  const fmt = (v) => (el.dataset.prefix || "") + Math.round(v).toLocaleString("en-US") + (el.dataset.suffix || "");
+  if (REDUCED || !isFinite(to)) { el.textContent = fmt(to); return; }
+  const from = Number(el.dataset.from || 0), t0 = performance.now(), dur = 1100;
+  const step = (t) => {
+    const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// 報告畫好後：依序進場、數字跳動、儀表與長條從 0 長出來
+function animateReport(root) {
+  [...root.children].forEach((c, i) => c.style.setProperty("--i", i));
+  root.querySelectorAll("[data-count]").forEach(countUp);
+  root.querySelectorAll(".lcd-num[data-dsr]").forEach((el) => {
+    const to = Number(el.dataset.dsr);
+    if (REDUCED) return;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min((t - t0) / 1200, 1), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (to * e).toFixed(1);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  const grow = root.querySelectorAll("[data-grow-w], [data-grow-left], [data-grow-dash]");
+  grow.forEach((el) => {
+    if (el.dataset.growW) el.style.width = el.dataset.growFromW || "0%";
+    if (el.dataset.growLeft) el.style.left = "0%";
+    if (el.dataset.growDash) el.setAttribute("stroke-dasharray", `0 ${el.dataset.growTotal}`);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => grow.forEach((el) => {
+    if (el.dataset.growW) el.style.width = el.dataset.growW;
+    if (el.dataset.growLeft) el.style.left = el.dataset.growLeft;
+    if (el.dataset.growDash) el.setAttribute("stroke-dasharray", el.dataset.growDash);
+  })));
+}
+
 // ───────── 初始化 ─────────
 async function loadAgents() {
   try {
@@ -155,6 +262,11 @@ function onEvent(ev) {
     case "stage": {
       const li = $(`#tl-${ev.stage}`);
       if (!li) return;
+      if (li.dataset.state !== ev.state) {
+        const icon = $(".tl-icon", li);
+        icon.classList.remove("pop"); void icon.offsetWidth; icon.classList.add("pop");
+        li.classList.remove("flash"); void li.offsetWidth; li.classList.add("flash");
+      }
       li.dataset.state = ev.state;
       if (ev.message) $(".tl-msg", li).textContent = ev.message;
       if (ev.source) $(".tl-src", li).innerHTML = `<span class="src ${ev.source}">${ev.source === "live" ? "即時" : "示意"}</span>`;
@@ -234,6 +346,7 @@ function summary() {
 }
 
 function finish(ev) {
+  $("#submit-btn").classList.remove("busy");
   $("#submit-btn").disabled = false;
   $("#submit-btn").textContent = "依新條件重新試算";
   $("#reset-btn").hidden = !state.planId;
@@ -277,6 +390,7 @@ function renderReport(ev) {
   parts.push(renderE(state.results.E?.env));
   parts.push(renderSources());
   el.innerHTML = parts.join("");
+  animateReport(el);
 
   const sel = $("#school-select");
   if (sel) sel.addEventListener("change", () => {
@@ -289,7 +403,7 @@ function renderReport(ev) {
 function gauge(dsr, light) {
   const R = 96, C = 2 * Math.PI * R, SWEEP = 0.75, MAX = 0.4;
   const frac = Math.min(Math.max(dsr || 0, 0) / MAX, 1);
-  const color = { green: "#5fe0b0", yellow: "#ffc35c", red: "#ff7b66" }[light] || "#5fe0b0";
+  const color = { green: "#7fd1a2", yellow: "#fb923c", red: "#f87171" }[light] || "#7fd1a2";
   const tick = (v) => {
     const a = (135 + (v / MAX) * 270) * Math.PI / 180;
     const p = (r) => [115 + r * Math.cos(a), 115 + r * Math.sin(a)];
@@ -303,13 +417,15 @@ function gauge(dsr, light) {
         <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
         <circle cx="115" cy="115" r="${R}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="10" stroke-linecap="round"
           stroke-dasharray="${C * SWEEP} ${C}" transform="rotate(135 115 115)"/>
-        <circle cx="115" cy="115" r="${R}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" filter="url(#glow)"
-          stroke-dasharray="${C * SWEEP * frac} ${C}" transform="rotate(135 115 115)"/>
+        <circle class="arc" cx="115" cy="115" r="${R}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" filter="url(#glow)"
+          stroke-dasharray="${C * SWEEP * frac} ${C}" data-grow-dash="${C * SWEEP * frac} ${C}" data-grow-total="${C}" transform="rotate(135 115 115)"/>
+        ${frac > 0.06 ? `<circle class="arc-run" cx="115" cy="115" r="${R}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"
+          style="--L:${(C * SWEEP * frac).toFixed(1)}px" stroke-dasharray="14 ${C}" stroke-dashoffset="14" transform="rotate(135 115 115)"/>` : ""}
         ${tick(0.2)}${tick(0.3)}
         <text x="${115 + 112 * Math.cos(Math.PI * 0.75)}" y="${115 + 112 * Math.sin(Math.PI * 0.75) + 14}" fill="rgba(255,255,255,.55)" font-size="10" text-anchor="middle">0%</text>
         <text x="${115 + 112 * Math.cos(Math.PI * 0.25)}" y="${115 + 112 * Math.sin(Math.PI * 0.25) + 14}" fill="rgba(255,255,255,.55)" font-size="10" text-anchor="middle">40%</text>
       </svg>
-      <div class="lcd"><div><b>${dsr == null ? "--" : (dsr * 100).toFixed(1)}<span style="font-size:.5em">%</span></b><small>負擔比 DSR</small></div></div>
+      <div class="lcd"><div><b><span class="lcd-num" ${dsr == null ? "" : `data-dsr="${(dsr * 100).toFixed(1)}"`}>${dsr == null ? "--" : (dsr * 100).toFixed(1)}</span><span style="font-size:.5em">%</span></b><small>負擔比 DSR</small></div></div>
     </div>`;
 }
 
@@ -329,12 +445,12 @@ function renderC(env) {
       <div class="hero-main">
         <div class="eyebrow">資金缺口 · Funding gap</div>
         <div class="hero-school">${esc(s.university)} · ${esc(s.program)} · ${s.duration_months} 個月</div>
-        <div class="hero-big"><span>NT$</span>${Math.round(s.gap_twd).toLocaleString("en-US")}</div>
+        <div class="hero-big"><span class="cur">NT$</span><span class="num-count" data-count="${Math.round(s.gap_twd)}" data-from="${state.prev?.gap ?? 0}">${Math.round(s.gap_twd).toLocaleString("en-US")}</span></div>
         ${delta("gap")}
         <div class="hero-stats">
-          <div class="hero-stat"><div class="label">留學總成本</div><div class="value">${twd(s.total_cost_twd)}</div>${delta("total")}</div>
-          <div class="hero-stat"><div class="label">建議貸款額</div><div class="value">${twd(s.loan_amount)}</div>${delta("loan")}</div>
-          <div class="hero-stat"><div class="label">最低攤還月付</div><div class="value">${twd(best?.monthly)}</div>${delta("monthly")}</div>
+          <div class="hero-stat"><div class="label">留學總成本</div><div class="value" data-count="${s.total_cost_twd}" data-prefix="NT$" data-from="${state.prev?.total ?? 0}">${twd(s.total_cost_twd)}</div>${delta("total")}</div>
+          <div class="hero-stat"><div class="label">建議貸款額</div><div class="value" data-count="${s.loan_amount}" data-prefix="NT$" data-from="${state.prev?.loan ?? 0}">${twd(s.loan_amount)}</div>${delta("loan")}</div>
+          <div class="hero-stat"><div class="label">最低攤還月付</div><div class="value" ${best ? `data-count="${best.monthly}" data-prefix="NT$" data-from="${state.prev?.monthly ?? 0}"` : ""}>${twd(best?.monthly)}</div>${delta("monthly")}</div>
         </div>
       </div>
       ${best ? `<div class="gauge-wrap">${gauge(best.dsr.dsr, best.dsr.light)}
@@ -360,7 +476,7 @@ function renderC(env) {
       <div class="section-title"><h2>成本拆解 ${srcBadge("C")}</h2>
         <span class="side-note">${esc(s.currency)} 匯率 ${fx.rate}${fx.is_estimate ? "（估計）" : ""}</span></div>
       <div class="cost-track" role="img" aria-label="成本拆解：${costParts.map((p) => `${p[0]} ${twd(p[1])}`).join("、")}">
-        ${costParts.map((p) => `<span title="${p[0]}：${twd(p[1])}（${((p[1] / sum) * 100).toFixed(1)}%）" style="width:${(p[1] / sum) * 100}%;background:${p[2]}"></span>`).join("")}</div>
+        ${costParts.map((p) => `<span title="${p[0]}：${twd(p[1])}（${((p[1] / sum) * 100).toFixed(1)}%）" style="width:${(p[1] / sum) * 100}%;background:${p[2]}" data-grow-w="${(p[1] / sum) * 100}%"></span>`).join("")}</div>
       <div class="legend">${costParts.map((p) => `<div class="legend-item"><i style="background:${p[2]}"></i>
         <div>${p[0]}<b>${twd(p[1])}</b></div></div>`).join("")}</div>
       <div class="formula">總成本 ${twd(s.total_cost_twd)} − 自備款與家庭支援 − 已確定獎學金 ${twd(s.confirmed_scholarship_twd)} ＝ 缺口 ${twd(s.gap_twd)}<br>貸款額無條件進位到萬元：${twd(s.loan_amount)}</div>
@@ -377,8 +493,8 @@ function renderC(env) {
         <div class="bar-row" title="${esc(x.label)}：月付 ${twd(x.monthly)}，缺口 ${twd(x.gap_twd)}，負擔比 ${pct(x.dsr)}">
           <span class="bar-label">${esc(x.label)}<span class="light ${x.light || "green"}">${pct(x.dsr)} ${LIGHT_TEXT[x.light] || ""}</span>
             ${x.loan_capped ? '<span class="badge warn" style="margin:2px 0 0">超過貸款上限</span>' : ""}</span>
-          <div class="bar-track"><div class="bar-fill ${x.light || "green"}" style="width:calc(${w}% - 6px)"></div>
-            <div class="bar-knob" style="left:calc(${w}% - 3px)"></div></div>
+          <div class="bar-track"><div class="bar-fill ${x.light || "green"}" style="width:calc(${w}% - 6px)" data-grow-w="calc(${w}% - 6px)"></div>
+            <div class="bar-knob" style="left:calc(${w}% - 3px)" data-grow-left="calc(${w}% - 3px)"></div></div>
           <span class="bar-val">${twd(x.monthly)}<small>缺口 ${twd(x.gap_twd)}</small></span>
         </div>`;
       }).join("")}</div>
@@ -395,11 +511,11 @@ function renderC(env) {
             <td><b>${esc(o.name)}</b><span class="badge ${o.provider_type === "本行承辦" ? "own" : ""}">${esc(o.provider_type)}</span>
               <ul class="notes">${(o.notes || []).map((n) => `<li>${esc(n)}</li>`).join("")}
                 <li>寬限 ${o.grace_months / 12} 年、攤還 ${o.amortize_months / 12} 年</li></ul></td>
-            <td class="r">${(o.rate * 100).toFixed(3)}%${o.rate_is_estimate ? "<br><small>試算值</small>" : ""}</td>
-            <td class="r">${twd(o.student_grace_monthly)}${o.grace_subsidy_share ? `<br><small>政府補貼 ${Math.round(o.grace_subsidy_share * 100)}%</small>` : ""}</td>
+            <td class="r">${o.rate_is_floor ? "≥ " : ""}${(o.rate * 100).toFixed(3)}%${o.rate_is_floor ? "<br><small>平均值，實際通常較高</small>" : o.rate_is_estimate ? "<br><small>試算值</small>" : ""}</td>
+            <td class="r">${o.grace_months ? twd(o.student_grace_monthly) : "—<br><small>無寬限期</small>"}${o.grace_months && o.grace_subsidy_share ? `<br><small>政府補貼 ${Math.round(o.grace_subsidy_share * 100)}%</small>` : ""}</td>
             <td class="r"><b>${twd(o.monthly)}</b></td>
             <td><span class="light ${o.dsr.light}">${pct(o.dsr.dsr)} ${LIGHT_TEXT[o.dsr.light]}</span></td>
-            <td class="r">${twd(o.total_interest_student)}</td>
+            <td class="r">${o.stress ? `${twd(o.total_interest_student)} 起<br><small>排序用保守值 ${twd(o.stress.total_interest_student)}</small>` : twd(o.total_interest_student)}</td>
           </tr>`).join("")}
         </tbody></table></div>
       ${(s.loans_excluded || []).length ? `<p class="hint">不符資格：${s.loans_excluded.map((x) => esc(x.name + "（" + x.reason + "）")).join("、")}</p>` : ""}
@@ -491,7 +607,8 @@ async function submit(e) {
   e.preventDefault();
   const btn = $("#submit-btn");
   btn.disabled = true;
-  btn.textContent = "規劃中…";
+  btn.textContent = "規劃中";
+  btn.classList.add("busy");
   $("#ask-card").hidden = true;
   $("#rerun-note").textContent = "";
   renderTimeline();
@@ -521,4 +638,4 @@ $("#plan-form").addEventListener("change", (e) => { if (e.target.name === "conse
 $("#reset-btn").addEventListener("click", resetPlan);
 renderTimeline();
 syncConsent();
-loadAgents();
+loadAgents().then(() => document.querySelectorAll(".agents-bar > *").forEach((c, i) => c.style.setProperty("--i", i)));
