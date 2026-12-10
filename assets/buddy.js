@@ -1,4 +1,4 @@
-/* 吉祥物「小財」：右下角的小提醒。只顯示固定的使用說明，不碰任何試算數字。 */
+/* 吉祥物「小財」：分頁提示與表單驗證提醒。 */
 (function () {
   "use strict";
   var buddy = document.getElementById("buddy");
@@ -33,6 +33,7 @@
   };
   var tipIndex = {};
   var reaction, turnTimer, mode = "full";
+  var validationMessage = "";
 
   function currentPage() {
     var page = (location.hash || "#g").slice(1);
@@ -65,6 +66,9 @@
   function closeDialogue() {
     dialogue.hidden = true;
     button.setAttribute("aria-expanded", "false");
+    dialogue.classList.remove("validation");
+    validationMessage = "";
+    recall.textContent = "叫回小財";
   }
 
   mini.addEventListener("click", function () { setMode(mode === "mini" ? "full" : "mini"); });
@@ -73,7 +77,25 @@
     if (event.key === "Escape" && !dialogue.hidden) { closeDialogue(); button.focus(); }
   });
   $("#buddy-hide").addEventListener("click", function () { closeDialogue(); setMode("gone"); recall.focus(); });
-  recall.addEventListener("click", function () { setMode("full"); button.focus(); });
+  recall.addEventListener("click", function () {
+    setMode("full");
+    if (validationMessage) showDialogue(validationMessage, true);
+    recall.textContent = "叫回小財";
+    button.focus();
+  });
+  document.addEventListener("buddy:validation", function (event) {
+    if (!event.detail) {
+      if (validationMessage) closeDialogue();
+      return;
+    }
+    validationMessage = event.detail;
+    if (mode === "gone") {
+      recall.textContent = "小財有填寫提醒";
+      return;
+    }
+    showDialogue(validationMessage, true);
+    react(false);
+  });
   // 換分頁時把舊的提示收起來，免得講的是上一頁的事。
   // app.js 用 replaceState 換網址，不會觸發 hashchange，所以也聽切頁按鈕。
   window.addEventListener("hashchange", closeDialogue);
@@ -95,17 +117,21 @@
     figure.style.removeProperty("--buddy-x");
     figure.style.removeProperty("--buddy-y");
   });
-  button.addEventListener("click", function (event) {
+  function showDialogue(message, isValidation) {
+    dialogue.classList.toggle("validation", isValidation);
     dialogue.hidden = false;
     button.setAttribute("aria-expanded", "true");
-    tip.textContent = nextTip();
+    tip.textContent = message;
+  }
+
+  function react(shouldTurn) {
     if (reaction) reaction.cancel();
     if (!figure.animate) return;
     if (reduced) {
       reaction = figure.animate([{ opacity: 0.68 }, { opacity: 1 }], 220);
       return;
     }
-    if (turn && event.pointerType !== "mouse") {
+    if (turn && shouldTurn) {
       clearTimeout(turnTimer);
       turn(0.36, -0.16);
       turnTimer = setTimeout(function () { turn(0, 0); }, 260);
@@ -118,5 +144,10 @@
       { transform: "scale(1.04, .96)", offset: 0.84 },
       { transform: resting },
     ], { duration: 520, easing: "ease-in-out" });
+  }
+
+  button.addEventListener("click", function (event) {
+    showDialogue(validationMessage || nextTip(), Boolean(validationMessage));
+    react(event.pointerType !== "mouse");
   });
 })();

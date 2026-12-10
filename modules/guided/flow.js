@@ -815,15 +815,33 @@
       var btn = event.target && event.target.closest ? event.target.closest("[data-g-action]") : null;
       if (!btn) return;
       var action = btn.getAttribute("data-g-action");
-      if (action === "next") goTo(state, state.step + 1);
-      else if (action === "prev") goTo(state, state.step - 1);
-      else if (action === "goto") goTo(state, Number(btn.getAttribute("data-g-step")));
-      else if (action === "apply-pending") applyPending(state, btn.getAttribute("data-g-key"));
+      var reminder = "";
+      var moved;
+      if (action === "next") moved = goTo(state, state.step + 1);
+      else if (action === "prev") moved = goTo(state, state.step - 1);
+      else if (action === "goto") moved = goTo(state, Number(btn.getAttribute("data-g-step")));
+      else if (action === "apply-pending") {
+        reminder = applyPending(state, btn.getAttribute("data-g-key")).error || "";
+      }
       else if (action === "demo") replaceState(demoState());
       else if (action === "reset") replaceState(createState());
       else return;
+      if (moved === false) {
+        var errors = Object.values(state.errors);
+        reminder = state.stepError;
+        if (state.step === 1 && errors.length) {
+          reminder = errors[0];
+          if (errors.length > 1) reminder += "另有 " + (errors.length - 1) + " 個欄位請看表單上的紅字。";
+        } else if (state.step === 2) {
+          var pendingKey = state.selected.find(function (key) { return pendingEntry(state, key).error; });
+          if (pendingKey) reminder = pendingEntry(state, pendingKey).error;
+        }
+      }
       render();
       if (action !== "apply-pending" && typeof scrollTo === "function") scrollTo(0, 0);
+      if (document.defaultView) {
+        document.dispatchEvent(new document.defaultView.CustomEvent("buddy:validation", { detail: reminder }));
+      }
     });
 
     render();

@@ -325,8 +325,6 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px clamp(120px, 16vw, 1
 .buddy-figure {
   position: relative; display: block; width: 100%; pointer-events: none;
   translate: var(--buddy-x, 0px) var(--buddy-y, 0px); transition: translate .2s ease-out;
-  /* 實心錯位陰影，讓 3D 小財跟平面畫面接得起來 */
-  filter: drop-shadow(4px 5px 0 rgba(20, 20, 20, .9));
   animation: buddy-float 4.6s ease-in-out infinite;
 }
 .buddy-figure img, .buddy-canvas { display: block; width: 100%; height: auto; scale: 1.13; }
@@ -335,13 +333,15 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px clamp(120px, 16vw, 1
 @keyframes buddy-float { 50% { transform: translateY(-9px) rotate(-3deg); } }
 .buddy-controls { position: absolute; right: 0; bottom: 100%; display: flex; gap: 6px; z-index: 1; pointer-events: auto; }
 .buddy-controls button, .buddy-recall {
-  cursor: pointer; border-radius: 9px; font-weight: 900;
+  cursor: pointer; border-radius: 6px; font-weight: 900;
   color: var(--ink); background: var(--card); border: var(--b-thin); box-shadow: var(--sh-sm);
   transition: transform .12s ease, box-shadow .12s ease;
 }
-.buddy-controls button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; font-size: 17px; line-height: 1; }
+.buddy-controls button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; font-size: 17px; line-height: 1; }
+#buddy-mini { background: var(--blue); }
+#buddy-hide { background: var(--warn-bg); }
 .buddy-recall { padding: 7px 12px; font-size: 13px; background: var(--yellow); }
-.buddy-controls button:hover, .buddy-recall:hover { background: var(--yellow-soft); }
+.buddy-controls button:hover:is(#buddy-mini, #buddy-hide), .buddy-recall:hover { background: var(--yellow-soft); }
 .buddy-controls button:active, .buddy-recall:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line); }
 @media (hover: hover) and (pointer: fine) {
   .buddy-controls { opacity: 0; pointer-events: none; transition: opacity .18s; }
@@ -350,19 +350,20 @@ footer { max-width: 1160px; margin: 0 auto; padding: 0 24px clamp(120px, 16vw, 1
 .buddy-dialogue {
   position: absolute; right: calc(100% + 10px); bottom: 28%; z-index: 2;
   width: min(260px, calc(100vw - 190px)); padding: 12px 36px 12px 14px;
-  border: var(--b); border-radius: 14px 14px 4px 14px;
-  color: var(--ink); background: var(--card); box-shadow: var(--sh);
+  border: var(--b); border-radius: 8px 8px 2px 8px;
+  color: var(--ink); background: var(--yellow-soft); box-shadow: var(--sh);
   font-size: 13px; font-weight: 600; line-height: 1.6; pointer-events: auto;
 }
 .buddy-dialogue p { margin: 0; }
+.buddy-dialogue.validation { background: var(--warn-soft); }
 .buddy-dismiss {
   position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
-  width: 26px; height: 26px; padding: 0; border: 1.5px solid transparent; border-radius: 7px; font-size: 16px; font-weight: 900; cursor: pointer;
-  color: inherit; background: transparent;
+  width: 26px; height: 26px; padding: 0; border: var(--b-thin); border-radius: 4px; font-size: 16px; font-weight: 900; cursor: pointer;
+  color: inherit; background: var(--card);
 }
-.buddy-dismiss:hover { border-color: var(--line); background: var(--yellow-soft); }
+.buddy-dismiss:hover { background: var(--yellow); }
 @media (max-width: 510px) {
-  .buddy-dialogue { right: 0; bottom: calc(100% + 40px); width: min(260px, calc(100vw - 2 * max(20px, env(safe-area-inset-right)))); }
+  .buddy-dialogue { right: 0; bottom: calc(100% + 46px); width: min(260px, calc(100vw - 2 * max(20px, env(safe-area-inset-right)))); }
 }
 @media print { .buddy, .buddy-recall { display: none !important; } }
 

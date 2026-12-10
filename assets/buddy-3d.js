@@ -25,14 +25,20 @@ float strand(vec3 p, vec3 a, vec3 b, float radius) {
   vec3 axis = b - a;
   return length(p - a - axis * clamp(dot(p - a, axis) / dot(axis, axis), 0.0, 1.0)) - radius;
 }
+vec3 coinSpace(vec3 p) {
+  vec3 coin = p - vec3(.64, -.49, .34);
+  coin.xz = spin(-.50) * coin.xz;
+  coin.xy = spin(-.24) * coin.xy;
+  return coin;
+}
 vec2 scene(vec3 p) {
   vec3 ear = vec3(abs(p.x) - .44, p.y - .39, p.z + .10);
   ear.xy = spin(.22) * ear.xy;
   float baseEar = oval(ear, vec3(.178, .20, .157));
   float tipEar = oval(ear - vec3(0.0, .16, 0.0), vec3(.095, .111, .098));
   float ears = merge(baseEar, tipEar, .10);
-  float head = oval(p - vec3(0.0, -.015, .07), vec3(.64, .45, .47));
-  head = merge(head, oval(p - vec3(0.0, -.19, .30), vec3(.43, .24, .31)), .14);
+  float head = oval(p - vec3(0.0, -.015, .07), vec3(.60, .47, .47));
+  head = merge(head, oval(p - vec3(0.0, -.18, .29), vec3(.38, .23, .27)), .14);
   head = merge(head, ears, .12);
   float chest = oval(p - vec3(0.0, -.45, -.1), vec3(.47, .36, .35));
   float paws = min(oval(p - vec3(-.23, -.64, .18), vec3(.18, .146, .23)),
@@ -48,31 +54,37 @@ vec2 scene(vec3 p) {
   hat.xy = spin(.20) * hat.xy;
   vec3 board = hat - vec3(0.0, .09, 0.0);
   board.xz = spin(.60) * board.xz;
-  float cap = min(box(board, vec3(.255, .026, .255), .022),
-                  oval(hat, vec3(.235, .113, .211)));
+  float cap = min(box(board, vec3(.232, .022, .232), .022),
+                  oval(hat, vec3(.221, .105, .199)));
   if (cap < hit.x) hit = vec2(cap, 2.0);
   float tassel = min(strand(hat, vec3(.01, .132, .06), vec3(.25, .105, .17), .014),
                      strand(hat, vec3(.25, .105, .17), vec3(.30, -.07, .17), .015));
   tassel = min(tassel, oval(hat - vec3(.30, -.08, .17), vec3(.034, .054, .031)));
   if (tassel < hit.x) hit = vec2(tassel, 3.0);
 
-  vec3 coin = p - vec3(.70, -.43, .25);
-  coin.xz = spin(-.50) * coin.xz;
-  coin.xy = spin(-.24) * coin.xy;
-  float disk = max(length(coin.xy) - .184, abs(coin.z) - .030) - .012;
-  if (disk < hit.x) hit = vec2(disk, 3.0);
+  vec3 coin = coinSpace(p);
+  float disk = max(length(coin.xy) - .155, abs(coin.z) - .030) - .012;
+  if (disk < hit.x) hit = vec2(disk, 4.0);
   return hit;
 }
-float face(vec3 p) {
-  vec2 leftEye = spin(-.23) * (p.xy - vec2(-.25, .022));
-  vec2 rightEye = spin(.23) * (p.xy - vec2(.25, .022));
-  float eyes = min(length(leftEye / vec2(.058, .054)), length(rightEye / vec2(.058, .054)));
-  float nose = length((p.xy - vec2(0.0, -.125)) / vec2(.073, .041));
-  vec2 mouth = vec2(abs(p.x) - .046, p.y + .177);
-  float smile = length(vec2(mouth.x, mouth.y - 4.0 * mouth.x * mouth.x));
-  float marks = max(1.0 - smoothstep(.82, 1.08, min(eyes, nose)),
-                    1.0 - smoothstep(.012, .021, smile));
-  return step(.29, p.z) * marks;
+vec3 face(vec3 p, vec3 color, vec3 ink) {
+  if (p.z < .29) return color;
+  vec2 eye = spin(.14) * vec2(abs(p.x) - .224, p.y - .020);
+  float lid = length(eye / vec2(.067, .057)) + .22 * abs(eye.x) / .067;
+  float eyes = 1.0 - smoothstep(.89, 1.05, lid);
+  vec2 glint = p.xy - vec2(p.x < 0.0 ? -.244 : .204, .036);
+  float catchlight = (1.0 - smoothstep(.006, .013, length(glint))) * eyes;
+
+  vec2 snout = p.xy - vec2(0.0, -.099);
+  float noseWidth = mix(.043, .071, smoothstep(-.031, .024, snout.y));
+  float nose = 1.0 - smoothstep(.87, 1.08, length(snout / vec2(noseWidth, .044)));
+  vec3 mouth = vec3(abs(p.x), p.y, 0.0);
+  float lip = min(strand(mouth, vec3(0.0, -.169, 0.0), vec3(.043, -.196, 0.0), .008),
+                  strand(mouth, vec3(.043, -.196, 0.0), vec3(.085, -.188, 0.0), .008));
+  lip = min(lip, strand(mouth, vec3(0.0, -.132, 0.0), vec3(0.0, -.169, 0.0), .008));
+  float mouthMask = 1.0 - smoothstep(-.003, .007, lip);
+  color = mix(color, ink, max(max(eyes, nose), mouthMask));
+  return mix(color, vec3(1.0, .96, .87), catchlight);
 }
 void main() {
   vec2 uv = (2.0 * gl_FragCoord.xy - uSize) / uSize.y;
@@ -101,28 +113,36 @@ void main() {
                                scene(p + e.yxy).x - scene(p - e.yxy).x,
                                scene(p + e.yyx).x - scene(p - e.yyx).x));
   vec3 light = normalize(vec3(-.55, .78, .62));
-  float diffuse = max(dot(normal, light), 0.0);
-  float rim = pow(1.0 - max(dot(normal, -ray), 0.0), 2.4);
-  float gloss = pow(max(dot(normal, normalize(light - ray)), 0.0), 29.0);
-  float occlusion = clamp(scene(p + .13 * normal).x / .10, .48, 1.0);
-  vec3 color = mix(vec3(.057, .135, .266), vec3(.30, .53, .79), diffuse);
+  float diffuse = dot(normal, light);
+  float shade = .72 * smoothstep(-.56, .90, diffuse) + .28 * smoothstep(.25, .48, diffuse);
+  vec3 ink = vec3(.12, .077, .057);
+  vec3 color = mix(vec3(.65, .30, .13), vec3(.99, .66, .36), shade);
   if (hit.y == 1.0) {
-    vec2 cheek = vec2(abs(p.x), p.y) - vec2(.23, -.215);
-    float muzzle = (1.0 - smoothstep(.79, 1.0, length(cheek / vec2(.37, .215)))) * step(.21, p.z);
-    float brows = (1.0 - smoothstep(.71, 1.0, length((vec2(abs(p.x), p.y) - vec2(.26, .13)) / vec2(.085, .039)))) * step(.31, p.z);
+    vec2 cheek = spin(-.22) * (vec2(abs(p.x), p.y) - vec2(.226, -.232));
+    float cheekMask = 1.0 - smoothstep(.66, 1.10, length(cheek / vec2(.259, .141)));
+    float chinMask = 1.0 - smoothstep(.61, 1.07, length((p.xy - vec2(0.0, -.237)) / vec2(.209, .126)));
+    float muzzle = max(cheekMask, chinMask) * smoothstep(.23, .36, p.z);
     float chestPatch = (1.0 - smoothstep(.73, 1.0, length((p.xy - vec2(0.0, -.49)) / vec2(.30, .20)))) * smoothstep(.04, .23, p.z);
     float earLining = (1.0 - smoothstep(.63, 1.0, length((vec2(abs(p.x), p.y) - vec2(.46, .48)) / vec2(.103, .137)))) * step(-.02, p.z);
-    vec3 cream = mix(vec3(.50, .47, .43), vec3(.98, .92, .80), diffuse);
-    color = mix(color, cream, max(max(muzzle, brows), chestPatch) * .89);
-    color = mix(color, vec3(.58, .52, .55), earLining * .68);
-    color = mix(color, vec3(.013, .026, .057), face(p));
+    vec3 cream = mix(vec3(.81, .63, .45), vec3(1.0, .953, .854), shade);
+    // The paired cream markings above the eyes are distinct from the muzzle.
+    vec2 brow = spin(.28) * vec2(abs(p.x) - .218, p.y - .145);
+    float browMask = (1.0 - smoothstep(.78, 1.08, length(brow / vec2(.077, .033)))) * smoothstep(.30, .38, p.z);
+    color = mix(color, cream, max(max(muzzle, browMask), chestPatch * .79));
+    color = mix(color, vec3(.89, .55, .45), earLining * .71);
+    color = face(p, color, ink);
   } else if (hit.y == 2.0) {
-    color *= .62;
+    color = mix(vec3(.26, .48, .70), vec3(.56, .78, 1.0), shade);
   } else {
-    color = mix(vec3(.44, .19, .046), vec3(.99, .75, .32), diffuse);
+    color = mix(vec3(.76, .44, .10), vec3(1.0, .824, .247), shade);
+    if (hit.y == 4.0) {
+      vec3 coin = coinSpace(p);
+      float radius = length(coin.xy);
+      float ring = 1.0 - smoothstep(.008, .015, abs(radius - .119));
+      float stamp = 1.0 - smoothstep(.061, .076, abs(coin.x) + abs(coin.y));
+      color = mix(color, ink, .7 * max(ring, stamp) * step(.035, abs(coin.z)));
+    }
   }
-  color *= occlusion;
-  color += (rim * .18 + gloss * .24) * vec3(.66, .83, 1.0);
   gl_FragColor = vec4(color, 1.0);
 }
 `;
