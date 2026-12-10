@@ -679,12 +679,14 @@
   ["preset", "tuition", "deposit", "course-months", "deposit-paid", "living-m", "living-months", "other-gbp", "twd", "ins-flag", "ins-amt", "ins-src", "ins-evidence", "fx", "reserve", "fx-shock", "awarded", "savings", "family", "scholarship", "income", "rate", "grace-rate", "term", "grace", "family-income", "siblings", "fx-snapshot"].forEach(function (id) {
     var el = $(id);
     el.addEventListener("input", function () {
+      if (id === "fx" || id === "fx-snapshot") fxTouched = true;
       if (id === "fx") syncFxSnapshot();
       if (id === "fx-snapshot") applyFxSnapshot();
       render();
     });
     el.addEventListener("change", function () {
       if (id === "preset") applyOfficialNumbers();
+      if (id === "fx" || id === "fx-snapshot") fxTouched = true;
       if (id === "fx") syncFxSnapshot();
       if (id === "fx-snapshot") applyFxSnapshot();
       render();
@@ -701,10 +703,43 @@
     if (snap && numOrNull($("fx").value) !== snap.rate) $("fx-snapshot").value = "";
   }
 
+  // 即時匯率：打開頁面抓一次今天的市場參考價（不帶任何使用者資料）。
+  // 使用者還沒自己改過匯率才自動套用；抓不到就維持原本的試算假設並說明原因。
+  var fxTouched = false;
+  function loadLiveFx() {
+    var status = $("fx-live-status");
+    if (!status || !window.CFxLive || typeof window.fetch !== "function") return;
+    status.textContent = "正在抓今天的匯率參考價…";
+    window.CFxLive.fetchLatest(window.fetch.bind(window)).then(function (r) {
+      if (!r.ok) {
+        status.textContent = r.error + "（目前匯率 " + $("fx").value + "）";
+        return;
+      }
+      var snap = r.snapshot;
+      var sel = $("fx-snapshot");
+      if (!sel.querySelector('option[value="' + r.id + '"]')) {
+        var opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = "今天・" + snap.asOf.slice(0, 10) + "・" + snap.rate + "（市場中間價）";
+        sel.insertBefore(opt, sel.options[1] || null);
+      }
+      var applied = !fxTouched;
+      if (applied) {
+        sel.value = r.id;
+        applyFxSnapshot();
+        render();
+      }
+      status.innerHTML = "今天的市場參考價 1 英鎊 ≈ " + esc(snap.rate) + " 台幣（" + link(snap.sourceUrl, snap.provider) + "，" +
+        esc(snap.asOf.slice(0, 16).replace("T", " ")) + " UTC）。這是市場中間價，不是銀行賣出價，實際換匯通常較貴。" +
+        (applied ? "已自動套用。" : "你已自己填匯率，沒有覆蓋；要用的話從上面選「今天」。");
+    });
+  }
+
   window.addEventListener("hashchange", function () {
     showPage((location.hash || "#g").slice(1));
   });
 
   applyOfficialNumbers();
   showPage((location.hash || "#g").replace("#", "") || "g");
+  loadLiveFx();
 })();

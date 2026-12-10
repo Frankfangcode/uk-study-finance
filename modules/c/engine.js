@@ -387,7 +387,28 @@
     var snap = FX_SNAPSHOTS[id];
     var cur = (currency || "GBP").toUpperCase();
     if (!snap || snap.rates[cur] === undefined) return null;
-    return { id: id, currency: cur, rate: snap.rates[cur], asOf: snap.asOf, isEstimate: snap.isEstimate, sourceUrl: snap.sourceUrl, note: snap.note };
+    return {
+      id: id, currency: cur, rate: snap.rates[cur], asOf: snap.asOf, isEstimate: snap.isEstimate,
+      sourceUrl: snap.sourceUrl, note: snap.note, live: !!snap.live, provider: snap.provider || null,
+    };
+  }
+
+  // 加一份新的匯率快照（例如網頁抓到的今天市場參考價）。之後 fxSnapshot、CTools.fx_rate、
+  // 引導流程的快照選單都看得到它。數值不合理就不收，回 false。
+  function registerFxSnapshot(id, snap) {
+    if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || !snap || !snap.rates || !snap.asOf) return false;
+    var gbp = asNum(snap.rates.GBP);
+    if (gbp === null || gbp <= 0 || gbp > 1000) return false;
+    FX_SNAPSHOTS[id] = {
+      asOf: String(snap.asOf),
+      rates: { GBP: gbp },
+      isEstimate: snap.isEstimate !== false,
+      sourceUrl: snap.sourceUrl || "",
+      note: snap.note || "",
+      live: !!snap.live,
+      provider: snap.provider || null,
+    };
+    return true;
   }
 
   var IHS_YEAR_GBP = 776;
@@ -1134,6 +1155,7 @@
     fxSettlement: fxSettlement,
     FX_SNAPSHOTS: FX_SNAPSHOTS,
     fxSnapshot: fxSnapshot,
+    registerFxSnapshot: registerFxSnapshot,
     SOURCES: SOURCES,
     PRESETS: PRESETS,
     IHS_YEAR_GBP: IHS_YEAR_GBP,

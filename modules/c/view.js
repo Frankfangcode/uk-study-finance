@@ -165,6 +165,10 @@
     function fxLine(plan) {
       var snap = plan.fxSnapshot;
       if (!snap) return '<p class="fine">匯率 ' + esc(plan.fxRate) + ' <span class="tag assumption">假設</span>，沒有鎖快照。</p>';
+      if (snap.live) {
+        return '<p class="fine">匯率 ' + esc(snap.rate) + '，今天的市場參考價 <span class="tag assumption">市場中間價</span>（' + link(snap.sourceUrl, snap.provider || "來源") +
+          "，" + esc(snap.asOf.slice(0, 16).replace("T", " ")) + " UTC 更新）。不是銀行賣出價，實際換匯通常較貴。</p>";
+      }
       return '<p class="fine">匯率 ' + esc(snap.rate) + "，快照 " + esc(snap.id) + "（" + esc(snap.asOf.slice(0, 10)) + '）<span class="tag assumption">示意</span>，不是當天牌價。</p>';
     }
 
@@ -246,7 +250,7 @@
         return '<p class="fine"><span class="tag bad">不符資格</span> ' + esc(x.name) + "：" + esc(x.reasons.join("")) + "</p>";
       }).join("");
       return head + '<p class="fine">' + label + " " + esc(cmp.ranking_basis) + "</p>" + excluded +
-        '<div class="g-scroll scenario-table"><table class="loan-table"><thead><tr><th>#</th><th>方案</th><th class="num">比較金額</th><th class="num">年利率</th>' +
+        '<div class="g-scroll scenario-table loan-wrap"><table class="loan-table"><thead><tr><th>#</th><th>方案</th><th class="num">比較金額</th><th class="num">年利率</th>' +
         '<th class="num">寬限期每月</th><th class="num">攤還月付</th><th class="num">學生總利息</th><th>負擔比</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
         '<p class="fine">' + esc(cmp.note) + " 燈號：≤20% 綠、≤30% 黃、其餘紅，用攤還月付判斷；寬限期只繳息，每月金額比攤還期低，" +
         "所以另外列出佔月收入的比例。在學期間通常沒有收入，寬限期利息多半要由家庭先負擔。</p></article>";
@@ -388,6 +392,7 @@
       scenarioForDisplay: scenarioForDisplay,
       nextStepsCard: nextStepsCard,
       loanCompareCard: loanCompareCard,
+      fxLine: fxLine,
     };
   }
 

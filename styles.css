@@ -176,7 +176,9 @@ tbody tr:hover td { background: var(--yellow-soft); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ───── 表單 ───── */
-form.calc { display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px; align-items: start; }
+/* 左邊表單固定寬度，右邊結果吃剩下的空間；右邊的寬表格在自己的捲動框裡，不能把左邊擠扁。 */
+form.calc { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 26px; align-items: start; }
+form.calc > .results { min-width: 0; }
 fieldset {
   border: var(--b); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--sh);
   padding: 16px 20px 18px; margin: 0 0 24px; min-width: 0;
@@ -443,8 +445,9 @@ details.more-card[open] > summary { margin-bottom: 10px; }
 .loan-table .tag, .kpi .tag, .muted .tag, .step-list .tag { white-space: nowrap; }
 .fee-table .tag { white-space: nowrap; }
 
-/* 手機：貸款比較表改成每個方案一張卡片 */
-@media (max-width: 640px) {
+/* 放貸款比較表的地方太窄（手機，或桌機右欄放不下 720px）就改成每個方案一張卡片；看的是表格容器寬度，不是螢幕寬度 */
+.loan-wrap { container-type: inline-size; container-name: loan; }
+@container loan (max-width: 760px) {
   .scenario-table .loan-table { min-width: 0; }
   .loan-table thead { display: none; }
   .loan-table, .loan-table tbody, .loan-table tr, .loan-table td { display: block; width: 100%; box-sizing: border-box; }
@@ -464,16 +467,20 @@ details.more-card[open] > summary { margin-bottom: 10px; }
   .loan-table td.lt-name::before { display: none; }
   .scenario-table .loan-table td:first-child { min-width: 0; }
   .loan-table td.num > div, .loan-table td > div { display: block; }
-  tbody tr:hover td { background: transparent; }
+  .loan-table tbody tr:hover td { background: transparent; }
+}
+@container loan (min-width: 520px) and (max-width: 760px) {
+  .loan-table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .loan-table tr { margin: 0; }
 }
 .lt-rank-badge { display: none; }
-@media (max-width: 640px) {
+@container loan (max-width: 760px) {
   .lt-rank-badge {
     display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px;
     font-weight: 900; font-size: 13px; background: var(--yellow); border: var(--b-thin); border-radius: 50%;
   }
 }
-@media (max-width: 640px) {
+@container loan (max-width: 760px) {
   .loan-table td { flex-wrap: wrap; }
   .loan-table td > div.src { flex-basis: 100%; text-align: right; }
 }

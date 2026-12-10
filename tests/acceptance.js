@@ -902,6 +902,9 @@ require("./c-agentc.js");
 console.log("");
 require("./c-tools.js");
 
+// 網站版即時匯率（假的 fetch，不連網）在 tests/c-fx-live.js。
+require("./c-fx-live.js");
+
 // 引導流程的驗收在 tests/guided-flow.js，同樣從這裡載入。
 console.log("");
 require("./guided-flow.js");

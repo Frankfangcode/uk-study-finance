@@ -171,12 +171,13 @@
               </div>
             </div>
             <div class="field">
-              <label for="fx-snapshot">匯率快照 <span class="tag assumption">示意</span></label>
+              <label for="fx-snapshot">匯率快照 <span class="tag assumption">參考價</span></label>
               <select id="fx-snapshot">
                 <option value="" selected>自己填（不鎖快照）</option>
                 <option value="fx_demo_hw2">fx_demo_hw2・2026-10-28・41.0</option>
                 <option value="fx_20261202_1000">fx_20261202_1000・2026-12-02・41.2</option>
               </select>
+              <div class="src" id="fx-live-status" aria-live="polite"></div>
             </div>
             <div class="field">
               <label for="fx-shock">情境模擬：匯率變動幅度（%）</label>
@@ -299,6 +300,7 @@
   <script src="shared/constants.js"></script>
   <script src="shared/contract.js"></script>
   <script src="modules/c/engine.js"></script>
+  <script src="modules/c/fx-live.js"></script>
   <script src="modules/c/tools.js"></script>
   <script src="modules/c/pipeline.js"></script>
   <script src="modules/c/view.js"></script>
