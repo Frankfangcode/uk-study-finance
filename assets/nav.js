@@ -30,6 +30,24 @@
     }, 500);
   }
 
+  // 「詳細資料」選單：點了某一頁、點選單外面或按 Esc 就收起來。
+  var more = nav.querySelector(".nav-more");
+  if (more && more.addEventListener && document.addEventListener) {
+    more.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("[data-page]")) more.removeAttribute("open");
+    });
+    document.addEventListener("click", function (event) {
+      if (more.hasAttribute("open") && !more.contains(event.target)) more.removeAttribute("open");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && more.hasAttribute("open")) {
+        more.removeAttribute("open");
+        var summary = more.querySelector("summary");
+        if (summary) summary.focus();
+      }
+    });
+  }
+
   measure();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   new MutationObserver(reveal).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });

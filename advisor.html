@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>留學財務長 AI｜和顧問聊聊</title>
+  <meta name="description" content="五個 AI agent 協作：選校與獎學金、成本與貸款、付款工具、合規審查。本機執行。" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="advisor/advisor.css" />
+</head>
+<body class="adv-body">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-id">
+        <span class="logo" aria-hidden="true"><img src="assets/xiaocai.webp" alt="" width="40" height="40" /></span>
+        <h1>留學財務長 AI</h1>
+      </div>
+    </div>
+    <nav aria-label="頁面" class="adv-nav">
+      <a class="nav-btn" href="advisor.html" aria-current="page">和顧問聊</a>
+      <a class="nav-btn" href="index.html">自己試算</a>
+    </nav>
+  </header>
+
+  <main class="adv-main">
+    <section class="adv-chat" aria-label="對話">
+      <ol class="adv-log" id="log" aria-live="polite"></ol>
+      <form class="adv-compose" id="compose" autocomplete="off">
+        <label class="adv-sr" for="say">輸入訊息</label>
+        <textarea id="say" rows="2" placeholder="用自己的話說就好，例如：我讀政大資管，平均 82，想 2027 年去英國讀資料科學" disabled></textarea>
+        <button class="btn" type="submit" id="send" disabled>送出</button>
+      </form>
+      <p class="adv-foot">
+        <button class="btn quiet" type="button" id="human">轉真人專員</button>
+        <button class="btn quiet" type="button" id="restart">重新開始</button>
+      </p>
+    </section>
+
+    <aside class="adv-side" aria-label="規劃進度與結果">
+      <section class="adv-flow" aria-label="五個 agent 的協作進度">
+        <h2 class="adv-h">誰在做什麼</h2>
+        <ol class="adv-states" id="states"></ol>
+        <details class="g-more" id="trace-box">
+          <summary>協作紀錄<small id="trace-count"></small></summary>
+          <div class="g-more-body"><ol class="adv-trace" id="trace"></ol></div>
+        </details>
+      </section>
+      <section id="report" class="adv-report" hidden></section>
+    </aside>
+  </main>
+
+  <script src="advisor/advisor.js"></script>
+</body>
+</html>

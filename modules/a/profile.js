@@ -43,7 +43,7 @@
     return {ok:checked.ok,missing:Object.keys(checked.errors),errors:checked.errors,values:checked.values};
   }
   var ID=["plan_id","revision"];
-  var ACADEMIC=["university","department","year","grade_scale","gpa","percentage_avg","core_course_avg","courses_taken","language_test.type","language_test.score","language_test.is_expected","graduation_date","post_grad_work_hours"].map(function(key){return "academic."+key;});
+  var ACADEMIC=["university","department","year","grade_scale","gpa","percentage_avg","core_course_avg","courses_taken","language_test.type","language_test.score","language_test.is_expected","graduation_date","post_grad_work_hours","background_tags"].map(function(key){return "academic."+key;});
   var GOAL=["countries","field_tags","degree","city_preference.exclude","city_preference.include","intake","relax_order"].map(function(key){return "goal."+key;});
   var FINANCE=["own_funds_twd","family_support_twd","family_income_band","expected_monthly_income_twd","other_unsecured_debt"].map(function(key){return "finance."+key;});
   var STATUS=["full_time_student","age","cards_held"].map(function(key){return "status."+key;});

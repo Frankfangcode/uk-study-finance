@@ -1,0 +1,1179 @@
+[
+ {
+  "school_id": "glasgow",
+  "list_year": "2026",
+  "title": "University of Glasgow Accepted Taiwanese University List 2026",
+  "source_url": "https://www.gla.ac.uk/media/Media_1146883_smxx.pdf",
+  "updated_at": "2026-12-18",
+  "unlisted": "not_accepted",
+  "unlisted_note": "名單標題為 Accepted Taiwanese University List；不在名單上的學校沒有列入接受名單",
+  "columns": {
+   "pct_21": "Results required 2:1",
+   "pct_22": "Results required 2:2"
+  },
+  "note": "Grades given are MINIMUM entry requirements and do not guarantee an offer（PDF 開頭說明）",
+  "entries": [
+   {
+    "institution_en": "Air Force Aeronautical & Technical College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Aletheia University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Asia University",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Cardinal Tien College of Nursing",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Central Police University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Central Taiwan University of Science and Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chang Gung Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chang Jung Christian University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Chang-Gung University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "Chaoyang University of Technology",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Cheng Shiu University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Chia Nan University of Pharmacy and Science",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "ChienKuo Technology University",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chihree Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chin Ming Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "China College of Marine Technology and Commerce",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "China Medical University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "China University of Science and Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "China University of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chinese Culture University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Ching KL10 Institute of Management & Health",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Ching Yun University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Chung Hwa College of Medical Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chung Jen Junior College of Nursing Health Science",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chung Shan Medical University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Chung Yuan Christian University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "ChungChou Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Chung-Hua University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Chungyu Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Dahan Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Da-Yeh University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "De Lin Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Diwan College of Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Far East College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Feng Chia University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Fo Guang University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Fooyin University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Fortune Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Fu Jen Catholic University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Hsin Sheng College of Medical Care and Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Hsing Wu College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Hsiuping Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Hsuan Chuang University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Huafan University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Hung Kuang University",
+    "pct_21": 78,
+    "pct_22": 73,
+    "note": "PDF 同一列印出兩校名稱與同一組數字，拆成兩筆"
+   },
+   {
+    "institution_en": "Shih Hsin University",
+    "pct_21": 78,
+    "pct_22": 73,
+    "note": "PDF 同一列印出兩校名稱與同一組數字，拆成兩筆"
+   },
+   {
+    "institution_en": "Hwa Hsia Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "I-Shou University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Jeri-Teh Junior College of Medicine Nursing and",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Jinwen University of Science and Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Kai Nan College of Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Kang-Ning Jr. College of Medical Care and",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Kao Fong Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Kao Yuan University Southern",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Kaohsiung Medical University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Kao-Mei Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Kung Shan University of Technology",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Lan Yang Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Leader College of Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Lee-Ming Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Ling Tung University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Lunghwa University of Science and Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Mackay Medicine Nursing and Management College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Mei Ho Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Ming Chuan University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Ming Hsin University of Science & Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "MingChi University of Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Mingdao College of Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Min-Hwei College of Health Care Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Nan Jeon Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Nan Kai College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Nanhua University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Nanya Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "National Central University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Changhua University of Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Cheng Kung University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Chengchi University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Chi Nan University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Chiao Tung University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Chiayi University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Chin-Yi Institute of Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Chung Cheng University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Chung Hsing University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National College of Physical Education and Sports",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Defense Medical Center",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "National Defense University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Dong Hwa University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Formosa University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Hsinchu University of Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Hualien University of Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Ilan University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Kaohsiung First University of Science and Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Kaohsiung Hospitality College",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Kaohsiung Marine University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Kaohsiung Normal University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Kaohsiung University of Applied Sciences",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Kaohsiung University of Science and Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Kinmen Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "National Penghu University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Pingtung Institute of Commerce",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Pingtung University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Pingtung University of Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Pingtung University of Science and Technology",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Sun Yat-sen University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Taichung Nursing College",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taichung University of Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taichung University of Science and Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Tainan Institute of Nursing",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "National Taipei College of Business",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taipei College of Nursing",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taipei University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Taipei University of Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taipei University of Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Taitung University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Taiwan College of Physical Education",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taiwan Junior College of Performing Arts",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taiwan Normal University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Taiwan Ocean University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Taiwan University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Taiwan University of Arts",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "National Taiwan University of Science and Technology",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Tsing Hua University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National United University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National University of Kaohsiung",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National University of Tainan",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "National Yang-Ming University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Yang Ming Chiao Tung University",
+    "pct_21": 68,
+    "pct_22": 63
+   },
+   {
+    "institution_en": "National Yunlin University of Science and Technology",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Northern Taiwan Institute of Science and Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Oriental Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Providence University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "R.O.C, Air Force Academy",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "R.O.C. Military Academy",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "R.O.C. Naval Academy",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Shih Chien University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Shih Hsin University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Shu-Zen College of Medicine and Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Soochow University, Taiwan",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "St. John's University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "St. Mary's Medicine Nursing and Management College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Ta Hwa Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Tainan National University of the Arts",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Tainan Woman's College of Arts & Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Taipei Medical University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Taipei National University of the Arts",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Taipei Physical Education College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Taiwan Hospitality and Tourism College",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Taiwan University of Technology",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Tajen University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Takming College",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Tamkang University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Tatung Institute of Commerce & Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Tatung University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "The Overseas Chinese Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Toko College of Technology & Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Transworld Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Tung Nan Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Tung-Fang Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Tunghai University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Tzu Chi College of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Tzu Chi University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Tzu Hui Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "University of Taipei",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Vanung University",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Wenzao Ursuline College of Languages",
+    "pct_21": 78,
+    "pct_22": 73
+   },
+   {
+    "institution_en": "Wufeng Institute of Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Yu Da College of Business",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Yuan Ze University",
+    "pct_21": 73,
+    "pct_22": 68
+   },
+   {
+    "institution_en": "Yuanpei Institute of Science and Technology",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Yuh-Ing Jr. College of Health Care & Management",
+    "pct_21": 83,
+    "pct_22": 78
+   },
+   {
+    "institution_en": "Yung Ta Institute of Technology and Commerce",
+    "pct_21": 83,
+    "pct_22": 78
+   }
+  ]
+ },
+ {
+  "school_id": "manchester",
+  "type": "gpa_min",
+  "gpa_scale": "4.0",
+  "min_gpa": 3,
+  "list_year": "2026",
+  "source_url": "https://www.manchester.ac.uk/study/international/country-specific-information/taiwan/entry-requirements/",
+  "updated_at": "2026-12-18",
+  "note": "Students who have completed a bachelor's degree at a recognised Taiwanese university, with a minimum GPA of 3.0 / 4.0, are considered for postgraduate study. Some Schools and Departments may ask for higher.",
+  "entries": []
+ },
+ {
+  "school_id": "leeds",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 75,
+    "max": 80
+   },
+   "2:2": {
+    "min": 70,
+    "max": 75
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.leeds.ac.uk/dir-record/profiles/21937/taiwan",
+  "updated_at": "2026-12-18",
+  "note": "If we ask for 2.1, you need: 75%-80%；The percentage requirement is dependant on the awarding institution；We ask for a minimum 70% from a Taiwanese Bachelor degree",
+  "entries": []
+ },
+ {
+  "school_id": "sheffield",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 70,
+    "max": 75
+   },
+   "2:2": {
+    "min": 60,
+    "max": 69
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://sheffield.ac.uk/international/entry-requirements/taiwan",
+  "updated_at": "2026-12-18",
+  "note": "Bachelor degree (4 years) from a prestigious institution 2:1 = 70%，一般 4 年制學士 2:1 = 75%；頁面沒有定義哪些屬 prestigious institution，所以取 70%–75% 範圍；The score required will depend on the university you have attended",
+  "entries": []
+ },
+ {
+  "school_id": "southampton",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 75,
+    "max": 80
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://southampton.ac.uk/uni-life/international/your-country/asia/taiwan.page",
+  "updated_at": "2026-12-18",
+  "note": "between 3.0 and 3.25 out of a 4.0 GPA, or between 75% and 80%；exact minimum will depend on which institution awarded your degree；頁面沒有分 2:1 與 2:2",
+  "entries": []
+ },
+ {
+  "school_id": "bristol",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 76,
+    "max": 86
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.bristol.ac.uk/international/countries/taiwan.html",
+  "updated_at": "2026-12-18",
+  "note": "Bachelor's degree grade requirements will range from 76% to 86%, depending on the postgraduate programme；from an acceptable institution",
+  "entries": []
+ },
+ {
+  "school_id": "warwick",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 75,
+    "max": 75
+   },
+   "2:2": {
+    "min": 70,
+    "max": 70
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://warwick.ac.uk/study/international/countryinformation/eastasia/taiwan",
+  "updated_at": "2026-12-18",
+  "note": "four year Bachelors degree from a national or highly recognised university；typical minimum 1st = 80%, 2:1 = 75%, 2:2 = 70%；Required scores can vary depending on institution（頁面 2026-08-06 修訂）",
+  "entries": []
+ },
+ {
+  "school_id": "birmingham",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 73,
+    "max": 85
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.birmingham.ac.uk/study/international/country/taiwan",
+  "updated_at": "2026-12-18",
+  "note": "Holders of a good Bachelor degree (from 73% to 85% depending upon the university in Taiwan) from a recognised institution",
+  "entries": []
+ },
+ {
+  "school_id": "nottingham",
+  "type": "gpa_table",
+  "gpa": {
+   "2:1": {
+    "4.0": {
+     "national": 3,
+     "private": 3.1
+    },
+    "4.3": {
+     "national": 3.1,
+     "private": 3.2
+    }
+   },
+   "2:2": {
+    "4.0": {
+     "national": 2.9,
+     "private": 3
+    },
+    "4.3": {
+     "national": 2.8,
+     "private": 3.1
+    }
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.nottingham.ac.uk/studywithus/international-applicants/country-info/countryinformation/taiwan.aspx",
+  "updated_at": "2026-12-18",
+  "note": "* From a national university；** From a private institution；vary depending on the university where you have studied and the course",
+  "entries": []
+ },
+ {
+  "school_id": "durham",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 75,
+    "max": 75
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.durham.ac.uk/study/courses/advanced-computer-science-g5t609/",
+  "updated_at": "2026-12-18",
+  "note": "A Bachelor's Degree from an accredited Taiwanese University with a minimum grade of 75% or a GPA of 3.0/4.0（學程頁國家列表，頁面後段摘要擷取，可信度較低）",
+  "entries": []
+ },
+ {
+  "school_id": "exeter",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 70,
+    "max": 70
+   },
+   "2:2": {
+    "min": 65,
+    "max": 65
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.exeter.ac.uk/international-students/taiwan/",
+  "updated_at": "2026-12-18",
+  "note": "All recognised Taiwanese Universities：2:1 = 70% or GPA 2.8 (out of 4.0) or 3.0 (out of 4.3)；2:2 = 65% or GPA 2.6 (out of 4.0) or 2.7 (out of 4.3)",
+  "entries": []
+ },
+ {
+  "school_id": "york",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 73,
+    "max": 77
+   },
+   "2:2": {
+    "min": 70,
+    "max": 71
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.york.ac.uk/study/international/your-country/taiwan/",
+  "updated_at": "2026-12-18",
+  "note": "Prestigious universities：73 to 79.9% 或 3.0/4.0 = 2:1，70 to 72.9% 或 2.7 = 2:2；Non-prestigious universities：77 to 84.9% 或 3.3/4.0 = 2:1，71 to 76.9% 或 3 = 2:2；頁面沒有列出哪些學校屬 prestigious，所以取兩者下緣作範圍",
+  "entries": []
+ },
+ {
+  "school_id": "bath",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 65,
+    "max": 75
+   },
+   "2:2": {
+    "min": 65,
+    "max": 75
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-business-analytics/",
+  "updated_at": "2026-12-18",
+  "note": "商業分析學程頁：at least 65-75% depending on the institution attended；資料科學學程頁：at least 65%；國際生總頁另寫 at least 70 to 75% depending on the course，各頁不一致，取 65%–75% 範圍",
+  "entries": []
+ },
+ {
+  "school_id": "kcl",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 80,
+    "max": 80
+   }
+  },
+  "list_year": "2025",
+  "source_url": "http://www.kcl.ac.uk/study/postgraduate/apply/entry-requirements/International",
+  "updated_at": "2026-12-18",
+  "note": "台灣學士換算（頁面後段摘要擷取、頁首寫 2025 entry）：First 85%、High 2:1 80%、2:1 75%、High 2:2 70%；資料科學碩士要求 high 2:1，所以取 80%",
+  "entries": []
+ },
+ {
+  "school_id": "liverpool",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 65,
+    "max": 70
+   },
+   "2:2": {
+    "min": 65,
+    "max": 70
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.liverpool.ac.uk/international/countries/taiwan.php",
+  "updated_at": "2026-12-18",
+  "note": "For Prestigious/Public National Universities a minimum grade of 65%；For all other recognised University or National Colleges, a minimum grade of 70%；Some of our courses do require higher entry requirements",
+  "entries": []
+ },
+ {
+  "school_id": "st-andrews",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 80,
+    "max": 80
+   }
+  },
+  "list_year": "2026",
+  "source_url": "https://www.st-andrews.ac.uk/subjects/entry/taiwan/",
+  "updated_at": "2026-12-18",
+  "note": "Postgraduate candidates will be expected to hold a bachelor's degree from an accredited institution with a minimum GPA of 3.3/4.0, 3.7/4.3, or 80%（for general guidance）",
+  "entries": []
+ },
+ {
+  "school_id": "ucl",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 80,
+    "max": 80
+   }
+  },
+  "list_year": "2027",
+  "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/business-analytics-msc",
+  "updated_at": "2026-12-18",
+  "note": "Taiwan：Bachelor's degree with a final overall mark of 80% or CGPA of 3.3/4.0（學程頁選 Taiwan 後顯示，對應 upper second-class）",
+  "entries": []
+ },
+ {
+  "school_id": "newcastle",
+  "type": "range",
+  "ranges": {
+   "2:1": {
+    "min": 75,
+    "max": 80
+   },
+   "2:2": {
+    "min": 70,
+    "max": 75
+   }
+  },
+  "list_year": "2027",
+  "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5543f/",
+  "updated_at": "2026-12-18",
+  "note": "學程頁入學要求選 Taiwan：National and 1st Class Private Institutions 4 年制學士 2:1 = 75%、2:2 = 70%；2nd Class Private Institutions 2:1 = 80%、2:2 = 75%；頁面沒列哪些私校屬 1st／2nd Class，所以存成範圍；五專或二技 GPA 3.3／4.0 對應 2:1、3.0／4.0 對應 2:2",
+  "entries": []
+ }
+]

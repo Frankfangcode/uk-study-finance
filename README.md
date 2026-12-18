@@ -18,15 +18,28 @@ python3 -m http.server 8080
 
 然後打開 `http://localhost:8080/`。預設開在「引導流程」`#g`，原本五個模組分頁是 `#a`、`#b`、`#c`、`#d`、`#e`，「AI 助理（試作）」是 `#ai`。
 
+## 多 agent 顧問（本機，照 HW2 原稿）
+
+`advisor.html` 是照第八組 HW2 原稿做的多 agent 版本：A 統籌追問與派工，B 選校、C 算資金、D 比付款工具，最後由 E 審查，通過才呈現。它需要本機伺服器，GitHub Pages 上的靜態網站沒有這一頁的功能。設計對照與驗收在 `docs/hw2-implementation.md`。
+
+```bash
+npm install
+npm start
+```
+
+然後打開 `http://127.0.0.1:8090/`。要用 AI 的話，在倉庫根目錄建 `.env.local`，寫一行 `ANTHROPIC_API_KEY=…`（這個檔已列入 .gitignore，不要上傳）。沒有金鑰也能用，會改成一題一題的固定問答。
+
+B 的學程資料在 `data/`：20 所英國大學、47 個學程，每個數字都有來源與查證日。新增或更新學程用 `node data/tools/add.js <檔案>`，缺來源會被擋下。
+
 ## 外觀與吉祥物「小財」
 
-- 樣式全部在 `styles.css`：Neubrutalism。奶油色底、粗黑框、實心錯位陰影、平塗的飽和色，不用漸層與模糊。目前選中的分頁、重要數字用黃色；狀態色固定：綠＝有來源／通過、橘＝假設／待確認、粉紅＝擋下、紫＝學生自報。表格只用細線，粗框只給外層卡片。類別名稱沿用原本的，分頁也照原本規劃。
+- 樣式全部在 `styles.css`，規則寫在 `DESIGN.md`（2026-12-18 改版）：純白底，顏色取自小財（柴犬橘、奶油色、學士帽藍），圓角加柔和落影，不用粗黑框和錯位陰影。橘色只給「現在要按的」和「目前在哪」；狀態色固定：綠＝有來源／通過、橘＝假設／待確認、紅＝擋下、紫＝學生自報或估算，標籤都有文字。導覽只留「我的試算」，A～E 五個模組和 AI 助理收在「詳細資料」選單裡，網址分頁不變。
 - 右下角的「小財」在 `assets/`：`buddy-3d.js` 即時渲染柴犬的轉頭、眨眼、嘴型和搖尾巴，`buddy.js` 管提示與互動。無法使用 WebGL 時，會顯示 `xiaocai.webp`。直接打開 `index.html` 也能跑。
 - 小財只說固定的使用提示，會依目前分頁換內容，不顯示任何試算數字。可以縮小或隱藏，設定記在瀏覽器的 localStorage。
 
 ## 引導流程（預設頁）
 
-給學生一步一步走完：個人資料 → 選校與待確認項目 → 成本計算 → 合規檢查。程式在 `modules/guided/flow.js`，只管步驟、欄位驗證和畫面；數字全部來自既有的 `A.buildStudentPlan`（內含 `C.calculatePlan`）、`C.simulateScenarios`、`E.review`、`A.summarize`。
+給學生一步一步走完：個人資料 → 選校與待確認項目 → 成本計算 → 合規檢查。每一頁只問一題（大選項卡），上方的小財進度圈顯示走到哪；結果在 E 沒通過時給清楚標示的估算。程式在 `modules/guided/flow.js`，只管步驟、欄位驗證和畫面；數字全部來自既有的 `A.buildStudentPlan`（內含 `C.calculatePlan`）、`C.simulateScenarios`、`E.review`、`A.summarize`。
 
 - 可以一次選多個學程，各自計算、各自審查。
 - 兩校的校方強制保險目前都是待確認。第 2 步的「待確認項目」讓學生自己選：(a) 已向校方確認無此費用、(b) 已確認金額、(c) 仍待確認。(a)、(b) 一定要填來源（網址或說明，例如校方回信），沒填就擋下、維持待確認。待確認不會被預設成 0。
@@ -50,7 +63,7 @@ node tests/acceptance.js
 npm test
 ```
 
-`test-c-module.js` 是原本的 C 模組測試。`tests/acceptance.js` 對規格裡的驗收數字，以及 B／D／E 的交接。`tests/scenarios.js` 對 C 的情境模擬（匯率 ±、已核定獎學金落空、最壞情況）。`tests/guided-flow.js` 對引導流程（待確認怎麼擋、學生自報怎麼標、示範個案、步驟切換）。`tests/d-products.js` 對 D 的金融工具比較（數字都有來源、null 不當 0、信用卡與臺銀手續費試算、保險不加總）。`tests/agents.js` 對 AI Agent 層（rule provider 結果固定、協調者呼叫順序、待確認不當 0、模型編造數字會被拒絕、沒有指令或金鑰時報錯、AI 助理分頁）。後四個由 `tests/acceptance.js` 最後載入，所以跑驗收就會一併跑到；也可以單獨跑 `node tests/scenarios.js`、`node tests/guided-flow.js`、`node tests/d-products.js`、`node tests/agents.js`。GitHub Actions（`.github/workflows/test.yml`）在 push 和 pull request 時跑兩個工作：`npm test`（`test-c-module.js`、`tests/acceptance.js` 與它載入的測試，以及 A 的城市、授權、決策、端到端、整合、版本、流程測試），和 `agent_c` 的 `uv run pytest`。
+`test-c-module.js` 是原本的 C 模組測試。`tests/acceptance.js` 對規格裡的驗收數字，以及 B／D／E 的交接。`tests/scenarios.js` 對 C 的情境模擬（匯率 ±、已核定獎學金落空、最壞情況）。`tests/guided-flow.js` 對引導流程（待確認怎麼擋、學生自報怎麼標、示範個案、步驟切換）。`tests/d-products.js` 對 D 的金融工具比較（數字都有來源、null 不當 0、信用卡與臺銀手續費試算、保險不加總）。`tests/hw2-system.js` 對照 HW2 原稿的多 agent 系統（`system/`），全部用規則式或假模型，不呼叫外部服務。`tests/agents.js` 對 AI Agent 層（rule provider 結果固定、協調者呼叫順序、待確認不當 0、模型編造數字會被拒絕、沒有指令或金鑰時報錯、AI 助理分頁）。後四個由 `tests/acceptance.js` 最後載入，所以跑驗收就會一併跑到；也可以單獨跑 `node tests/scenarios.js`、`node tests/guided-flow.js`、`node tests/d-products.js`、`node tests/agents.js`。GitHub Actions（`.github/workflows/test.yml`）在 push 和 pull request 時跑兩個工作：`npm test`（`test-c-module.js`、`tests/acceptance.js` 與它載入的測試，以及 A 的城市、授權、決策、端到端、整合、版本、流程測試），和 `agent_c` 的 `uv run pytest`。
 
 ## 情境模擬（C 頁）
 
@@ -168,6 +181,7 @@ node agents/run.js --provider anthropic-api --demo # 需要先在環境變數設
 | D 金融工具比較 | `#d` | `modules/d/payments.js`、`cards.js`、`fx-accounts.js`、`insurance.js`、`products.js` | 四個子分頁：匯款／支付（訂金與學費管道分開，用 C 的待付餘額）、信用卡、外幣帳戶、保險類型。沒報價不排名 |
 | E 審查 | `#e` | `modules/e/review.js` | 來源、假設、待確認。未知不能當 0 |
 | 共用常數 | — | `shared/constants.js` | 每個已核對數字和網址 |
+| 多 agent 顧問（本機） | `advisor.html` | `system/`、`server/`、`advisor/`、`data/` | 照 HW2 原稿的 A～E 協作。數字由程式算，模型只抽資料和寫說明；E 通過才呈現 |
 | AI 助理（試作） | `#ai` | `agents/` | 五個 agent 加協調者。不自己算數字，只呼叫 A～E；網站上只用規則模板 |
 
 頁面殼在 `index.html`、`styles.css`、`app.js`。計算和資料不依賴 DOM，瀏覽器和 Node 都能載入。
