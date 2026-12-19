@@ -221,7 +221,7 @@ check("B 放寬：不要倫敦又不夠 6 個時，第 1 輪放寬城市並揭�
   assert.strictEqual(env.payload.relax_log.length, 1);
   assert.strictEqual(env.payload.relax_log[0].relaxed, "city");
   const london = env.payload.candidates.find(function (c) { return c.program_id === "s3-ds"; });
-  assert.ok(london.notes.some(function (n) { return /放寬城市後納入/.test(n); }));
+  assert.ok(london.notes.some(function (n) { return /不在所選地區/.test(n); }));
   assert.ok(env.payload.excluded.some(function (e) { return e.program_id === "s7-ds"; }), "成績未達的不因放寬而納入");
 });
 
@@ -366,7 +366,7 @@ check("D 全職學生月生活費超過信用卡額度：重新規劃簽帳卡�
   assert.deepStrictEqual(s.cards.replan.options.map(function (o) { return o.id; }), ["fx-debit", "combo"]);
   assert.strictEqual(s.remittance.declaration_required, true);
   assert.ok(plan.review.required_disclosures.some(function (x) { return /50 萬元/.test(x); }));
-  assert.ok(plan.review.required_disclosures.some(function (x) { return /3 家發卡機構/.test(x); }));
+  assert.ok(plan.review.required_disclosures.some(function (x) { return /3 家/.test(x) && /2 萬/.test(x) && /通知/.test(x); }));
 });
 
 // ---------- E：退件、轉真人、授權 ----------

@@ -3,60 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>留學財務長 AI｜和顧問聊聊</title>
-  <meta name="description" content="小柴、貓頭鷹、松鼠、信鴿、烏龜五個 AI 助手分工：挑學校、算錢、比付款方式、檢查有沒有說錯。本機執行。" />
+  <title>留學柴物長</title>
+  <meta name="description" content="依學校、科系與成績，找出適合的英國碩士課程與完整費用。" />
+  <link rel="icon" href="assets/critters/shiba.webp" type="image/webp" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="advisor/advisor.css" />
 </head>
-<body class="adv-body">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-id">
-        <span class="logo" aria-hidden="true"><img src="assets/xiaocai.webp" alt="" width="40" height="40" /></span>
-        <h1>留學財務長 AI</h1>
-      </div>
-    </div>
-    <nav aria-label="頁面" class="adv-nav">
-      <a class="nav-btn" href="advisor.html" aria-current="page">和顧問聊</a>
-      <a class="nav-btn" href="index.html">自己試算</a>
-    </nav>
+<body class="adv">
+  <header class="bar">
+    <p class="bar-name"><span class="critter-face" data-kind="shiba" aria-hidden="true"></span>留學柴物長</p>
+    <button class="plain" type="button" id="restart" hidden>重新規劃</button>
   </header>
 
-  <main class="adv-main">
-    <section class="adv-chat" aria-label="對話">
-      <ol class="adv-log" id="log" aria-live="polite"></ol>
-      <form class="adv-compose" id="compose" autocomplete="off">
-        <label class="adv-sr" for="say">輸入訊息</label>
-        <textarea id="say" rows="2" placeholder="用自己的話說就好，例如：我讀政大資管，平均 82，想 2027 年去英國讀資料科學" disabled></textarea>
-        <button class="btn" type="submit" id="send" disabled>送出</button>
-      </form>
-      <p class="adv-foot">
-        <button class="btn quiet" type="button" id="human">轉真人專員</button>
-        <button class="btn quiet" type="button" id="restart">重新開始</button>
-      </p>
-    </section>
-
-    <aside class="adv-side" aria-label="規劃進度與結果">
-      <section class="adv-flow" aria-label="五個助手的工作進度">
-        <div class="adv-stage">
-          <div class="adv-stage-pet" id="stage-pet" data-kind="shiba"></div>
-          <div class="adv-stage-say" aria-live="polite">
-            <strong id="stage-name">小柴</strong>
-            <p id="stage-line">先選一下資料怎麼用，我們就開始</p>
-          </div>
-        </div>
-        <h2 class="adv-h">今天幫你的五隻</h2>
-        <ol class="adv-crew" id="crew"></ol>
-        <details class="g-more" id="trace-box">
-          <summary>詳細的工作紀錄<small id="trace-count"></small></summary>
-          <div class="g-more-body"><ol class="adv-trace" id="trace"></ol></div>
-        </details>
-      </section>
-      <section id="report" class="adv-report" hidden></section>
-    </aside>
+  <main class="stage" id="stage">
+    <div class="pet" id="pet" data-kind="shiba" aria-hidden="true"><span class="pet-cushion"></span><span class="pet-body" id="pet-body"></span></div>
+    <div class="scene" id="scene" aria-live="polite"></div>
   </main>
 
+  <nav class="dock" id="dock" aria-label="看更多" hidden></nav>
+
+  <datalist id="schools"></datalist>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-top"><span class="critter-face" id="sheet-face" aria-hidden="true"></span><h2 id="sheet-title" tabindex="-1"></h2><button class="plain sheet-x" type="button" id="sheet-x">關閉</button></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </dialog>
+
   <script src="assets/critters-3d.js"></script>
+  <script src="shared/doc-rules.js"></script>
+  <script src="shared/department.js"></script>
+  <script src="advisor/tools.js"></script>
   <script src="advisor/advisor.js"></script>
 </body>
 </html>

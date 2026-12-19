@@ -8,11 +8,13 @@
 const fs = require("fs");
 const path = require("path");
 const C = require("../../modules/c/engine.js");
+const TWD_EXPENSES = 55000, RESERVE_RATIO = 0.05; // 和 system/c/agent.js、modules/c/tools.js 的預設相同（測試會比對兩邊算出來一樣）
 
 const DATA_DIR = path.join(__dirname, "..", "..", "data");
 const TIER_REACH = "reach";   // 夢幻
 const TIER_MATCH = "match";   // 適中
 const TIER_SAFETY = "safety"; // 保底
+// 給學生看的說法：「保底」像保證錄取、「夢幻」看不懂，改成白話（原稿的夢幻／適中／保底）
 const TIER_LABEL = { reach: "夢幻", match: "適中", safety: "保底", pending: "待確認" };
 // 原稿 B「三層分級怎麼分」：差距 0 到未滿 3 分夢幻、3 到未滿 8 分適中、8 分以上保底（界線是初始假設）。
 const TIER_BOUNDS = { match: 3, safety: 8 };
@@ -62,16 +64,16 @@ function sameInstitution(entry, uni, rawName) {
  */
 function convertGrade(academic, schoolId, requiredClass, data) {
   const list = (data.gradeTiers || []).find(function (row) { return row.school_id === schoolId; });
-  if (!list) return { status: "no_list", note: "這所學校的台灣學校分級名單還沒查證，成績門檻待確認" };
+  if (!list) return { status: "no_list", note: "查不到這所學校對台灣學生的成績門檻，需向學校確認" };
   const source = { source_url: list.source_url, updated_at: list.updated_at, list_year: list.list_year };
   // 只有最低 GPA 的學校（例如「GPA 3.0／4.0 才會被考慮」）：同制度才比較，不自行換算；也沒有分層門檻。
   if (list.type === "gpa_min") {
     const scale = String(academic.grade_scale || "");
     if (academic.gpa === null || academic.gpa === undefined || scale !== list.gpa_scale) {
-      return Object.assign({ status: "need_same_scale", note: "這所學校以 " + list.gpa_scale + " 制 GPA " + list.min_gpa + " 為最低考慮門檻，你的成績制度不同，本站不自行換算，待確認" }, source);
+      return Object.assign({ status: "need_same_scale", note: "該校最低門檻為 GPA " + Number(list.min_gpa).toFixed(1) + "／" + list.gpa_scale + "，與你的計分方式不同，需向學校確認" }, source);
     }
     if (academic.gpa < list.min_gpa) return Object.assign({ status: "ok", meets: false, gpa_rule: true, threshold: list.min_gpa, student_pct: academic.gpa, degree_class: "GPA", gap: Math.round((academic.gpa - list.min_gpa) * 100) / 100 }, source);
-    return Object.assign({ status: "gpa_min_met", note: "達到最低考慮門檻 GPA " + list.min_gpa + "／" + list.gpa_scale + "；學校沒有公布分層門檻，三層待確認" + (list.note ? "（" + list.note + "）" : "") }, source);
+    return Object.assign({ status: "gpa_min_met", note: "已達該校最低門檻 GPA " + Number(list.min_gpa).toFixed(1) + "／" + list.gpa_scale + "，但無法區分保底、適中或夢幻" + (list.note ? "（" + list.note + "）" : "") }, source);
   }
   // 只用 GPA 門檻、分國立與私立（例如 2:1 要 4.3 制 3.1／3.2）：同制度才比較，不換算；沒有分層門檻，三層待確認。
   if (list.type === "gpa_table") {
@@ -79,14 +81,14 @@ function convertGrade(academic, schoolId, requiredClass, data) {
     const scale = String(academic.grade_scale || "");
     const byScale = (list.gpa && list.gpa[cls] && list.gpa[cls][scale]) || null;
     if (!byScale || academic.gpa === null || academic.gpa === undefined) {
-      return Object.assign({ status: "need_same_scale", note: "這所學校只公布 4.0 或 4.3 制 GPA 門檻，你的成績制度不同，本站不自行換算，待確認" }, source);
+      return Object.assign({ status: "need_same_scale", note: "該校僅公布 GPA 門檻，補上 GPA 後即可比對" }, source);
     }
     const uniRow = normalizeUniversity(academic.university, data.universities);
     const kind = uniRow ? (/^國立/.test(uniRow.name_zh) ? "national" : "private") : null;
     if (!kind) return Object.assign({ status: "need_same_scale", note: "對不到你的學校是國立或私立，GPA 門檻待確認" }, source);
     const need = byScale[kind];
     if (academic.gpa < need) return Object.assign({ status: "ok", meets: false, gpa_rule: true, threshold: need, student_pct: academic.gpa, degree_class: cls, gap: Math.round((academic.gpa - need) * 100) / 100 }, source);
-    return Object.assign({ status: "gpa_min_met", note: "GPA " + academic.gpa + "／" + scale + " 達到" + (kind === "national" ? "國立" : "私立") + "大學 " + cls + " 門檻 " + need + "；學校沒有公布分層門檻，三層待確認" }, source);
+    return Object.assign({ status: "gpa_min_met", note: "已達該校對" + (kind === "national" ? "國立" : "私立") + "大學的 GPA 門檻 " + need + "，但無法區分保底、適中或夢幻" }, source);
   }
   // 只公布一個範圍、依畢業學校而定（例如 2:1 要 75%–80%）：達上限照差距分層；落在範圍內可申請但標依學校而定；低於下限不符。
   if (list.type === "range") {
@@ -103,7 +105,7 @@ function convertGrade(academic, schoolId, requiredClass, data) {
   const uni = normalizeUniversity(academic.university, data.universities);
   const entry = (list.entries || []).find(function (e) { return sameInstitution(e, uni, academic.university); });
   if (!entry) {
-    if (list.unlisted === "not_accepted") return Object.assign({ status: "not_listed", note: "就讀學校不在這所學校的台灣學校名單上，依名單規則不受理" }, source);
+    if (list.unlisted === "not_accepted") return Object.assign({ status: "not_listed", note: "該校的台灣認可名單未列入你的學校，不受理申請" }, source);
     return Object.assign({ status: "not_listed_unknown", note: "就讀學校不在名單上，名單沒寫怎麼處理，需向學校確認" }, source);
   }
   const cls = requiredClass === "2:2" ? "2:2" : "2:1";
@@ -151,8 +153,8 @@ function cityAllowed(program, goal, relaxed) {
   const exclude = tagsOf(pref.exclude);
   const include = tagsOf(pref.include);
   const city = String(program.city || "").toLowerCase();
-  if (exclude.indexOf(city) !== -1 || (program.in_london && exclude.indexOf("london") !== -1)) return { ok: false, reason: "城市在你不想去的名單上（" + program.city + "）" };
-  if (include.length && include.indexOf(city) === -1 && !(program.in_london && include.indexOf("london") !== -1)) return { ok: false, reason: "不在你想去的城市（" + program.city + "）" };
+  if (exclude.indexOf(city) !== -1 || (program.in_london && exclude.indexOf("london") !== -1)) return { ok: false, reason: (program.in_london ? "位於倫敦" : "位於 " + program.city) + "，不符合你的地區條件" };
+  if (include.length && include.indexOf(city) === -1 && !(program.in_london && include.indexOf("london") !== -1)) return { ok: false, reason: "位於 " + program.city + "，不符合你的地區條件" };
   return { ok: true };
 }
 
@@ -166,9 +168,9 @@ function englishCheck(program, academic) {
   const expected = test.is_expected ? "（預計分數，待語言成績確認）" : "";
   if (test.score >= req.ielts_overall) return { zone: "main", status: test.is_expected ? "expected" : "ok", note: "IELTS " + test.score + " 達到要求 " + req.ielts_overall + expected };
   if (req.presessional_min_overall !== null && req.presessional_min_overall !== undefined && test.score >= req.presessional_min_overall) {
-    return { zone: "presessional", status: "presessional", note: "IELTS " + test.score + " 未達 " + req.ielts_overall + "，但達到語言先修課最低 " + req.presessional_min_overall + expected };
+    return { zone: "presessional", status: "presessional", note: "雅思 " + test.score.toFixed(1) + " 未達門檻 " + req.ielts_overall.toFixed(1) + "，可先修讀語言課程（最低 " + req.presessional_min_overall.toFixed(1) + "）" + expected };
   }
-  return { zone: "excluded", status: "fail", note: "IELTS " + test.score + " 未達要求 " + req.ielts_overall + expected };
+  return { zone: "excluded", status: "fail", note: "雅思 " + test.score.toFixed(1) + " 未達門檻 " + req.ielts_overall.toFixed(1) + expected };
 }
 
 /** 主修：學程列出接受的背景標籤，學生科系標籤沒有交集就淘汰；任一邊不知道就標待確認、不淘汰。 */
@@ -176,7 +178,7 @@ function majorCheck(program, academic) {
   const req = program.major_requirement;
   if (!req || !req.accepted_tags || !req.accepted_tags.length) return { ok: true, status: "pending", note: "學程的主修要求待確認" };
   const mine = tagsOf(academic.background_tags);
-  if (!mine.length) return { ok: true, status: "pending", note: "你的科系背景還沒對應到領域，主修是否符合待確認" };
+  if (!mine.length) return { ok: true, status: "pending", note: "無法判斷科系是否符合，請向學校確認" };
   // excluded_tags：轉換型學程只收「非某些背景」（例如 any subject other than computing）。
   const excluded = tagsOf(req.excluded_tags);
   if (excluded.length && mine.some(function (t) { return excluded.indexOf(t) !== -1; })) return { ok: false, status: "fail", note: "這是給非相關背景的轉換型學程：" + req.text };
@@ -211,16 +213,29 @@ function estimateCost(program, data) {
 }
 
 /** 預算比對：用 C 的匯率工具換成台幣再比。學費待確認時「預算未能判定」，不移出清單。 */
-function budgetCheck(cost, budgetTwd, fxRate) {
-  if (budgetTwd === null || budgetTwd === undefined) return { status: "unknown", note: "沒有預算上限" };
+/** 和松鼠的總成本同一個算法：英鎊費用換台幣＋機票等台幣支出，再留預備金。全站只有這一個總額。 */
+function fullTwd(totalGbp, fxRate) { return Math.round((totalGbp * fxRate + TWD_EXPENSES) * (1 + RESERVE_RATIO)); }
+/** awardGbp：學校已確定給這位學生的獎學金；比預算時先扣掉，總費用本身不變。 */
+function budgetCheck(cost, budgetTwd, fxRate, awardGbp) {
+  // 沒有預算上限也先給估算，學生才知道大概要多少
+  if (budgetTwd === null || budgetTwd === undefined) return { status: "unknown", estimate_twd: cost.total_gbp === null ? null : fullTwd(cost.total_gbp, fxRate), fx_rate: fxRate, note: "沒有預算上限" };
   if (cost.total_gbp === null) return { status: "undetermined", note: "學費或必要費用待確認，預算未能判定" };
-  const twd = Math.round(cost.total_gbp * fxRate);
-  const over = twd - budgetTwd;
-  return { status: over > 0 ? "over" : "within", estimate_twd: twd, over_twd: over > 0 ? over : 0, budget_twd: budgetTwd, fx_rate: fxRate, note: "不含校方強制保險與機票；匯率用 C 的快照" };
+  const twd = fullTwd(cost.total_gbp, fxRate);
+  const over = twd - Math.round((awardGbp || 0) * fxRate) - budgetTwd;
+  return { status: over > 0 ? "over" : "within", estimate_twd: twd, over_twd: over > 0 ? over : 0, budget_twd: budgetTwd, fx_rate: fxRate, note: "含機票等台幣支出與預備金，不含校方強制保險；匯率用 C 的快照" };
 }
 
 function daysBetween(a, b) {
   return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+}
+
+/** 簽證要準備的存款：一學年學費＋最多 9 個月生活費（gov.uk）。和「總共要花多少」是兩件事，不能拿來相加。 */
+function visaFunds(program, cost, data) {
+  const rule = (data.costParams || {}).visa_funds;
+  const it = cost.items;
+  if (!rule || it.tuition.amount == null || it.living.monthly == null || !it.living.months) return null;
+  const months = Math.min(rule.living_months_max, it.living.months);
+  return { tuition_gbp: it.tuition.amount, living_monthly_gbp: it.living.monthly, living_months: months, total_gbp: it.tuition.amount + it.living.monthly * months, hold_days: rule.hold_days, apply_within_days: rule.apply_within_days, taiwan_note: rule.taiwan_note, source_url: rule.source_url, updated_at: rule.updated_at };
 }
 
 /** match_scholarships：規則比對學位、國籍、身分、工作時數、入學許可時點、無條件錄取。 */
@@ -243,11 +258,11 @@ function matchScholarships(projection, program, data, today) {
     }
     if (rule.min_post_grad_work_hours) {
       const hours = academic.post_grad_work_hours;
-      if (hours === null || hours === undefined) pend("需要畢業後至少 " + rule.min_post_grad_work_hours.toLocaleString("en-US") + " 小時工作經驗，你的工作時數還不知道");
+      if (hours === null || hours === undefined) pend("需畢業後累積 " + rule.min_post_grad_work_hours.toLocaleString("en-US") + " 小時工作經驗，應屆畢業生通常不符");
       else if (hours < rule.min_post_grad_work_hours) fail("需要畢業後至少 " + rule.min_post_grad_work_hours.toLocaleString("en-US") + " 小時工作經驗，你目前 " + hours.toLocaleString("en-US") + " 小時", "累積滿 " + rule.min_post_grad_work_hours.toLocaleString("en-US") + " 小時後的申請年度");
     }
-    if (rule.requires_graduated && !academic.graduation_date) pend("需要已取得學士學位，畢業日還不知道");
-    if (rule.requires_unconditional_offer) pend("需要無條件錄取（unconditional offer），申請時記得留意");
+    if (rule.requires_graduated && !academic.graduation_date) pend("需已取得學士學位");
+    if (rule.requires_unconditional_offer) pend("需取得無條件錄取（unconditional offer）");
     if (rule.conditions_note) pend(rule.conditions_note);
     if (rule.special_status_only) pend("限特殊身分類別，需要你另外同意提供身分資料才能判定");
     if (s.closed && s.closed.text) fail("今年的申請已截止（" + s.closed.text + "）", s.closed.next_round || "下一輪開放後");
@@ -257,6 +272,7 @@ function matchScholarships(projection, program, data, today) {
       id: s.id, name: s.name, provider: s.provider || null, verdict: verdict,
       verdict_label: verdict === "eligible" ? "可能符合" : verdict === "pending" ? "待確認" : "不符合",
       reasons: reasons, amount: s.amount || null, deadline: s.deadline || null, counts_as_funds: false,
+      auto: /no separate application|no application required|automatically/i.test(s.note || ""), // 官網寫明不用另外申請
       source_url: s.source_url, updated_at: s.updated_at,
     };
   });
@@ -270,12 +286,12 @@ function timeline(program, scholarships, data) {
   else items.push({ date: null, task: program.school_name_zh + " " + program.program_name_zh + " 申請截止日待確認，以學校公告為準", source_url: program.deadline ? program.deadline.source_url : null });
   (scholarships || []).forEach(function (s) {
     if (s.verdict === "not_eligible") return;
-    items.push({ date: s.deadline, task: s.name + (s.deadline ? " 申請截止" : " 截止日以屆時簡章為準"), source_url: s.source_url });
+    items.push({ date: s.deadline, scholarship: s.auto ? "auto" : /教育部|Chevening/.test(s.provider || "") ? "government" : "school", task: s.name + (s.deadline ? " 申請截止" : " 截止日以屆時簡章為準"), source_url: s.source_url });
   });
   if (program.intake && params.visa_apply_earliest_months_before) {
     const start = new Date(program.intake + "-01T00:00:00Z");
     start.setUTCMonth(start.getUTCMonth() - params.visa_apply_earliest_months_before.amount);
-    items.push({ date: start.toISOString().slice(0, 7), task: "最早可以申請學生簽證（開課前 " + params.visa_apply_earliest_months_before.amount + " 個月）", source_url: params.visa_apply_earliest_months_before.source_url });
+    items.push({ date: start.toISOString().slice(0, 7), task: "取得 CAS 後，開課前 " + params.visa_apply_earliest_months_before.amount + " 個月起可申請學生簽證", source_url: params.visa_apply_earliest_months_before.source_url });
   }
   return items.sort(function (a, b) { return String(a.date || "9999").localeCompare(String(b.date || "9999")); });
 }
@@ -308,7 +324,7 @@ function toCostJson(candidate) {
     tier: candidate.tier,
     duration_months: candidate.duration_months,
     costs: {
-      tuition: { amount: it.tuition.amount, currency: "GBP", academic_year: it.tuition.academic_year, deposit: it.deposit ? it.deposit.amount : null, status: it.tuition.amount == null ? "pending" : "verified", source_url: it.tuition.source_url, updated_at: it.tuition.updated_at },
+      tuition: { amount: it.tuition.amount, self_reported: it.tuition.status === "self_reported", currency: "GBP", academic_year: it.tuition.academic_year, deposit: it.deposit ? it.deposit.amount : null, status: it.tuition.amount == null ? "pending" : "verified", source_url: it.tuition.source_url, updated_at: it.tuition.updated_at },
       living: { monthly: it.living.monthly, months: it.living.months, currency: "GBP", status: it.living.amount == null ? "pending" : "verified", source_url: it.living.source_url, updated_at: it.living.updated_at },
       visa_fee: { amount: it.visa_fee.amount, currency: "GBP", status: it.visa_fee.amount == null ? "pending" : "verified" },
       health_surcharge: { amount: it.health_surcharge.amount, currency: "GBP", status: it.health_surcharge.amount == null ? "pending" : "computed" },
@@ -319,6 +335,7 @@ function toCostJson(candidate) {
 }
 
 module.exports = {
+  visaFunds: visaFunds,
   TIER_LABEL: TIER_LABEL,
   TIER_BOUNDS: TIER_BOUNDS,
   loadData: loadData,

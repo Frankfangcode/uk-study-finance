@@ -99,15 +99,34 @@ function templateExplanation(payload) {
   return lines.join("\n");
 }
 
+/** 交給 AI 寫說明的資料：各校的付款條件大多相同，只給範圍和重點，不整包送。 */
+function explainFacts(payload) {
+  const schools = payload.schools || [];
+  const tuition = schools.map(function (s) { return s.remittance.tuition_twd_est; }).filter(function (n) { return typeof n === "number"; });
+  const first = schools.find(function (s) { return s.cards && s.cards.cards; }) || {};
+  const c = first.cards || null;
+  return {
+    schools_total: schools.length,
+    tuition_twd_range: tuition.length ? { min: Math.min.apply(null, tuition), max: Math.max.apply(null, tuition) } : null,
+    declaration_required: schools.some(function (s) { return s.remittance.declaration_required; }),
+    declaration: { threshold_twd: 500000, rule: "單筆結匯達到這個金額要填申報書，不得拆單" },
+    remittance_note: (schools[0] && schools[0].remittance.note) || null,
+    living: c ? { monthly_twd: c.monthly_spend_twd, fees: c.cards.slice(0, 3).map(function (x) { return { label: x.label, fee_pct: x.fee_pct, year_fee_twd: x.year_fee_twd }; }), student_limit: c.student_limit, replan: c.replan ? { reason: c.replan.reason, options: c.replan.options.map(function (o) { return o.label; }) } : null } : null,
+    student_card_rule: { max_issuers: 3, limit_per_issuer_twd: 20000, note: "全職學生適用，發卡機構會通知父母" },
+    insurance: payload.insurance.lines.map(function (l) { return { name: l.name, mandatory: l.mandatory }; }),
+    insurance_note: payload.insurance.referral,
+  };
+}
+
 async function explain(payload, model, issues) {
   if (!model) return { text: templateExplanation(payload), by: "規則模板（沒有模型）" };
-  const facts = payload;
+  const facts = explainFacts(payload);
   let feedback = (issues || []).map(function (i) { return "- " + i.rule_id + "：" + i.description + "；修正方向：" + i.suggested_fix; }).join("\n");
   for (let attempt = 0; attempt < 3; attempt++) {
     let text;
     try {
       text = await model.text({
-        system: Base.SYSTEM_PROMPT + "\n你是 D 產品比較 Agent，用白話說明學費怎麼匯、生活費怎麼刷、保險補什麼。只比較、不推薦，不得用行銷語氣；學生卡要提示 3 家、每家 2 萬、會通知父母；結匯達 50 萬要提醒申報、不得拆單；提醒留學詐騙。200 字以內。",
+        system: Base.SYSTEM_PROMPT + "\n你是 D 產品比較 Agent，說明學費匯款、生活費支付與保險的差異，語氣專業精簡。只比較、不推薦，不得用行銷語氣；學生卡要提示家數與每家額度上限、會通知父母；結匯達到申報金額要提醒申報、不得拆單；提醒留學詐騙。100 字以內。寫純文字一段，不用標題、粗體或條列；金額寫成 NT$ 加千分位的完整數字，不要用「萬」。",
         messages: [{ role: "user", content: "試算結果：\n" + JSON.stringify(facts) + (feedback ? "\n\n上一版被退回，請修正：\n" + feedback : "") }],
         effort: "low",
       });
@@ -145,11 +164,13 @@ async function run(projection, ctx) {
   const payload = {
     schools: schools,
     insurance: { lines: insurance.lines.map(function (l) { return { name: l.name, category: l.category, mandatory: l.mandatory, covers: l.covers }; }), note: insurance.totalNote, ranked: false, referral: "需要投保請洽登錄業務員或保險代理人，本站不推薦保單" },
-    reminders: ["匯款前確認收款帳戶是學校官方公告的；小心假學校、假房東、假獎學金", "本站沒有本行、合作或付費曝光的產品；排序只依年手續費"],
+    reminders: ["匯款前確認收款帳戶是學校官方公告的；小心假學校、假房東、假獎學金", "付款工具依手續費由低至高排列，本站未與任何機構合作"],
     explanation: null,
     explanation_by: null,
   };
-  const exp = await explain(payload, ctx.model, ctx.issues);
+  const writing = explain(payload, ctx.model, ctx.issues);
+  if (ctx.onWriting) ctx.onWriting(); // 數字都算好了，只剩 AI 寫說明：讓其他人可以先動
+  const exp = await writing;
   payload.explanation = exp.text;
   payload.explanation_by = exp.by;
   const sources = [];
@@ -165,4 +186,4 @@ async function run(projection, ctx) {
   });
 }
 
-module.exports = { run: run, cards: cards, fxPlan: fxPlan, remittance: remittance, STUDENT_CARD_LIMIT_TWD: STUDENT_CARD_LIMIT_TWD, BANNED: BANNED };
+module.exports = { run: run, explain: explain, templateExplanation: templateExplanation, cards: cards, fxPlan: fxPlan, remittance: remittance, STUDENT_CARD_LIMIT_TWD: STUDENT_CARD_LIMIT_TWD, BANNED: BANNED };

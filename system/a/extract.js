@@ -8,18 +8,10 @@
 const FIELD_TAGS = ["data science", "computer science", "business analytics", "artificial intelligence", "statistics"];
 const BACKGROUND_TAGS = ["computing", "information management", "mathematics", "statistics", "engineering", "economics", "business", "natural science", "social science", "humanities"];
 // 不用 AI 時，從科系名稱對到 B 比對主修用的背景類別；對不到就留空，由 B 標主修待確認。
-const DEPARTMENT_TAGS = [
-  [/資管|資訊管理|information management/i, "information management"],
-  [/資工|資訊工程|資訊科學|電腦科學|computer science/i, "computing"],
-  [/統計/, "statistics"],
-  [/數學/, "mathematics"],
-  [/經濟/, "economics"],
-  [/企管|企業管理|國際企業|工商管理|財金|財務金融|金融|會計|國貿|國際貿易|商學|行銷|business/i, "business"],
-  [/電機|電子|機械|土木|化工|化學工程|工業工程|工程/, "engineering"],
-  [/物理|化學系|生命科學|生物/, "natural science"],
-  [/社會|政治|心理|公共行政|法律/, "social science"],
-  [/中文|外文|歷史|哲學|語文/, "humanities"],
-];
+const DEPARTMENT_TAGS = require("../../shared/department.js").TAGS;
+// 學生說中文、資料表寫英文：城市名先對成資料表的寫法，比對才會成立
+const CITIES = { "倫敦": "London", "曼徹斯特": "Manchester", "愛丁堡": "Edinburgh", "格拉斯哥": "Glasgow", "里茲": "Leeds", "雪菲爾": "Sheffield", "南安普敦": "Southampton", "布里斯托": "Bristol", "考文垂": "Coventry", "伯明罕": "Birmingham", "諾丁漢": "Nottingham", "杜倫": "Durham", "艾希特": "Exeter", "約克": "York", "巴斯": "Bath", "蘭卡斯特": "Lancaster", "利物浦": "Liverpool", "聖安德魯斯": "St Andrews", "紐卡索": "Newcastle" };
+function cityName(c) { const t = String(c).trim().replace(/市$/, ""); return Object.prototype.hasOwnProperty.call(CITIES, t) ? CITIES[t] : t; }
 const INCOME_BANDS = ["<=114萬", "114-120萬", "120-200萬", ">200萬"];
 
 // 模型回傳「找到的事實清單」：每一項寫明欄位路徑與值。沒有 null 與聯集型別，結構化輸出才編得過；值合不合規定由程式檢查。
@@ -66,7 +58,7 @@ const SCHEMA = {
 };
 
 const SYSTEM = [
-  "你是留學財務長 AI 的 A 統籌 Agent，負責從台灣學生的話裡抽出畫像欄位。",
+  "你是留學柴物長 的 A 統籌 Agent，負責從台灣學生的話裡抽出畫像欄位。",
   "規則：",
   "一、只抽學生自己說出口的資訊；沒說的欄位不要放進 facts，不要猜、不要用常見值補。",
   "二、facts 每一項只填一個欄位：照 path 的型別把值放在 text、number、bool 或 list 其中一格，其他格填空字串、0、false、空陣列。金額換成台幣整數（50 萬 → 500000）；學生只說「大概」也照數字填，但把欄位路徑放進 unclear。",
@@ -122,8 +114,8 @@ function toPatch(out) {
   const patch = { academic: {}, goal: {}, finance: {}, status: {} };
   const flat = {};
   (out.facts || []).forEach(function (f) {
+    if (!Object.prototype.hasOwnProperty.call(PATHS, f.path)) return; // 「constructor」這類名字不是欄位
     const kind = PATHS[f.path];
-    if (!kind) return;
     let v = kind === "text" ? String(f.text || "").trim() : kind === "number" ? f.number : kind === "bool" ? f.bool : (f.list || []).map(function (x) { return String(x).trim(); }).filter(Boolean);
     if (kind === "text" && !v) return;
     if (kind === "number" && (typeof v !== "number" || !isFinite(v) || v < 0)) return;
@@ -142,7 +134,7 @@ function toPatch(out) {
   if (flat["academic.language_type"] && flat["academic.language_score"] !== undefined) {
     patch.academic.language_test = { type: flat["academic.language_type"], score: flat["academic.language_score"], is_expected: flat["academic.language_is_expected"] === true };
   }
-  if (flat["goal.city_include"] || flat["goal.city_exclude"]) patch.goal.city_preference = { include: flat["goal.city_include"] || [], exclude: flat["goal.city_exclude"] || [] };
+  if (flat["goal.city_include"] || flat["goal.city_exclude"]) patch.goal.city_preference = { include: (flat["goal.city_include"] || []).map(cityName), exclude: (flat["goal.city_exclude"] || []).map(cityName), none: false };
   if (patch.goal.countries) patch.goal.countries = patch.goal.countries.map(function (c) { return /英|uk|united kingdom|britain/i.test(c) ? "UK" : c; });
   if (patch.goal.intake && !/^\d{4}-(0[1-9]|1[0-2])$/.test(patch.goal.intake)) delete patch.goal.intake;
   sanitizePatch(patch);
@@ -175,7 +167,23 @@ function parseMoney(text) {
  * 除了剛才問的那一題，其他還缺的項目只用「不會誤判」的規則順帶認出：
  * 國家要有「英國／UK」字樣、領域要有完整詞、入學要有「年＋月」、預算要有「預算」兩字與數字、家庭收入要寫出級距。
  */
+/** 「雅思 6.5」「IELTS 7」「托福 92」；說「預計、目標」就記成預計分數。 */
+function languageIn(raw) {
+  const i = raw.match(/(?:雅思|ielts)\D{0,6}?([4-9](?:\.[05])?)(?![\d.])/i), t = raw.match(/(?:托福|toefl)\D{0,8}?(\d{2,3})(?!\d)/i);
+  const expected = /預計|目標|希望|打算|想考|要考/.test(raw);
+  if (i) return { type: "IELTS", score: Number(i[1]), is_expected: expected };
+  return t && Number(t[1]) <= 120 ? { type: "TOEFL", score: Number(t[1]), is_expected: expected } : null;
+}
 const ALSO = {
+  "academic.language_test": function (raw, patch) { const t = languageIn(raw); if (t) patch.academic.language_test = t; },
+  "goal.city_preference": function (raw, patch) {
+    Object.keys(CITIES).forEach(function (zh) {
+      const at = raw.indexOf(zh);
+      if (at === -1 || /大學/.test(raw.slice(at, at + zh.length + 4))) return;
+      const no = /(?:不要|不想|避開|除了|不去|不考慮)[^，,。]{0,6}$/.test(raw.slice(0, at)), yes = /(?:想去|想看|只要|只看|改成|換成|想住)[^，,。]{0,6}$/.test(raw.slice(0, at));
+      if (no || yes) patch.goal.city_preference = { include: yes ? [CITIES[zh]] : [], exclude: no ? [CITIES[zh]] : [], none: false };
+    });
+  },
   "goal.countries": function (raw, patch) { if (/英國|\buk\b|united kingdom/i.test(raw)) patch.goal.countries = ["UK"]; },
   "goal.field_tags": function (raw, patch) {
     const tags = [];
@@ -191,7 +199,7 @@ const ALSO = {
   },
   "finance.budget_cap_twd": function (raw, patch) {
     // 「預算」後面只能隔「大概、最多、上限、：」這類字，不能跨過逗號句號（「預算還沒想，2027 年」不是預算）
-    const m = raw.match(/預算(?:大概|大約|約|最多|頂多|上限|是|為|：|:|\s)*(\d[\d,，.]*\s*(?:萬|百萬)?(?:\s*(?:到|至|~|～|-|－)\s*\d[\d,，.]*\s*(?:萬|百萬)?)?)/);
+    const m = raw.match(/預算(?:大概|大約|約|最多|頂多|上限|改成|改為|提高到|增加到|拉到|降到|降低到|是|為|：|:|\s)*(\d[\d,，.]*\s*(?:萬|百萬)?(?:\s*(?:到|至|~|～|-|－)\s*\d[\d,，.]*\s*(?:萬|百萬)?)?)/);
     if (!m) return;
     const n = parseMoney(m[1]);
     if (n !== null && n >= 10000) patch.finance.budget_cap_twd = n;
@@ -232,7 +240,17 @@ function ruleExtractOne(text, askingPath) {
     return { patch: patch, skipped: skipped, unclear: [] };
   }
   switch (askingPath) {
-    case "academic.university": patch.academic.university = raw; break;
+    case "academic.university": {
+      // 「國立政治大學 資訊管理學系」「台大資工」：後半段認得出是科系才拆開（「英國倫敦大學學院」不拆）
+      const m = raw.match(/^(.{2,12}?大學|.{1,4}?大)[\s、,，的]*(\S.*)$/);
+      const dept = m ? m[2].trim() : "";
+      const isDept = dept && !/[，,。]/.test(dept) && (/(?:系|所|學程)$/.test(dept) || DEPARTMENT_TAGS.some(function (d) { return d[0].test(dept); }));
+      if (isDept) {
+        deepMerge(patch, ruleExtractOne(dept, "academic.department").patch);
+        patch.academic.university = m[1];
+      } else patch.academic.university = raw;
+      break;
+    }
     case "academic.department": {
       patch.academic.department = raw;
       const tags = DEPARTMENT_TAGS.filter(function (d) { return d[0].test(raw); }).map(function (d) { return d[1]; });
@@ -253,6 +271,12 @@ function ruleExtractOne(text, askingPath) {
         const n = parseNumber(raw);
         if (n !== null) { patch.academic.percentage_avg = n; patch.academic.grade_scale = "100"; }
       }
+      break;
+    }
+    case "academic.language_test": {
+      const test = languageIn(raw) || (/^\s*[4-9](?:\.[05])?\s*(?:分|以上)?\s*$/.test(raw) ? { type: "IELTS", score: parseFloat(raw), is_expected: false } : null);
+      if (test) patch.academic.language_test = test;
+      else if (/還沒考|沒考|沒有|無/.test(raw)) skipped.push(askingPath);
       break;
     }
     case "goal.countries": if (/英|uk/i.test(raw)) patch.goal.countries = ["UK"]; break;
@@ -317,4 +341,4 @@ function deepMerge(target, patch) {
   return target;
 }
 
-module.exports = { extract: extract, ruleExtract: ruleExtract, parseNumber: parseNumber, parseMoney: parseMoney, sanitizePatch: sanitizePatch, LIMITS: LIMITS, deepMerge: deepMerge, SCHEMA: SCHEMA, FIELD_TAGS: FIELD_TAGS, BACKGROUND_TAGS: BACKGROUND_TAGS, INCOME_BANDS: INCOME_BANDS };
+module.exports = { CITIES: CITIES, cityName: cityName, extract: extract, ruleExtract: ruleExtract, parseNumber: parseNumber, parseMoney: parseMoney, sanitizePatch: sanitizePatch, LIMITS: LIMITS, deepMerge: deepMerge, SCHEMA: SCHEMA, FIELD_TAGS: FIELD_TAGS, BACKGROUND_TAGS: BACKGROUND_TAGS, INCOME_BANDS: INCOME_BANDS };

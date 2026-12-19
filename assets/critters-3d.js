@@ -1,6 +1,6 @@
 /*
  * 五隻 agent 動物的 3D 版：A 小柴（帶路）、B 貓頭鷹（選校）、C 松鼠（算錢）、D 信鴿（付款工具）、E 烏龜（合規審查）。
- * 和小財同一套做法：WebGL 光線步進畫圓潤的形狀，同一盞光、同樣兩階柔和明暗（霧面公仔），不載入任何 3D 套件。
+ * 和小柴同一套做法：WebGL 光線步進畫圓潤的形狀，同一盞光、同樣兩階柔和明暗（霧面公仔），不載入任何 3D 套件。
  * 動作照物理：起跳前先蹲、空中拉長、落地壓扁再回彈（體積守恆）；翅膀、尾巴會擺；會眨眼、轉頭、歪頭想事情。
  * 不支援 WebGL 時 mount() 回傳 null，畫面改用 assets/critters/<kind>.webp。
  */
@@ -77,7 +77,7 @@ void main() {
   vec3 n = normalize(vec3(scene(p + e.xyy).x - scene(p - e.xyy).x, scene(p + e.yxy).x - scene(p - e.yxy).x, scene(p + e.yyx).x - scene(p - e.yyx).x));
   vec3 light = normalize(vec3(-.55, .78, .62));
   float diffuse = dot(n, light);
-  // 和小財相同的兩階柔和明暗：大面積漸層＋一道柔和的亮面
+  // 和小柴相同的兩階柔和明暗：大面積漸層＋一道柔和的亮面
   float shade = .72 * smoothstep(-.56, .90, diffuse) + .28 * smoothstep(.25, .48, diffuse);
   // 柔和的接觸陰影：凹處稍暗，讓公仔有塑形感
   float ao = clamp(scene(p + n * .06).x / .06, 0.0, 1.0);
@@ -88,7 +88,7 @@ void main() {
 }
 `;
 
-  // ---------- A 小柴：和 buddy-3d.js 的小財同一個造型 ----------
+  // ---------- A 小柴：和 buddy-3d.js 的小柴同一個造型 ----------
   var SHIBA = `
 const vec3 HEAD_PIVOT = vec3(0.0, -.28, .02);
 vec3 coinSpace(vec3 p) { vec3 c = p - vec3(.64, -.49, .34); c.xz = spin(-.50) * c.xz; c.xy = spin(-.24) * c.xy; return c; }
@@ -420,14 +420,14 @@ vec3 paint(float id, vec3 p, float shade) {
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
   // 跳一下：預備蹲（0-0.16）→ 起跳拉長、拋物線（0.16-0.66）→ 落地壓扁、彈簧衰減回原狀（0.66-1）
   function hopPose(t, height) {
-    if (t < .16) { var a = Math.sin(Math.PI * .5 * t / .16); return { y: 0, squash: .14 * a }; }
+    if (t < .16) { var a = Math.sin(Math.PI * .5 * t / .16); return { y: 0, squash: .10 * a }; }
     if (t < .66) {
       var u = (t - .16) / .5;
       var v = 1 - 2 * u; // 速度方向：上升正、下降負
       return { y: 4 * height * u * (1 - u), squash: -.08 * Math.abs(v) };
     }
     var w = (t - .66) / .34;
-    return { y: 0, squash: .12 * Math.exp(-5 * w) * Math.cos(w * 9.5) };
+    return { y: 0, squash: .08 * Math.exp(-6 * w) * Math.cos(w * 9.5) };
   }
 
   // ---------- 共用渲染器：整頁只開一個 WebGL，輪流畫每隻動物，再貼到各自的 2D 畫布 ----------
@@ -485,7 +485,7 @@ vec3 paint(float id, vec3 p, float shade) {
   function tick(now) {
     var r = shared;
     r.frame = 0;
-    if (r.lost) return;
+    if (r.lost || paused) return;
     var again = false;
     r.items.forEach(function (it) {
       if (!it.visible || document.hidden || !it.host.isConnected) return;
@@ -493,6 +493,8 @@ vec3 paint(float id, vec3 p, float shade) {
     });
     if (again) r.frame = root.requestAnimationFrame(tick);
   }
+  var paused = false;
+  function pause(on) { paused = !!on; if (!paused) wake(); } // 被抽屜蓋住時先休息，把效能讓給正在動的東西
   function wake() { if (shared && !shared.frame && !shared.lost) shared.frame = root.requestAnimationFrame(tick); }
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
 
@@ -505,7 +507,7 @@ vec3 paint(float id, vec3 p, float shade) {
     if (!SPECIES[kind]) return null;
     var r = renderer();
     var size = opts.size || 120;
-    var px = Math.min(MAX_PX, Math.round(size * Math.min(root.devicePixelRatio || 1, 2)));
+    var px = Math.min(MAX_PX, Math.round(size * 2));
     var prog = r && programFor(r, kind);
     if (!r || !prog) return null;
 
@@ -630,5 +632,12 @@ vec3 paint(float id, vec3 p, float shade) {
     };
   }
 
-  root.Critters3D = { mount: mount, CRITTERS: CRITTERS, KINDS: Object.keys(SPECIES) };
+  /** 趁畫面閒著，一次準備一隻，換動物時才不會頓一下。 */
+  function warm() {
+    var r = renderer(), list = Object.keys(SPECIES);
+    var idle = root.requestIdleCallback || function (f) { return root.setTimeout(f, 200); };
+    (function next() { var k = list.shift(); if (!r || r.lost || !k) return; idle(function () { programFor(r, k); next(); }); })();
+  }
+
+  root.Critters3D = { mount: mount, warm: warm, pause: pause, CRITTERS: CRITTERS, KINDS: Object.keys(SPECIES) };
 })(typeof globalThis !== "undefined" ? globalThis : this);

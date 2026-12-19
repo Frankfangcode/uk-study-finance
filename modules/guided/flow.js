@@ -453,7 +453,7 @@
   var RING_CRITTER = { 1: "shiba", 2: "owl", 3: "squirrel", 4: "turtle" };
   var RING_NAME = { 1: "小柴", 2: "貓頭鷹", 3: "松鼠", 4: "烏龜" };
 
-  // 上方：返回、四個大步驟、小財拿著的進度圈（小財用 CSS 背景圖，流程裡不放 <img>）。
+  // 上方：返回、四個大步驟、小柴拿著的進度圈（小柴用 CSS 背景圖，流程裡不放 <img>）。
   function topBar(state) {
     var p = progress(state);
     var first = state.step === 1 && state.q === 0;
@@ -1140,7 +1140,7 @@
       else if (action === "demo") replaceState(demoState());
       else if (action === "reset") { replaceState(createState()); useLiveFx(); }
       else return;
-      // 一次只問一題之後，擋下的原因都直接寫在這一頁上，小財不再重複跳出同一句提醒，只把舊的提醒收起來。
+      // 一次只問一題之後，擋下的原因都直接寫在這一頁上，小柴不再重複跳出同一句提醒，只把舊的提醒收起來。
       reminder = "";
       render();
       if (action !== "apply-pending" && typeof scrollTo === "function") scrollTo(0, 0);

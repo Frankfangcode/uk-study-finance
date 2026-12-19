@@ -109,7 +109,7 @@ check("只有 Level 1 時，學生順口說的財務資料不寫進畫像，也�
     { path: "finance.family_income_band", text: "<=114萬", number: 0, bool: false, list: [] },
     { path: "finance.family_support_twd", text: "", number: 1000000, bool: false, list: [] },
     { path: "finance.budget_cap_twd", text: "", number: 2600000, bool: false, list: [] },
-  ], skipped: [], unclear: [] }, "你讀什麼科系？", { facts: [], skipped: [], unclear: [] }, "你讀什麼科系？"]);
+  ], skipped: [], unclear: [] }, { facts: [], skipped: [], unclear: [] }]);
   await A.handle(plan, { type: "message", text: "政大，家裡年收入大概 100 萬，可以出 100 萬，預算 260 萬" }, deps({ model: model }));
   assert.strictEqual(plan.profile.finance.family_income_band, undefined);
   assert.strictEqual(plan.profile.finance.family_support_twd, undefined);
@@ -274,6 +274,15 @@ check("伺服器：怪網址、空內容、跨站請求不會讓它當掉，也�
     const id = JSON.parse(r.body).plan.plan_id;
     assert.ok(/^p-[0-9a-f]{32}$/.test(id), "規劃編號要夠長、猜不到：" + id);
     assert.strictEqual(r.headers["x-frame-options"], "DENY");
+    // 找方案：沒有規劃、還沒填資金都不給；填了資金才一行一筆送出每一步，最後一行是方案
+    const json = { "Content-Type": "application/json" }, call = function (path, body) { return request(port, { method: "POST", path: path, headers: json }, JSON.stringify(Object.assign({ plan_id: id }, body))); };
+    assert.strictEqual((await call("/api/crew", { plan_id: "p-none" })).status, 404);
+    assert.strictEqual((await call("/api/crew", { program_id: "exe-msc-ads" })).status, 409);
+    for (const input of [{ type: "consent", level: 1, choice: "grant_form" }, { type: "background", university: "國立政治大學", department: "資管系", grade: { scale: "100", number: 82 }, field_tags: ["data science"] }, { type: "funds", own: 300000, family: 1000000, budget: null }]) await call("/api/turn", { input: input });
+    r = await call("/api/crew", { program_id: "exe-msc-ads", wish: "x".repeat(500) });
+    const lines = r.body.trim().split("\n").map(function (x) { return JSON.parse(x); }), last = lines[lines.length - 1].done;
+    assert.ok(/ndjson/.test(r.headers["content-type"]) && last && last.proposals.length, r.body.slice(0, 200));
+    assert.deepStrictEqual(lines.slice(0, -1).map(function (x) { return x.step; }), last.steps, "即時送的步驟就是實際做過的步驟");
     r = await request(port, { method: "GET", path: "/advisor.html" });
     assert.strictEqual(r.headers["x-frame-options"], "DENY");
     assert.ok(/frame-ancestors 'none'/.test(r.headers["content-security-policy"] || ""));

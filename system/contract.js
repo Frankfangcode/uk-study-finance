@@ -12,23 +12,25 @@ const Contract = require("../shared/contract.js");
 
 // 原稿 A 第七節第 4 點：先問「沒有就無法開始」，再問「沒有會降低準確度」，最後才是選填；一次最多問 3 題。
 const QUESTIONS = [
-  { path: "academic.university", tier: "required", label: "就讀學校", ask: "你現在就讀（或畢業）的學校是哪一間？" },
-  { path: "academic.department", tier: "required", label: "科系", ask: "你讀的是什麼科系？" },
-  { path: "academic.grade", tier: "required", label: "成績", ask: "你的在校平均成績是多少？請一起告訴我是百分制，還是 4.3 或 4.0 制的 GPA。" },
+  { path: "academic.university", tier: "required", label: "就讀學校", ask: "就讀學校與科系" },
+  { path: "academic.department", tier: "required", label: "科系", ask: "就讀科系" },
+  { path: "academic.grade", tier: "required", label: "成績", ask: "在校平均成績" },
+  // 語言是選校的硬條件（原稿 B 第 2 步），但很多人還沒考：問一次，可以跳過
+  { path: "academic.language_test", tier: "helpful", label: "語言成績", ask: "語言成績" },
   { path: "goal.countries", tier: "required", label: "目標國家", ask: "想去哪個國家讀？目前只做英國。" },
-  { path: "goal.field_tags", tier: "required", label: "想讀的領域", ask: "想讀什麼領域？例如資料科學、資訊工程、商業分析。" },
-  { path: "goal.intake", tier: "required", label: "預計入學", ask: "打算哪一年、幾月入學？" },
-  { path: "finance.budget_cap_twd", tier: "required", label: "預算上限", ask: "整段學程總共最多願意花多少台幣？機票先不算。" },
-  { path: "finance.own_funds_twd", tier: "calc", label: "自備款", ask: "你自己準備了多少台幣？沒有就說 0。" },
-  { path: "finance.family_support_twd", tier: "calc", label: "家庭支援", ask: "家裡大概能支援多少台幣？沒有就說 0。" },
-  { path: "finance.family_income_band", tier: "calc", label: "家庭年收入級距", ask: "家庭年收入大概落在哪裡？114 萬以下、114 到 120 萬、120 到 200 萬，還是 200 萬以上？這會影響教育部留學貸款的資格和利息補貼。" },
-  { path: "finance.expected_monthly_income_twd", tier: "calc", label: "畢業後預期月收入", ask: "畢業回台後，你預期一個月收入大概多少？用來估還款負擔，不確定可以說大概。" },
-  { path: "academic.language_test", tier: "optional", label: "語言成績", ask: "有雅思或托福成績嗎？還沒考的話，預計考到幾分？" },
+  { path: "goal.field_tags", tier: "required", label: "想讀的領域", ask: "申請領域" },
+  { path: "goal.intake", tier: "required", label: "預計入學", ask: "入學時間" },
+  { path: "finance.budget_cap_twd", tier: "required", label: "預算上限", ask: "預算上限" },
+  { path: "finance.own_funds_twd", tier: "calc", label: "自備款", ask: "自備資金" },
+  { path: "finance.family_support_twd", tier: "calc", label: "家庭支援", ask: "家庭支援" },
+  // 下面兩題只有算貸款時才用得到；要先知道學校保險才會算貸款，所以到那時候才問（when: "loan"）
+  { path: "finance.family_income_band", tier: "calc", when: "loan", label: "家庭年收入級距", ask: "家庭年收入" },
+  { path: "finance.expected_monthly_income_twd", tier: "calc", when: "loan", label: "畢業後預期月收入", ask: "畢業後預期月薪" },
   { path: "goal.city_preference", tier: "optional", label: "城市偏好", ask: "有想去或不想去的城市嗎？例如不要倫敦。" },
   { path: "goal.relax_order", tier: "optional", label: "可以放寬的條件", ask: "如果符合條件的學校太少，你比較能接受放寬城市，還是放寬預算？" },
   { path: "status.cards_held", tier: "optional", label: "持卡數", ask: "你現在有幾張信用卡？用來比較海外刷卡和學生卡額度。" },
 ];
-const TIER_ORDER = { required: 0, calc: 1, optional: 2 };
+const TIER_ORDER = { required: 0, helpful: 0, calc: 1, optional: 2 }; // helpful：順著必要題一起問，但不答也能往下走
 const MAX_QUESTIONS_PER_TURN = 3;
 const MAX_FOLLOW_UP_ROUNDS = 3;
 
@@ -51,6 +53,8 @@ function answered(profile, path) {
     return !absent(at(profile, "academic.grade_scale")) &&
       (!absent(at(profile, "academic.gpa")) || !absent(at(profile, "academic.percentage_avg")));
   }
+  // 學生說「還沒想」預算：不替他編一個上限，記成未定就算回答過了
+  if (path === "finance.budget_cap_twd" && at(profile, "finance.budget_open") === true) return true;
   if (path === "academic.language_test") return !absent(at(profile, "academic.language_test.type")) && !absent(at(profile, "academic.language_test.score"));
   if (path === "goal.city_preference") {
     var pref = at(profile, "goal.city_preference");
@@ -67,6 +71,7 @@ function missing(profile, opts) {
   var skipped = (opts && opts.skipped) || [];
   return QUESTIONS.filter(function (q) {
     if (answered(profile, q.path)) return false;
+    if (q.when === "loan" && !(opts && opts.loan)) return false;
     if (q.tier !== "required" && skipped.indexOf(q.path) !== -1) return false;
     return true;
   }).sort(function (a, b) { return TIER_ORDER[a.tier] - TIER_ORDER[b.tier]; });

@@ -33,20 +33,24 @@ function guardStop(response) {
   if (response.stop_reason === "max_tokens") throw new ModelError("模型回答被截斷");
 }
 
+// 學生在畫面前等：一次最多 20 秒、重試一次；再不行就用程式寫好的固定說明，結果照樣出來（套件預設是 10 分鐘、重試兩次）
+const CLIENT_LIMITS = { timeout: 20000, maxRetries: 1 };
+
 function createModel(opts) {
   opts = opts || {};
   if (!process.env.ANTHROPIC_API_KEY && !opts.client) return null;
   const Anthropic = require("@anthropic-ai/sdk");
-  const client = opts.client || new Anthropic();
+  const client = opts.client || new Anthropic(CLIENT_LIMITS);
   const log = opts.log || function () {};
 
-  async function create(params, small) {
+  async function create(params, small, timeout) {
     const model = small ? SMALL_MODEL : MAIN_MODEL;
     const body = Object.assign({ model: model, max_tokens: 16000 }, params);
     // Haiku 沒有伺服器端備援，只有主模型加 fallbacks。
     if (!small) Object.assign(body, { betas: [FALLBACK_BETA], fallbacks: "default" });
     try {
-      const response = small ? await client.messages.create(body) : await client.beta.messages.create(body);
+      const options = timeout ? { timeout: timeout } : undefined;
+      const response = small ? await client.messages.create(body, options) : await client.beta.messages.create(body, options);
       log({ model: response.model, usage: response.usage });
       return response;
     } catch (err) {
@@ -65,7 +69,7 @@ function createModel(opts) {
         system: req.system,
         messages: req.messages,
         output_config: { effort: req.effort || "medium", format: { type: "json_schema", schema: req.schema } },
-      }, req.small);
+      }, req.small, req.timeout);
       guardStop(response);
       try {
         return JSON.parse(textOf(response));
@@ -85,12 +89,13 @@ function createModel(opts) {
         const response = await create({
           system: req.system,
           messages: messages,
-          tools: req.tools,
+          tools: req.tools, // 整段對話不能換工具清單，不然 API 會拒收前面的思考紀錄（400）
           output_config: { effort: req.effort || "medium" },
         });
         guardStop(response);
         messages.push({ role: "assistant", content: response.content });
         if (response.stop_reason === "pause_turn") continue;
+        if (req.onTurn) req.onTurn(turn);
         const uses = response.content.filter(function (b) { return b.type === "tool_use"; });
         if (!uses.length) return { text: textOf(response).trim(), calls: calls };
         const results = [];
@@ -107,6 +112,7 @@ function createModel(opts) {
           results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify(output), is_error: isError || undefined });
         }
         messages.push({ role: "user", content: results });
+        if (req.stop && req.stop()) return { text: "", calls: calls }; // 已經拿到要的結果（或學生按了刪除），不用再問一次
       }
       throw new ModelError("工具迴圈超過上限仍未結束");
     },

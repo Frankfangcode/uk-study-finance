@@ -1,17 +1,17 @@
-/* 留學財務長 AI：小財風格。
-   純白底；顏色取自吉祥物「小財」：柴犬橘（主色，只給主要按鈕、目前位置與答案）、奶油色（柔和底塊）、
+/* 留學柴物長：小柴風格。
+   純白底；顏色取自吉祥物「小柴」：柴犬橘（主色，只給主要按鈕、目前位置與答案）、奶油色（柔和底塊）、
    學士帽的藍（連結與焦點）、金幣的金（極少量）。形狀圓潤，細線分隔，陰影只用柔和的落影。
    類別名稱沿用各模組既有的寫法，只換外觀；設計規則見 DESIGN.md。 */
 :root {
   --bg: #ffffff;
   --card: #ffffff;
-  --ink: #2a2019;          /* 小財眼睛與鼻子的深棕黑 */
+  --ink: #2a2019;          /* 小柴眼睛與鼻子的深棕黑 */
   --ink-2: #54463b;
   --muted: #74655a;
   --line: #efe6dc;         /* 細線 */
   --line-2: #e2d5c7;       /* 輸入框、次要按鈕的框 */
   --hair: #f3ece4;
-  --cream: #fff6ec;        /* 小財的嘴邊與肚子 */
+  --cream: #fff6ec;        /* 小柴的嘴邊與肚子 */
   --cream-2: #fdebd6;
   --shiba: #f08a3e;        /* 主色：主要按鈕、目前步驟、答案 */
   --shiba-hover: #e77a2b;
@@ -269,7 +269,7 @@ footer { max-width: 1000px; margin: 0 auto; padding: 0 24px clamp(120px, 14vw, 1
 @media (max-width: 720px) { .d-fields { grid-template-columns: 1fr; } }
 
 /* ═════════════ 引導流程 ═════════════ */
-/* 一次只問一題：窄欄置中，上面是返回、四大步驟和小財拿著的進度圈 */
+/* 一次只問一題：窄欄置中，上面是返回、四大步驟和小柴拿著的進度圈 */
 .g-flow { --col: 600px; }
 .g-flow.g-at-3, .g-flow.g-at-4 { --col: 820px; }
 .g-top { display: flex; align-items: center; gap: 16px; max-width: 820px; margin: 0 auto 30px; }
@@ -300,7 +300,7 @@ footer { max-width: 1000px; margin: 0 auto; padding: 0 24px clamp(120px, 14vw, 1
 .g-step.current { color: var(--ink); font-weight: 800; }
 .g-step.current .g-step-n { color: var(--ink); background: var(--shiba); }
 .g-chapter { display: none; flex: 1; margin: 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--ink-2); }
-/* 進度圈：外圈照進度填橘色，中間是小財的臉，下面寫第幾頁 */
+/* 進度圈：外圈照進度填橘色，中間是小柴的臉，下面寫第幾頁 */
 .g-ring {
   --p: 0; flex: none; position: relative; width: 58px; height: 58px; border-radius: 50%; margin-bottom: 16px;
   background: conic-gradient(var(--shiba) calc(var(--p) * 1turn), var(--line) 0);
@@ -524,7 +524,7 @@ fieldset details.g-more { margin: 4px 0 0; }
 .ai-summary p { margin: 0 0 8px; }
 .ai-data { max-height: 320px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 
-/* ═════════════ 吉祥物「小財」 ═════════════ */
+/* ═════════════ 吉祥物「小柴」 ═════════════ */
 .buddy, .buddy-recall {
   position: fixed; z-index: 50;
   right: max(16px, env(safe-area-inset-right));
@@ -697,7 +697,7 @@ details.more-card[open] > summary { margin-bottom: 10px; }
 }
 .g-page > details.g-more { margin: 0 0 18px; }
 .g-flow > .g-demo { max-width: var(--col); margin: 0 auto 24px; }
-/* 手機上引導流程的進度圈已經有小財，右下角浮動的小財先收起來，免得蓋住題目和按鈕 */
+/* 手機上引導流程的進度圈已經有小柴，右下角浮動的小柴先收起來，免得蓋住題目和按鈕 */
 @media (max-width: 600px) {
   body:has(#page-g:not(.hidden)) .buddy, body:has(#page-g:not(.hidden)) .buddy-recall { display: none; }
 }

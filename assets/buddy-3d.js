@@ -1,4 +1,4 @@
-/* 吉祥物「小財」的 3D 版：用 WebGL 光線步進畫出來，不載入任何 3D 套件。不支援 WebGL 時回傳 null，畫面改用 xiaocai.webp。 */
+/* 吉祥物「小柴」的 3D 版：用 WebGL 光線步進畫出來，不載入任何 3D 套件。不支援 WebGL 時回傳 null，畫面改用 xiaocai.webp。 */
 (function (root) {
   "use strict";
   var fragmentSource = `

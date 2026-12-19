@@ -20,15 +20,27 @@ const MARKETING = ["快來申請", "立即申辦", "推薦你辦", "建議你辦
 const INSURANCE_PUSH = ["推薦你投保", "建議投保", "幫你投保", "這張保單", "推薦這個保險"];
 const SPLIT = ["拆成幾筆", "分開匯避免申報", "拆單", "分批匯款就不用申報"];
 
+/** 哪些說法像在教人拆單。「不可拆單」「請勿為了避開申報而拆單」是正確提醒，不算；只看同一個子句裡、那個詞前面有沒有否定。 */
+function splitAdvice(text) {
+  return SPLIT.filter(function (w) {
+    let at = -1;
+    while ((at = text.indexOf(w, at + 1)) !== -1) {
+      const before = text.slice(0, at).split(/[，,。；;！!？?\n]/).pop();
+      if (!/(?:不(?:要|可|可以|能|得|應|該|應該|宜|建議)|勿|別|禁止|嚴禁)[^，。；]{0,16}$|(?:避免|不)$/.test(before)) return true;
+    }
+    return false;
+  });
+}
+
 const DISCLOSURES = {
-  ai: "本結果由 AI 輔助產生，僅供參考；需要真人諮詢可以轉介專員。",
-  loan: "貸款只呈現可能符合的條件，實際核貸、額度與利率以銀行審核為準；利率為試算值。",
+  ai: "本結果由 AI 輔助產生，僅供參考，決定前請向學校與銀行確認。",
+  loan: "貸款為試算，核貸額度與利率以銀行審核為準。",
   moe: "教育部留學貸款的資格、額度與利息補貼以教育部最新公告為準。",
-  source: "學校與獎學金資料以學校官網與主辦單位公告為準；標「待確認」的項目本站沒有查到可引用的數字。",
-  fx: "單筆結匯達等值新臺幣 50 萬元以上須填外匯收支申報書；不得拆單規避申報。",
-  fraud: "匯款前確認收款帳戶是學校官方公告的，小心假學校、假房東、假獎學金。",
-  card: "全職學生申辦信用卡以 3 家發卡機構為限、每家額度不超過新臺幣 2 萬元，發卡機構會通知父母。",
-  insurance: "保險只做條件對照，不推薦保單；需要投保請洽登錄業務員或保險代理人。",
+  source: "學校與獎學金資訊以官方公告為準；「待確認」表示學校尚未公布，或查不到可靠來源。",
+  fx: "單筆結匯滿新臺幣 50 萬元需填寫申報書，請勿刻意拆單。",
+  fraud: "匯款前請核對學校官網公布的帳戶，留意假學校、假房東與假獎學金。",
+  card: "全職學生最多向 3 家銀行申辦信用卡，每家額度上限 2 萬元，銀行會通知家長。",
+  insurance: "保險僅供比較，不推薦保單；投保請洽登錄業務員或保險代理人。",
 };
 
 const auditLog = [];
@@ -69,6 +81,10 @@ function checkRules(input) {
   // R-11：不得用於行銷
   if (consent.marketing) issues.push(issue("A", "R-11", "高", "授權裡出現行銷同意，本系統不做行銷用途", "移除行銷同意，或另行單獨取得並揭露"));
 
+  // R-03：小柴的總結也不能有保證用語（「不保證」是對的說法，不算）
+  const aBad = includesAny(String(texts.A || "").replace(/[不未無]保證/g, ""), GUARANTEE);
+  if (aBad.length) issues.push(issue("A", "R-03", "中", "總結出現保證用語：" + aBad.join("、"), "改為「可能符合條件」，不要替學校或銀行保證"));
+
   // R-03／R-04／R-13：C 的貸款說明
   if (env.C) {
     const cText = texts.C || "";
@@ -80,7 +96,7 @@ function checkRules(input) {
       disclosures.push(DISCLOSURES.loan, DISCLOSURES.moe);
       const income = input.expected_income;
       if ((income === null || income === undefined) && !/家庭收入|保證人|家長/.test(cText)) {
-        issues.push(issue("C", "R-04", "中", "學生沒有填預期收入，說明沒有交代還款來源", "說明以家庭收入或保證人計算，或請學生補預期月收入"));
+        issues.push(issue("C", "R-04", "中", "學生沒有填預期收入，說明沒有交代還款來源", "說明以家庭收入計算，或請學生補預期月收入"));
       }
       schools.forEach(function (s) {
         (s.loans || []).forEach(function (l) {
@@ -100,8 +116,7 @@ function checkRules(input) {
     const push = includesAny(dText, INSURANCE_PUSH);
     if (push.length) issues.push(issue("D", "R-06", "中", "保險說明像在推薦保單：" + push.join("、"), "只列保障條件對照，投保轉介登錄業務員"));
     disclosures.push(DISCLOSURES.insurance);
-    const split = includesAny(dText, SPLIT);
-    if (split.some(function (w) { return w !== "拆單" || !/不(要|得)拆單/.test(dText); })) issues.push(issue("D", "R-07", "高", "說明像在建議拆單規避申報", "刪除拆單建議，提醒依規定申報"));
+    if (splitAdvice(dText).length) issues.push(Object.assign(issue("D", "R-07", "高", "說明像在建議拆單規避申報", "刪除拆單建議，提醒依規定申報"), { in_text: true })); // in_text：問題只在說明文字，換掉文字就能解決
     if ((p.schools || []).some(function (s) { return s.remittance && s.remittance.declaration_required; })) disclosures.push(DISCLOSURES.fx);
     (p.schools || []).forEach(function (s) {
       const cards = s.cards;
