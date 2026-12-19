@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>留學財務長 AI｜英國碩士成本試算</title>
+  <title>留學柴務長｜英國碩士成本試算</title>
   <meta name="description" content="台灣學生赴英國讀碩士的成本、資金缺口與付款可行性試算。只比較、不保證核貸。" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -12,19 +12,25 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-id">
-        <span class="logo" aria-hidden="true">留</span>
-        <h1>留學財務長 AI</h1>
+        <span class="logo" aria-hidden="true"><img src="assets/xiaocai.webp" alt="" width="40" height="40" /></span>
+        <h1>留學柴務長</h1>
       </div>
       <div class="scope">網站模擬 · 先只做英國 · 不保證核貸</div>
     </div>
-    <nav aria-label="模組">
-      <button class="nav-btn" type="button" title="引導流程" data-page="g" aria-current="page">引導流程</button>
-      <button class="nav-btn" type="button" title="彙整（A）" data-page="a">彙整（A）</button>
-      <button class="nav-btn" type="button" title="選校與獎學金（B）" data-page="b">選校與獎學金（B）</button>
-      <button class="nav-btn" type="button" title="成本與貸款（C）" data-page="c">成本與貸款（C）</button>
-      <button class="nav-btn" type="button" title="金融工具比較（D）" data-page="d">金融工具比較（D）</button>
-      <button class="nav-btn" type="button" title="審查與來源（E）" data-page="e">審查與來源（E）</button>
-      <button class="nav-btn" type="button" title="AI 助理（試作）" data-page="ai">AI 助理（試作）</button>
+    <nav aria-label="頁面">
+      <button class="nav-btn" type="button" title="引導流程" data-page="g" aria-current="page">我的試算</button>
+      <details class="nav-more">
+        <summary>詳細資料</summary>
+        <div class="nav-menu">
+          <button class="nav-btn" type="button" title="彙整（A）" data-page="a">完整報告 <small>A</small></button>
+          <button class="nav-btn" type="button" title="選校與獎學金（B）" data-page="b">學校與獎學金 <small>B</small></button>
+          <button class="nav-btn" type="button" title="成本與貸款（C）" data-page="c">成本與貸款 <small>C</small></button>
+          <button class="nav-btn" type="button" title="金融工具比較（D）" data-page="d">付款與金融工具 <small>D</small></button>
+          <button class="nav-btn" type="button" title="審查與來源（E）" data-page="e">數字來源 <small>E</small></button>
+          <button class="nav-btn" type="button" title="AI 助理（試作）" data-page="ai">AI 助理（試作）</button>
+          <p class="nav-menu-note">網站模擬・先只做英國・不保證錄取、簽證或核貸</p>
+        </div>
+      </details>
     </nav>
   </header>
   <main>
@@ -287,22 +293,22 @@
     </section>
   </main>
   <footer>
-    第八組「留學財務長 AI」課堂網站模擬。比較方案用，不構成錄取、簽證或貸款承諾。公布價查閱至 2026-11-12（台北時間），不是 2028 入學保證。正式 Demo 尚未放行。
+    第八組「留學柴務長」課堂網站模擬。比較方案用，不構成錄取、簽證或貸款承諾。公布價查閱至 2026-11-12（台北時間），不是 2028 入學保證。正式 Demo 尚未放行。
   </footer>
   <div class="buddy" id="buddy">
-    <div class="buddy-controls" role="group" aria-label="小財控制">
-      <button id="buddy-mini" type="button" aria-label="縮小小財" title="縮小">−</button>
-      <button id="buddy-hide" type="button" aria-label="隱藏小財" title="隱藏">×</button>
+    <div class="buddy-controls" role="group" aria-label="小柴控制">
+      <button id="buddy-mini" type="button" aria-label="縮小小柴" title="縮小">−</button>
+      <button id="buddy-hide" type="button" aria-label="隱藏小柴" title="隱藏">×</button>
     </div>
     <div class="buddy-dialogue" id="buddy-dialogue" hidden>
       <p id="buddy-tip" role="status" aria-live="polite"></p>
-      <button class="buddy-dismiss" id="buddy-dismiss" type="button" aria-label="關閉小財對話">×</button>
+      <button class="buddy-dismiss" id="buddy-dismiss" type="button" aria-label="關閉小柴對話">×</button>
     </div>
-    <button class="buddy-body" id="buddy-btn" type="button" aria-label="聽小財的小提醒" aria-controls="buddy-dialogue" aria-expanded="false">
+    <button class="buddy-body" id="buddy-btn" type="button" aria-label="聽小柴的小提醒" aria-controls="buddy-dialogue" aria-expanded="false">
       <span class="buddy-figure" aria-hidden="true"><img src="assets/xiaocai.webp" alt="" width="512" height="512" /></span>
     </button>
   </div>
-  <button class="buddy-recall" id="buddy-recall" type="button" hidden>叫回小財</button>
+  <button class="buddy-recall" id="buddy-recall" type="button" hidden>叫回小柴</button>
   <noscript>這個頁面需要 JavaScript 才能試算。它仍是靜態檔，沒有另外的建置步驟。</noscript>
   <script src="shared/constants.js"></script>
   <script src="shared/contract.js"></script>

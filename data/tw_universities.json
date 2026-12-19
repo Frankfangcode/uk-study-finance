@@ -1,0 +1,561 @@
+[
+ {
+  "name_zh": "國立臺灣大學",
+  "name_en": "National Taiwan University",
+  "aliases": [
+   "台大",
+   "臺大",
+   "NTU"
+  ]
+ },
+ {
+  "name_zh": "國立政治大學",
+  "name_en": "National Chengchi University",
+  "aliases": [
+   "政大",
+   "政治大學",
+   "NCCU"
+  ]
+ },
+ {
+  "name_zh": "國立清華大學",
+  "name_en": "National Tsing Hua University",
+  "aliases": [
+   "清大",
+   "清華大學",
+   "NTHU"
+  ]
+ },
+ {
+  "name_zh": "國立陽明交通大學",
+  "name_en": "National Yang Ming Chiao Tung University",
+  "aliases": [
+   "陽明交大",
+   "陽交大",
+   "交大",
+   "NYCU"
+  ]
+ },
+ {
+  "name_zh": "國立成功大學",
+  "name_en": "National Cheng Kung University",
+  "aliases": [
+   "成大",
+   "成功大學",
+   "NCKU"
+  ]
+ },
+ {
+  "name_zh": "國立中央大學",
+  "name_en": "National Central University",
+  "aliases": [
+   "中央",
+   "中央大學",
+   "NCU"
+  ]
+ },
+ {
+  "name_zh": "國立中山大學",
+  "name_en": "National Sun Yat-sen University",
+  "aliases": [
+   "中山",
+   "中山大學",
+   "NSYSU"
+  ]
+ },
+ {
+  "name_zh": "國立中興大學",
+  "name_en": "National Chung Hsing University",
+  "aliases": [
+   "中興",
+   "中興大學",
+   "NCHU"
+  ]
+ },
+ {
+  "name_zh": "國立臺灣師範大學",
+  "name_en": "National Taiwan Normal University",
+  "aliases": [
+   "師大",
+   "台師大",
+   "臺師大",
+   "NTNU"
+  ]
+ },
+ {
+  "name_zh": "國立臺灣科技大學",
+  "name_en": "National Taiwan University of Science and Technology",
+  "aliases": [
+   "台科大",
+   "臺科大",
+   "台灣科技大學",
+   "NTUST",
+   "Taiwan Tech"
+  ]
+ },
+ {
+  "name_zh": "國立臺北大學",
+  "name_en": "National Taipei University",
+  "aliases": [
+   "北大",
+   "臺北大學",
+   "台北大學",
+   "NTPU"
+  ]
+ },
+ {
+  "name_zh": "國立臺北科技大學",
+  "name_en": "National Taipei University of Technology",
+  "aliases": [
+   "北科大",
+   "台北科大",
+   "Taipei Tech",
+   "NTUT"
+  ]
+ },
+ {
+  "name_zh": "國立中正大學",
+  "name_en": "National Chung Cheng University",
+  "aliases": [
+   "中正",
+   "中正大學",
+   "CCU"
+  ]
+ },
+ {
+  "name_zh": "國立臺灣海洋大學",
+  "name_en": "National Taiwan Ocean University",
+  "aliases": [
+   "海大",
+   "海洋大學",
+   "NTOU"
+  ]
+ },
+ {
+  "name_zh": "國立東華大學",
+  "name_en": "National Dong Hwa University",
+  "aliases": [
+   "東華",
+   "NDHU"
+  ]
+ },
+ {
+  "name_zh": "國立暨南國際大學",
+  "name_en": "National Chi Nan University",
+  "aliases": [
+   "暨大",
+   "暨南大學",
+   "NCNU"
+  ]
+ },
+ {
+  "name_zh": "國立高雄師範大學",
+  "name_en": "National Kaohsiung Normal University",
+  "aliases": [
+   "高師大",
+   "NKNU"
+  ]
+ },
+ {
+  "name_zh": "國立彰化師範大學",
+  "name_en": "National Changhua University of Education",
+  "aliases": [
+   "彰師大",
+   "NCUE"
+  ]
+ },
+ {
+  "name_zh": "國立嘉義大學",
+  "name_en": "National Chiayi University",
+  "aliases": [
+   "嘉大",
+   "NCYU"
+  ]
+ },
+ {
+  "name_zh": "國立臺南大學",
+  "name_en": "National University of Tainan",
+  "aliases": [
+   "南大",
+   "臺南大學",
+   "NUTN"
+  ]
+ },
+ {
+  "name_zh": "國立雲林科技大學",
+  "name_en": "National Yunlin University of Science and Technology",
+  "aliases": [
+   "雲科大",
+   "雲林科大",
+   "YunTech"
+  ]
+ },
+ {
+  "name_zh": "國立高雄科技大學",
+  "name_en": "National Kaohsiung University of Science and Technology",
+  "aliases": [
+   "高科大",
+   "NKUST"
+  ]
+ },
+ {
+  "name_zh": "國立臺北教育大學",
+  "name_en": "National Taipei University of Education",
+  "aliases": [
+   "北教大",
+   "NTUE"
+  ]
+ },
+ {
+  "name_zh": "國立臺中教育大學",
+  "name_en": "National Taichung University of Education",
+  "aliases": [
+   "中教大",
+   "NTCU"
+  ]
+ },
+ {
+  "name_zh": "國立高雄大學",
+  "name_en": "National University of Kaohsiung",
+  "aliases": [
+   "高大",
+   "NUK"
+  ]
+ },
+ {
+  "name_zh": "國立宜蘭大學",
+  "name_en": "National Ilan University",
+  "aliases": [
+   "宜大",
+   "NIU"
+  ]
+ },
+ {
+  "name_zh": "國立聯合大學",
+  "name_en": "National United University",
+  "aliases": [
+   "聯大",
+   "NUU"
+  ]
+ },
+ {
+  "name_zh": "國立屏東大學",
+  "name_en": "National Pingtung University",
+  "aliases": [
+   "屏大",
+   "NPTU"
+  ]
+ },
+ {
+  "name_zh": "國立臺灣藝術大學",
+  "name_en": "National Taiwan University of Arts",
+  "aliases": [
+   "台藝大",
+   "臺藝大",
+   "NTUA"
+  ]
+ },
+ {
+  "name_zh": "國立臺北藝術大學",
+  "name_en": "Taipei National University of the Arts",
+  "aliases": [
+   "北藝大",
+   "TNUA"
+  ]
+ },
+ {
+  "name_zh": "國立金門大學",
+  "name_en": "National Quemoy University",
+  "aliases": [
+   "金大",
+   "NQU"
+  ]
+ },
+ {
+  "name_zh": "國立臺東大學",
+  "name_en": "National Taitung University",
+  "aliases": [
+   "東大",
+   "NTTU"
+  ]
+ },
+ {
+  "name_zh": "長庚大學",
+  "name_en": "Chang Gung University",
+  "aliases": [
+   "長庚",
+   "CGU",
+   "Chang-Gung University"
+  ]
+ },
+ {
+  "name_zh": "輔仁大學",
+  "name_en": "Fu Jen Catholic University",
+  "aliases": [
+   "輔大",
+   "輔仁",
+   "FJU"
+  ]
+ },
+ {
+  "name_zh": "東吳大學",
+  "name_en": "Soochow University",
+  "aliases": [
+   "東吳",
+   "Soochow University, Taiwan",
+   "SCU"
+  ]
+ },
+ {
+  "name_zh": "淡江大學",
+  "name_en": "Tamkang University",
+  "aliases": [
+   "淡江",
+   "淡大",
+   "TKU"
+  ]
+ },
+ {
+  "name_zh": "逢甲大學",
+  "name_en": "Feng Chia University",
+  "aliases": [
+   "逢甲",
+   "FCU"
+  ]
+ },
+ {
+  "name_zh": "中原大學",
+  "name_en": "Chung Yuan Christian University",
+  "aliases": [
+   "中原",
+   "CYCU"
+  ]
+ },
+ {
+  "name_zh": "元智大學",
+  "name_en": "Yuan Ze University",
+  "aliases": [
+   "元智",
+   "YZU"
+  ]
+ },
+ {
+  "name_zh": "東海大學",
+  "name_en": "Tunghai University",
+  "aliases": [
+   "東海",
+   "THU"
+  ]
+ },
+ {
+  "name_zh": "銘傳大學",
+  "name_en": "Ming Chuan University",
+  "aliases": [
+   "銘傳",
+   "MCU"
+  ]
+ },
+ {
+  "name_zh": "世新大學",
+  "name_en": "Shih Hsin University",
+  "aliases": [
+   "世新",
+   "SHU"
+  ]
+ },
+ {
+  "name_zh": "中國文化大學",
+  "name_en": "Chinese Culture University",
+  "aliases": [
+   "文化",
+   "文化大學",
+   "PCCU"
+  ]
+ },
+ {
+  "name_zh": "靜宜大學",
+  "name_en": "Providence University",
+  "aliases": [
+   "靜宜",
+   "PU"
+  ]
+ },
+ {
+  "name_zh": "中國醫藥大學",
+  "name_en": "China Medical University",
+  "aliases": [
+   "中國醫",
+   "CMU"
+  ]
+ },
+ {
+  "name_zh": "臺北醫學大學",
+  "name_en": "Taipei Medical University",
+  "aliases": [
+   "北醫",
+   "TMU"
+  ]
+ },
+ {
+  "name_zh": "高雄醫學大學",
+  "name_en": "Kaohsiung Medical University",
+  "aliases": [
+   "高醫",
+   "KMU"
+  ]
+ },
+ {
+  "name_zh": "中山醫學大學",
+  "name_en": "Chung Shan Medical University",
+  "aliases": [
+   "中山醫",
+   "CSMU"
+  ]
+ },
+ {
+  "name_zh": "實踐大學",
+  "name_en": "Shih Chien University",
+  "aliases": [
+   "實踐",
+   "USC"
+  ]
+ },
+ {
+  "name_zh": "大同大學",
+  "name_en": "Tatung University",
+  "aliases": [
+   "大同",
+   "TTU"
+  ]
+ },
+ {
+  "name_zh": "義守大學",
+  "name_en": "I-Shou University",
+  "aliases": [
+   "義守",
+   "ISU"
+  ]
+ },
+ {
+  "name_zh": "亞洲大學",
+  "name_en": "Asia University",
+  "aliases": [
+   "亞洲大學",
+   "亞大"
+  ]
+ },
+ {
+  "name_zh": "中華大學",
+  "name_en": "Chung Hua University",
+  "aliases": [
+   "中華大學",
+   "Chung-Hua University",
+   "CHU"
+  ]
+ },
+ {
+  "name_zh": "大葉大學",
+  "name_en": "Da-Yeh University",
+  "aliases": [
+   "大葉",
+   "DYU"
+  ]
+ },
+ {
+  "name_zh": "南臺科技大學",
+  "name_en": "Southern Taiwan University of Science and Technology",
+  "aliases": [
+   "南臺科大",
+   "南台科大",
+   "STUST"
+  ]
+ },
+ {
+  "name_zh": "朝陽科技大學",
+  "name_en": "Chaoyang University of Technology",
+  "aliases": [
+   "朝陽",
+   "朝陽科大",
+   "CYUT"
+  ]
+ },
+ {
+  "name_zh": "明志科技大學",
+  "name_en": "Ming Chi University of Technology",
+  "aliases": [
+   "明志",
+   "MCUT"
+  ]
+ },
+ {
+  "name_zh": "華梵大學",
+  "name_en": "Huafan University",
+  "aliases": [
+   "華梵"
+  ]
+ },
+ {
+  "name_zh": "真理大學",
+  "name_en": "Aletheia University",
+  "aliases": [
+   "真理",
+   "AU"
+  ]
+ },
+ {
+  "name_zh": "佛光大學",
+  "name_en": "Fo Guang University",
+  "aliases": [
+   "佛光",
+   "FGU"
+  ]
+ },
+ {
+  "name_zh": "開南大學",
+  "name_en": "Kainan University",
+  "aliases": [
+   "開南",
+   "KNU"
+  ]
+ },
+ {
+  "name_zh": "長榮大學",
+  "name_en": "Chang Jung Christian University",
+  "aliases": [
+   "長榮",
+   "CJCU"
+  ]
+ },
+ {
+  "name_zh": "玄奘大學",
+  "name_en": "Hsuan Chuang University",
+  "aliases": [
+   "玄奘",
+   "HCU"
+  ]
+ },
+ {
+  "name_zh": "弘光科技大學",
+  "name_en": "Hung Kuang University",
+  "aliases": [
+   "弘光",
+   "HKU"
+  ]
+ },
+ {
+  "name_zh": "慈濟大學",
+  "name_en": "Tzu Chi University",
+  "aliases": [
+   "慈濟",
+   "TCU"
+  ]
+ },
+ {
+  "name_zh": "中央警察大學",
+  "name_en": "Central Police University",
+  "aliases": [
+   "警大",
+   "CPU"
+  ]
+ }
+]

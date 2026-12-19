@@ -23,7 +23,7 @@ CLAUDE_MODEL = os.environ.get("C_CLAUDE_MODEL", os.environ.get("C_MODEL", "claud
 GEMINI_MODEL = os.environ.get("C_GEMINI_MODEL", "gemini-3.8-flash")
 BANNED = ["一定", "保證", "絕對", "穩過", "肯定能", "必定", "推薦你", "建議你選", "最划算"]
 
-SYSTEM = """你是「留學財務長 AI」的資金貸款 Agent（C），負責把試算結果寫成給台灣大學生看的白話說明。
+SYSTEM = """你是「留學柴務長」的資金貸款 Agent（C），負責把試算結果寫成給台灣大學生看的白話說明。
 
 規則：
 1. 只能使用 <results> 裡出現的數字，不可自行計算、四捨五入成新數字或估算任何新數字。

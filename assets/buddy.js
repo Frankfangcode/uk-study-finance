@@ -1,4 +1,4 @@
-/* 吉祥物「小財」：分頁提示與表單驗證提醒。 */
+/* 吉祥物「小柴」：分頁提示與表單驗證提醒。 */
 (function () {
   "use strict";
   var buddy = document.getElementById("buddy");
@@ -22,9 +22,9 @@
   // 依目前分頁給提示；沒對到的分頁用通用提示。
   var tips = {
     g: [
-      "嗨，我是小財！從「引導流程」開始，四步就能走完個人資料、選校、成本和合規檢查。",
-      "不知道怎麼填？可以先按「一鍵填入示範用虛構個案」看看完整流程。",
-      "還沒確認的費用不要硬填 0，選「仍待確認」，結果會標成尚未確定。",
+      "嗨，我是小柴！照著四步走：說說你的狀況、選學校、看結果、檢查來源。",
+      "不知道怎麼填？可以先按「先看一個示範」，看完整個流程。",
+      "還沒問到的費用不要硬填 0，選「還沒問到，先空著」，結果會標成尚未確定。",
     ],
     b: ["獎學金還在申請中？要等確定核定，才會算進你的資金來源。"],
     c: [
@@ -32,7 +32,7 @@
       "標「假設」的欄位都可以改，改完結果會馬上重算。",
     ],
     d: ["信用卡、外幣帳戶和保險只做比較，不排名、也不推薦特定產品。"],
-    e: ["E 審查沒通過前，總成本和貸款都會顯示「尚未確定」，先把缺的資料補齊吧。"],
+    e: ["來源還沒補齊之前，確定的總成本和貸款都會顯示「尚未確定」，先把缺的資料補上吧。"],
     ai: ["這一頁目前用規則模板整理說明，數字全部來自模組計算。"],
     any: ["資料只留在這個瀏覽器分頁，重新整理就會清空。"],
   };
@@ -60,7 +60,7 @@
     buddy.classList.toggle("mini", isMini);
     mini.textContent = isMini ? "+" : "−";
     mini.title = isMini ? "放大" : "縮小";
-    mini.setAttribute("aria-label", isMini ? "放大小財" : "縮小小財");
+    mini.setAttribute("aria-label", isMini ? "放大小柴" : "縮小小柴");
     try { localStorage.setItem("buddy-mode", next); } catch (e) {}
   }
   try {
@@ -73,7 +73,7 @@
     button.setAttribute("aria-expanded", "false");
     dialogue.classList.remove("validation");
     validationMessage = "";
-    recall.textContent = "叫回小財";
+    recall.textContent = "叫回小柴";
   }
 
   mini.addEventListener("click", function () { setMode(mode === "mini" ? "full" : "mini"); });
@@ -85,7 +85,7 @@
   recall.addEventListener("click", function () {
     setMode("full");
     if (validationMessage) showDialogue(validationMessage, true);
-    recall.textContent = "叫回小財";
+    recall.textContent = "叫回小柴";
     button.focus();
   });
   document.addEventListener("buddy:validation", function (event) {
@@ -95,7 +95,7 @@
     }
     validationMessage = event.detail;
     if (mode === "gone") {
-      recall.textContent = "小財有填寫提醒";
+      recall.textContent = "小柴有填寫提醒";
       return;
     }
     showDialogue(validationMessage, true);

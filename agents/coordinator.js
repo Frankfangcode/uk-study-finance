@@ -221,7 +221,7 @@
     var provider = (model && model.provider) || "rule";
     var label = (model && model.label) || provider;
 
-    var lines = ["留學財務長 AI｜AI 助理（試作）回覆"];
+    var lines = ["留學柴務長｜AI 助理（試作）回覆"];
     if (state && state.demo) lines.push("【示範用虛構個案】個人資料、資金與校方強制保險的來源都是虛構的，不是真實個案。");
     lines.push("說明文字來源：" + label + "。數字全部來自模組計算，模型只整理文字。");
     if (failed.length) {

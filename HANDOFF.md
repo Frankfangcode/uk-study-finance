@@ -205,3 +205,14 @@ c.run(state,opts).then(result => console.log(JSON.stringify(result.reports,null,
 - 最終驗收　node tests/a-city.js、A 和副本的 npm test 均成功。Node 24.13.0，紀錄 ../../outputs/a14-verified-a.log、a14-verified-joint.log；副本 agent_c 的 python -X utf8 -m pytest -q 通過 25 項，見 a14-python.log。未執行遠端 CI。
 - Chrome　../../outputs/a14-browser.js 在兩份版本操作既有頁面，先用虛構資料調自備款至 NT$650,000，愛丁堡保險改 £400，空來源被擋，補上來源後小計 NT$2,976,626.10，切回格拉斯哥 NT$2,405,567.85。新介面以同一表單副本加合成授權測試，匯率界線 42.64、生活費減少 NT$51,660、優先補愛丁堡、撤回後擋再算。兩份均無頁面例外。副本攔截兩個外部匯率請求，不驗即時牌價。首次本機載入逾時，調整測試等待頁面就緒後再重跑。見 a14-chrome-a.log、a14-chrome-joint.log。
 - 下一步　Claude 補設計後接學生操作，再重跑含新畫面的桌機與手機驗收。C 仍需確認整合修正，D／E 仍需提供正式退修與放行證據。沿用前節技能，另依 impeccable 與 emil-design-eng 核對前端範圍，不宣稱新畫面已交付。
+
+## 本輪狀態｜2026-12-18 Hunter（B）：UI 改版與照 HW2 原稿重構成多 agent
+
+分支 hunter/ui-refresh，起點 main b89b718（PR #7–#10 合併後）。**2026-12-19 更新**：之後又把主畫面改成和小柴對話、加上資金規劃、文件上傳與五隻動物動作，`npm test` 467 項通過，已開草稿 PR；組員模組有改到的地方等大家看過再決定要不要合併。以下是 12/18 當時的紀錄。
+
+- UI 改版：純白小柴風格、一題一頁、導覽只留「我的試算」，規則寫在 `PRODUCT.md`、`DESIGN.md`。前節 A13「缺 UI/UX 設計依據」的阻塞可以照這兩份接。
+- 多 agent 重構：新加 `system/`（A～E）、`server/`、`advisor.html`、`advisor/`、`data/`，設計對照與驗收寫在 `docs/hw2-implementation.md`。既有 `modules/`、`agents/` 保留，新系統當工具呼叫。
+- B 資料：20 所英國大學、47 個學程、8 筆獎學金，每個數字有來源與 2026-12-18 查證日；3 個學程學費、19 個截止日、所有校方強制保險仍待確認。
+- 改到組員的檔案：`modules/a/profile.js` 的 B 白名單加 `academic.background_tags`（原本 B 收不到科系背景，主修判斷永遠待確認）；C、D、E 仍拿不到。Andy 請過目。
+- 獨立審查：三位 Sonnet 5.5 審查加一位 Opus 5.5 裁定，修了授權繞過、原型污染、伺服器會被怪網址打掛等問題，新增 `tests/hw2-security.js`；細節在 `docs/hw2-implementation.md`。
+- 驗證：`npm test` 377 項 PASS、0 FAIL；真的 AI 模式走完一輪，輸入約 7.8 萬 token（改精簡前約 27.3 萬）；Playwright 配套 Chromium 桌機與手機走完規則模式整段對話，沒有頁面錯誤。金鑰只在本機 `.env.local`，不要提交。

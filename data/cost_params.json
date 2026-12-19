@@ -1,0 +1,46 @@
+{
+  "_note": "起始值來自原稿 B 第四節（截至 2026-10-27）；2026-12-19 重查 gov.uk，生活費基準已從倫敦 £1,529、倫敦以外 £1,171 調成 £1,570、£1,203。生活費基準是英國學生簽證的財力門檻，原稿用它當保守起點，乘以實際月數；簽證財力最多算 9 個月，但生活費照實際月數算。",
+  "living_monthly_gbp": {
+    "london": {
+      "amount": 1570,
+      "source_url": "https://www.gov.uk/student-visa/money",
+      "updated_at": "2026-12-19",
+      "note": "倫敦＝City of London 與 32 個行政區"
+    },
+    "outside_london": {
+      "amount": 1203,
+      "source_url": "https://www.gov.uk/student-visa/money",
+      "updated_at": "2026-12-19"
+    }
+  },
+  "visa_fee_gbp": {
+    "amount": 558,
+    "source_url": "https://www.gov.uk/student-visa",
+    "updated_at": "2026-12-19",
+    "note": "從英國境外申請"
+  },
+  "ihs_per_year_gbp": {
+    "amount": 776,
+    "source_url": "https://www.gov.uk/healthcare-immigration-application/how-much-pay",
+    "updated_at": "2026-12-19",
+    "note": "不足半年收半年；簽證效期依 Appendix Student 為開課前 1 個月到結束後 4 個月（課程 12 個月以上）"
+  },
+  "visa_funds": {
+    "living_months_max": 9,
+    "hold_days": 28,
+    "apply_within_days": 31,
+    "taiwan_note": "台灣在 gov.uk 的免附名單上：申請時通常不用附存款證明，但簽證單位可能要求補，所以還是要準備好",
+    "source_url": "https://www.gov.uk/student-visa/money",
+    "updated_at": "2026-12-19"
+  },
+  "visa_length_rule": {
+    "note": "IHS 由 C 引擎依課程月數套簽證級距計算（modules/c/engine.js），這裡不另寫一套規則",
+    "source_url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student",
+    "updated_at": "2026-10-27"
+  },
+  "visa_apply_earliest_months_before": {
+    "amount": 6,
+    "source_url": "https://www.gov.uk/student-visa",
+    "updated_at": "2026-10-27"
+  }
+}

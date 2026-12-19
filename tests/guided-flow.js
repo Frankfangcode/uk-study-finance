@@ -45,8 +45,22 @@ function open() {
       assert.ok(has(ui.html(), 'data-g-action="' + action + '"'), "畫面上沒有按鈕 " + action);
       app.dispatch("click", Object.assign({ "data-g-action": action }, extra || {}));
     },
-    next: function () { ui.click("next"); },
-    prev: function () { ui.click("prev"); },
+    // 引導流程一次只問一題：「下一步」＝一直按「繼續」，直到進到下一大步，或停在同一頁（被擋下）為止。
+    next: function () { ui.walk("next"); },
+    prev: function () { ui.walk("prev"); },
+    walk: function (action) {
+      var start = ui.step();
+      for (var i = 0; i < 20; i++) {
+        var before = ui.page();
+        ui.click(action);
+        if (ui.step() !== start || ui.page() === before) return;
+      }
+      throw new Error("按了 20 次" + action + " 還沒換大步");
+    },
+    page: function () {
+      var m = /data-g-q="(\d+)"/.exec(ui.html());
+      return ui.step() + ":" + (m ? m[1] : "?");
+    },
     pick: function (key, on) {
       assert.ok(has(ui.html(), 'data-g-programme="' + key + '"'), "畫面上沒有學程 " + key);
       app.dispatch("change", { "data-g-programme": key }, { checked: on !== false });
@@ -114,12 +128,16 @@ check("分頁：引導流程排第一個且預設開啟，原有五個分頁都�
 });
 
 check("第 1 步驗證：空值、負數、0 或負的貸款期數都擋下，停在第 1 步", function () {
+  // 一次只問一題：每一題擋在自己那一頁，錯誤訊息照樣要出現。
   var ui = open();
+  ui.next();
+  assert.strictEqual(ui.step(), 1, "必填沒填不能前進");
+  assert.ok(has(ui.html(), "「預計入學年（西元）」不能留空"));
+  ui.type("intakeYear", 2027);
   ui.next();
   assert.strictEqual(ui.step(), 1, "必填沒填不能前進");
   assert.ok(has(ui.html(), "「自備款（台幣）」不能留空"));
   assert.ok(has(ui.html(), "空白不會被當成 0"));
-  assert.ok(has(ui.html(), "「預計入學年（西元）」不能留空"));
 
   fillProfile(ui, { savings: -1 });
   ui.next();
@@ -197,7 +215,7 @@ check("未處理待確認：第 3 步顯示尚未確定，不出現總成本數�
   ui.next();
   assert.strictEqual(ui.step(), 4);
   html = ui.html();
-  assert.ok(has(html, "E 審查：<b>退修</b>"));
+  assert.ok(has(html, "來源檢查：<b>需要補資料</b>"));
   assert.ok(has(html, "還缺什麼"));
   assert.ok(has(html, "<span>總成本</span><strong>" + NOT_FINAL + "</strong>"));
 
@@ -283,7 +301,7 @@ check("選 (a) 自報來源：保留算術與標示，A 不放行確定值", fun
 
   ui.next();
   html = ui.html();
-  assert.ok(has(html, "E 審查：<b>PASS</b>"));
+  assert.ok(has(html, "來源檢查：<b>通過</b>"));
   assert.ok(has(html, "1 項來源是" + SELF));
   assert.ok(has(html, "尚未放行"), "E PASS 不等於正式 Demo 放行");
 
@@ -381,7 +399,7 @@ check("示範按鈕：有已知小計、自報不放行、虛構標示且可清�
   // 每一步都看得到虛構標示。
   ui.next();
   assert.ok(has(ui.html(), "<b>示範用虛構個案</b>"));
-  assert.ok(has(ui.html(), "E 審查：<b>PASS</b>"));
+  assert.ok(has(ui.html(), "來源檢查：<b>通過</b>"));
   ui.click("goto", { "data-g-step": "2" });
   assert.ok(has(ui.html(), "<b>示範用虛構個案</b>"));
   assert.ok(has(ui.html(), G.DEMO_SOURCE));
@@ -464,7 +482,7 @@ check("多校：自報與待確認皆不放行，各校資料分開", function (
   ui.next();
   assert.strictEqual(ui.step(), 3, "下一步會自動套用有來源的選擇");
   var html = ui.html();
-  assert.ok(has(html, "一起看"));
+  assert.ok(has(html, "兩所一起比"));
   assert.ok(has(html, "<span>總成本</span><strong>" + NOT_FINAL + "</strong>"));
   assert.ok(has(html, "<span>總成本</span><strong>" + NOT_FINAL + "</strong>"));
   var edinburgh = html.slice(html.lastIndexOf("<h3>愛丁堡大學"));

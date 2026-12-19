@@ -1,0 +1,176 @@
+[
+ {
+  "id": "exeter-taiwan-pgt-2027",
+  "school_id": "exeter",
+  "name": "Exeter 台灣學生碩士獎學金（2027 年 9 月入學）",
+  "provider": "University of Exeter",
+  "amount": {
+   "amount": 5000,
+   "currency": "GBP"
+  },
+  "eligibility": {},
+  "deadline": null,
+  "note": "no separate application is required; the scholarship is automatically applied to eligible student offers；a limited number of programmes may be excluded",
+  "source_url": "https://www.exeter.ac.uk/international-students/taiwan/",
+  "updated_at": "2026-12-18"
+ },
+ {
+  "id": "lancaster-regional-2027",
+  "school_id": "lancaster",
+  "name": "Lancaster 國際區域碩士獎學金（2027 入學）",
+  "provider": "Lancaster University",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP"
+  },
+  "intake_years": [
+   2027
+  ],
+  "eligibility": {
+   "degrees": [
+    "master"
+   ],
+   "conditions_note": "需要大學平均達 1st 或 2:1 等級、接受 2027 入學 offer、全日制在校課程；外部補助達學費一半以上就不能領"
+  },
+  "deadline": null,
+  "note": "There is no separate application process；cannot be combined with any other scholarships awarded by Lancaster University",
+  "source_url": "https://www.lancaster.ac.uk/study/fees-and-funding/scholarships-and-bursaries/postgraduate-international-regional-scholarship/",
+  "updated_at": "2026-12-18"
+ },
+ {
+  "id": "st-andrews-st-leonards-2027",
+  "school_id": "st-andrews",
+  "name": "St Leonard's 國際碩士獎學金（2027 入學）",
+  "provider": "University of St Andrews",
+  "amount": null,
+  "intake_years": [
+   2027
+  ],
+  "eligibility": {
+   "conditions_note": "三種：全額學費加 £18,000 生活津貼、學費減 75%、學費減 25% 或 50%；要符合財務需求、第一等成績、領導表現等至少一項，送出課程申請後另外申請"
+  },
+  "deadline": "2027-02-03",
+  "note": "Application period closes: Wednesday 3 February 2027；cannot be combined with other tuition scholarships",
+  "source_url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-leonards-masters-scholarship-international/",
+  "updated_at": "2026-12-18"
+ },
+ {
+  "id": "moe-gssa-116",
+  "school_id": null,
+  "name": "教育部留學獎學金（116 年甄試）",
+  "provider": "教育部",
+  "amount": {
+   "amount": 16000,
+   "currency": "USD",
+   "per": "year",
+   "note": "115 年簡章：一般生每年 1 萬 6 千美元、最長 2 年；勵學優秀生、原住民生及身心障礙生每年 3 萬美元"
+  },
+  "eligibility": {
+   "degrees": [
+    "phd"
+   ],
+   "degree_exception_note": "115 年簡章：一般生限攻讀博士（藝術、建築規劃設計學群或新南向國家除外）；勵學優秀生、原住民生、身心障礙生、特殊教育生可攻讀碩士。116 年簡章預計 115 年 12 月底公布，規則可能改"
+  },
+  "deadline": null,
+  "note": "116 年簡章及行政契約書將於 115 年 12 月底公布（教育部 2026-11-20 公告）；115 年報名期間為 115/1/16–2/13，116 年日期以屆時簡章為準；非申請制，書面審查",
+  "source_url": "https://www.scholarship.moe.gov.tw/scholarship/index/index",
+  "updated_at": "2026-12-18"
+ },
+ {
+  "id": "chevening-2027-28",
+  "school_id": null,
+  "name": "Chevening 英國政府獎學金（2027-28）",
+  "provider": "英國外交部 Chevening",
+  "amount": null,
+  "eligibility": {
+   "min_post_grad_work_hours": 2800,
+   "requires_graduated": true,
+   "requires_unconditional_offer": true,
+   "degrees": [
+    "master"
+   ]
+  },
+  "closed": {
+   "text": "官網台灣頁：Applications for 2027-2028 Chevening Scholarships are now closed",
+   "next_round": "下一輪（2028-29）開放日期官網未公布，通常 8 月開放、10 月截止"
+  },
+  "deadline": null,
+  "intake_years": [
+   2027
+  ],
+  "note": "補助學費、每月生活津貼與來回機票；須在 2027-07-08 前取得至少一所無條件錄取（application-timeline 頁）；工作經驗 2,800 小時、結束後回台至少兩年（eligibility 頁）",
+  "source_url": "https://www.chevening.org/scholarship/taiwan/",
+  "updated_at": "2026-12-18",
+  "eligibility_sources": [
+   "https://www.chevening.org/resource-hub/guidance/eligibility/",
+   "https://www.chevening.org/scholarships/application-timeline/"
+  ]
+ },
+ {
+  "id": "sheffield-intl-pgt-2027",
+  "school_id": "sheffield",
+  "name": "Sheffield 國際碩士獎學金 2027（含台灣）",
+  "provider": "University of Sheffield",
+  "amount": {
+   "amount": 7000,
+   "currency": "GBP",
+   "note": "£7,000 tuition fee reduction"
+  },
+  "eligibility": {
+   "conditions_note": "須自費且學費身分為 overseas，不能與外部贊助同時領；自動發放，但要在 2027-07-06 下午 4 點（英國時間）前接受錄取"
+  },
+  "deadline": "2027-07-06",
+  "intake_years": [
+   2027
+  ],
+  "note": "Allocation: Automatic (no application required)；限全日制實體授課碩士；deadline 是接受錄取的期限",
+  "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+  "updated_at": "2026-12-18"
+ },
+ {
+  "id": "newcastle-vcis-2027",
+  "school_id": "newcastle",
+  "name": "Newcastle 副校長國際獎學金（2027 入學）",
+  "provider": "Newcastle University",
+  "amount": {
+   "amount": 8000,
+   "currency": "GBP",
+   "note": "£8,000 tuition fee awards"
+  },
+  "eligibility": {
+   "conditions_note": "官網總覽沒列適用國家，台灣是否適用待確認（台灣頁有列此獎學金名稱）；申請學程後自動考慮，須在 2027-07-31 前接受錄取並付清訂金"
+  },
+  "deadline": "2027-07-31",
+  "intake_years": [
+   2027
+  ],
+  "note": "Automatically considered for a scholarship once you have applied for a course",
+  "source_url": "https://www.ncl.ac.uk/study/global-scholarships/",
+  "updated_at": "2026-12-18"
+ },
+ {
+  "id": "birmingham-chancellors-tw-2027",
+  "school_id": "birmingham",
+  "name": "Birmingham 台日韓研究生校長獎學金（2027 入學）",
+  "provider": "University of Birmingham",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP",
+   "note": "Scholarships of up to £10000，只抵第一年學費"
+  },
+  "eligibility": {
+   "conditions_note": "須住在（domiciled）台灣、日本或南韓，經學校的當地代表申請並接受錄取，依成績與面試評選（2027-06-01 公布面試名單）；商學院學程不適用；不能和政府等外部獎學金同時領"
+  },
+  "deadline": "2027-05-31",
+  "intake_years": [
+   2027
+  ],
+  "note": "Postgraduate Chancellor's Scholarships for Taiwan, Japan & South Korea；Students applying to our Business School programmes are not eligible；closing date 31 May 2027",
+  "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/taiwan-japan-and-south-korea-postgraduate-chancellors-scholarships",
+  "updated_at": "2026-12-18",
+  "program_ids": [
+   "bham-msc-ds",
+   "bham-msc-cs"
+  ]
+ }
+]

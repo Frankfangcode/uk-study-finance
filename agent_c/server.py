@@ -161,7 +161,7 @@ class AgentCExecutor(AgentExecutor):
 
 AGENT_CARD = AgentCard(
     name="StudyCFO-FundingAgent-C",
-    description="留學財務長 AI 的資金貸款 Agent：總成本、資金缺口、留學貸款配對、還款試算與情境模擬。"
+    description="留學柴務長 的資金貸款 Agent：總成本、資金缺口、留學貸款配對、還款試算與情境模擬。"
                 "所有金額由 fin-calc-mcp 程式計算，不保證核貸。",
     url=f"http://127.0.0.1:{PORT}/",
     version="0.1.0",

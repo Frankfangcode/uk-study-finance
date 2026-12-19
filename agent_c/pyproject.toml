@@ -1,7 +1,7 @@
 [project]
 name = "agent-c"
 version = "0.1.0"
-description = "留學財務長 AI：Agent C 資金缺口與貸款（A2A Server + fin-calc-mcp）"
+description = "留學柴務長：Agent C 資金缺口與貸款（A2A Server + fin-calc-mcp）"
 readme = "README.md"
 authors = [
     { name = "Irene", email = "112306002@g.nccu.edu.tw" }

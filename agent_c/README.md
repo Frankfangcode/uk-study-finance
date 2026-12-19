@@ -1,6 +1,6 @@
 # Agent C：資金缺口與貸款
 
-留學財務長 AI（第八組）的 C Agent。它對應 HW2 C 分頁與 HW3 第 4、5 章的設計。
+留學柴務長（第八組）的 C Agent。它對應 HW2 C 分頁與 HW3 第 4、5 章的設計。
 
 ```
 A（LangGraph，A2A Client）

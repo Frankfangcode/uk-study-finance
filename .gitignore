@@ -1,3 +1,12 @@
 .DS_Store
 .screenshots/
 .playwright-cli/
+
+# 本機金鑰，不可上傳
+.env.local
+node_modules/
+
+# 使用者按「記住這次結果」才有的個人資料，不可上傳
+.plans/
+# 官網檢查的待審清單（本機產生）
+.review/

@@ -1,0 +1,2692 @@
+[
+ {
+  "program_id": "uog-msc-dsai",
+  "school_id": "glasgow",
+  "school_name": "University of Glasgow",
+  "school_name_zh": "格拉斯哥大學",
+  "program_name": "MSc Data Science & Artificial Intelligence",
+  "program_name_zh": "資料科學與人工智慧碩士",
+  "field_tags": [
+   "data science",
+   "artificial intelligence"
+  ],
+  "city": "Glasgow",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34815,
+   "currency": "GBP",
+   "academic_year": "2027-28",
+   "status": "verified",
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/data-science-artificial-intelligence/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/data-science-artificial-intelligence/",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending",
+   "source_url": "https://www.gla.ac.uk/myglasgow/policy/studentcontract/termsandconditions/",
+   "updated_at": "2026-11-10",
+   "note": "條款要學生自行處理財產等保險，但不是「這個學程沒有強制校保」的明文"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5 overall with Writing at 6.5 no other subtest less than 6.0; OR 6.5 overall with Writing at 6.0 and no other subtest less than 6.5",
+   "presessional_min_overall": null,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/data-science-artificial-intelligence/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2.1 Hons (or non-UK equivalent) in any degree with Computing as a major subject with at least 50% of credit bearing modules in Computing and Advanced Programming at an average grade of pass",
+   "accepted_tags": [
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering",
+    "mathematics",
+    "statistics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-08",
+   "text": "2027 年 9 月入學分六輪，第一輪 2026-10-01 至 2026-11-05，最後一輪 2027-05-14 至 2027-07-08",
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/data-science-artificial-intelligence/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "uoe-msc-ds",
+  "school_id": "edinburgh",
+  "school_name": "University of Edinburgh",
+  "school_name_zh": "愛丁堡大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Edinburgh",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 47680,
+   "currency": "GBP",
+   "academic_year": "2027/8",
+   "status": "verified",
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught-campus-fees?programme_code=PTMSCDATSC1F&year=2027",
+   "updated_at": "2026-11-10"
+  },
+  "deposit": {
+   "amount": 1500,
+   "counts_toward_tuition": true,
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/902-data-science",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending",
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/902-data-science",
+   "updated_at": "2026-11-10",
+   "note": "條款只建議個人財物保險，沒有看到強制校保金額。"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 7,
+   "ielts_note": "total 7.0 with at least 6.5 in three components and 6.0 in the remaining component",
+   "presessional_min_overall": null,
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/902-data-science",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A UK 2:1 honours degree, or its international equivalent, in informatics, artificial intelligence, cognitive science, computer science, econometrics, electrical engineering, linguistics, mathematics, philosophy, physics, psychology or another quantitative discipline；另需程式課程經驗與 60 SCQF／30 ECTS 數學學分",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "engineering",
+    "natural science"
+   ],
+   "possible_tags": [
+    "information management",
+    "economics",
+    "business",
+    "social science",
+    "humanities"
+   ]
+  },
+  "deadline": {
+   "date": "2027-05-31",
+   "text": "Round 1 截止 3 月 31 日，Round 2 截止 5 月 31 日；需求高時可能提早關閉",
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/902-data-science",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true,
+  "legacy_key": "edinburgh"
+ },
+ {
+  "program_id": "uog-msc-computing",
+  "school_id": "glasgow",
+  "school_name": "University of Glasgow",
+  "school_name_zh": "格拉斯哥大學",
+  "program_name": "MSc Computing Science",
+  "program_name_zh": "資訊科學碩士",
+  "field_tags": [
+   "computer science"
+  ],
+  "city": "Glasgow",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34815,
+   "currency": "GBP",
+   "academic_year": "2027-28",
+   "status": "verified",
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/computingscience/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/computingscience/",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending",
+   "source_url": "https://www.gla.ac.uk/myglasgow/policy/studentcontract/termsandconditions/",
+   "updated_at": "2026-11-10"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5 overall with Writing at 6.5 no other subtest less than 6.0; OR 6.5 overall with Writing at 6.0 and no other subtest less than 6.5",
+   "presessional_min_overall": null,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/computingscience/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2.1 Hons (or non-UK equivalent) in any degree with Computing as a major subject with at least 50% of credit bearing modules in Computing and/or Advanced Programming at an average grade of pass",
+   "accepted_tags": [
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering",
+    "mathematics",
+    "statistics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-08",
+   "text": "2027 年 9 月入學分六輪，最後一輪 2027-05-14 至 2027-07-08",
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/computingscience/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "uog-msc-dataanalytics",
+  "school_id": "glasgow",
+  "school_name": "University of Glasgow",
+  "school_name_zh": "格拉斯哥大學",
+  "program_name": "MSc Data Analytics",
+  "program_name_zh": "資料分析碩士",
+  "field_tags": [
+   "data science",
+   "statistics",
+   "business analytics"
+  ],
+  "city": "Glasgow",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34815,
+   "currency": "GBP",
+   "academic_year": "2027-28",
+   "status": "verified",
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/dataanalytics/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/dataanalytics/",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending",
+   "source_url": "https://www.gla.ac.uk/myglasgow/policy/studentcontract/termsandconditions/",
+   "updated_at": "2026-11-10"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5 overall with no subtest less than 6.0",
+   "presessional_min_overall": null,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/dataanalytics/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2.1 Hons (or non-UK equivalent) in a degree with a substantial Mathematics component with at least 20% of credit bearing modules in University Level Mathematics at an average grade of pass",
+   "accepted_tags": [
+    "mathematics",
+    "statistics"
+   ],
+   "possible_tags": [
+    "computing",
+    "information management",
+    "engineering",
+    "economics",
+    "natural science",
+    "business"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-08",
+   "text": "2027 年 9 月入學分六輪，最後一輪 2027-05-14 至 2027-07-08",
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/dataanalytics/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "uoe-msc-cs",
+  "school_id": "edinburgh",
+  "school_name": "University of Edinburgh",
+  "school_name_zh": "愛丁堡大學",
+  "program_name": "MSc Computer Science",
+  "program_name_zh": "資訊科學碩士",
+  "field_tags": [
+   "computer science"
+  ],
+  "city": "Edinburgh",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 47680,
+   "currency": "GBP",
+   "academic_year": "2027/8 International / EU fee rate (per year)",
+   "status": "verified",
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught-campus-fees?programme_code=PTMSCCMPSI1F&year=2027",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 1500,
+   "counts_toward_tuition": true,
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/110-computer-science",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 7,
+   "ielts_note": "total 7.0 with at least 6.5 in three components and 6.0 in the remaining component",
+   "presessional_min_overall": null,
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/110-computer-science",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A UK 2:1 honours degree in informatics, artificial intelligence, cognitive science, computer science, econometrics, electrical engineering, linguistics, mathematics, philosophy, physics or psychology；另需程式課程與 60 SCQF／30 ECTS 數學學分",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "engineering",
+    "natural science"
+   ],
+   "possible_tags": [
+    "information management",
+    "statistics",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-05-31",
+   "text": "Round 1 截止 3 月 31 日，Round 2 截止 5 月 31 日",
+   "source_url": "https://study.ed.ac.uk/programmes/postgraduate-taught/110-computer-science",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "man-msc-dsai-bm",
+  "school_id": "manchester",
+  "school_name": "University of Manchester",
+  "school_name_zh": "曼徹斯特大學",
+  "program_name": "MSc Data Science and Artificial Intelligence (Business and Management)",
+  "program_name_zh": "資料科學與人工智慧碩士（商管組）",
+  "field_tags": [
+   "data science",
+   "artificial intelligence",
+   "business analytics"
+  ],
+  "city": "Manchester",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 37000,
+   "currency": "GBP",
+   "academic_year": "2027/28（entry in the academic year beginning September 2027）",
+   "status": "verified",
+   "source_url": "https://www.manchester.ac.uk/study/masters/courses/list/22194/msc-data-science-and-artificial-intelligence-business-and-management/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "degree_class_note": "High 2:1 honours degree (or overseas equivalent)",
+  "english": {
+   "ielts_overall": 7,
+   "ielts_note": "IELTS Academic 7 overall with no component score below 6.5",
+   "presessional_min_overall": 6,
+   "presessional_note": "10 week course: IELTS 6.0 overall with 6.0 in three sub-skills, and 5.5 in no more than one sub-skill",
+   "source_url": "https://www.manchester.ac.uk/study/masters/courses/list/22194/msc-data-science-and-artificial-intelligence-business-and-management/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "we normally expect applicants to hold a degree in a quantitative or computational subject such as mathematics, statistics, management science or economics, physics, engineering or computer science",
+   "accepted_tags": [
+    "mathematics",
+    "statistics",
+    "economics",
+    "natural science",
+    "engineering",
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "business"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-04",
+   "text": "分四階段收件：2026-12-06、2027-03-01、2027-05-04、2027-07-04；之後視名額",
+   "source_url": "https://www.manchester.ac.uk/study/masters/courses/list/22194/msc-data-science-and-artificial-intelligence-business-and-management/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "man-msc-dsai-math",
+  "school_id": "manchester",
+  "school_name": "University of Manchester",
+  "school_name_zh": "曼徹斯特大學",
+  "program_name": "MSc Data Science and Artificial Intelligence (Mathematics)",
+  "program_name_zh": "資料科學與人工智慧碩士（數學組）",
+  "field_tags": [
+   "data science",
+   "artificial intelligence",
+   "statistics"
+  ],
+  "city": "Manchester",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 37000,
+   "currency": "GBP",
+   "academic_year": "2027/28（entry in the academic year beginning September 2027）",
+   "status": "verified",
+   "source_url": "https://www.manchester.ac.uk/study/masters/courses/list/22197/msc-data-science-and-artificial-intelligence-mathematics/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "degree_class_note": "High 2:1 honours degree (or overseas equivalent)",
+  "english": {
+   "ielts_overall": 7,
+   "ielts_note": "IELTS Academic 7 overall with no component score below 6.5",
+   "presessional_min_overall": 6,
+   "presessional_note": "10 week course: IELTS 6.0 overall with 6.0 in three sub-skills, and 5.5 in no more than one sub-skill",
+   "source_url": "https://www.manchester.ac.uk/study/masters/courses/list/22197/msc-data-science-and-artificial-intelligence-mathematics/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "an undergraduate degree with a substantial amount of mathematics including Probability and Statistics, Calculus or Mathematical Analysis, and Linear Algebra",
+   "accepted_tags": [
+    "mathematics",
+    "statistics"
+   ],
+   "possible_tags": [
+    "computing",
+    "engineering",
+    "natural science",
+    "economics",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-04",
+   "text": "分四階段收件：2026-12-06、2027-03-01、2027-05-04、2027-07-04；之後視名額",
+   "source_url": "https://www.manchester.ac.uk/study/masters/courses/list/22197/msc-data-science-and-artificial-intelligence-mathematics/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "leeds-msc-dsa",
+  "school_id": "leeds",
+  "school_name": "University of Leeds",
+  "school_name_zh": "里茲大學",
+  "program_name": "MSc Data Science and Analytics",
+  "program_name_zh": "資料科學與分析碩士",
+  "field_tags": [
+   "data science",
+   "statistics",
+   "business analytics"
+  ],
+  "city": "Leeds",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34600,
+   "currency": "GBP",
+   "academic_year": "2027 entry（Total）",
+   "status": "verified",
+   "source_url": "https://courses.leeds.ac.uk/i071/data-science-and-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "IELTS 6.5 overall, with no less than 6.0 in all components",
+   "presessional_min_overall": null,
+   "source_url": "https://courses.leeds.ac.uk/i071/data-science-and-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A bachelor degree with a 2:1 (hons) in a subject with a significant mathematics, statistics or computing component；degrees in accountancy or finance are not normally considered suitable",
+   "accepted_tags": [
+    "mathematics",
+    "statistics",
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering",
+    "natural science",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-30",
+   "text": "Friday 30 July 2027 – International applicants",
+   "source_url": "https://courses.leeds.ac.uk/i071/data-science-and-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "leeds-msc-acs-da",
+  "school_id": "leeds",
+  "school_name": "University of Leeds",
+  "school_name_zh": "里茲大學",
+  "program_name": "MSc Advanced Computer Science (Data Analytics)",
+  "program_name_zh": "進階資訊科學碩士（資料分析）",
+  "field_tags": [
+   "computer science",
+   "data science"
+  ],
+  "city": "Leeds",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34600,
+   "currency": "GBP",
+   "academic_year": "2027 entry（Total）",
+   "status": "verified",
+   "source_url": "https://courses.leeds.ac.uk/g314/advanced-computer-science-data-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "IELTS 6.5 overall, with no less than 6.0 in any component",
+   "presessional_min_overall": null,
+   "source_url": "https://courses.leeds.ac.uk/g314/advanced-computer-science-data-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A bachelor degree with a 2:1 (hons) in computer science；studied significant programming, systems development, data structures and algorithms",
+   "accepted_tags": [
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-30",
+   "text": "30 July 2027 – International applicants",
+   "source_url": "https://courses.leeds.ac.uk/g314/advanced-computer-science-data-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "shef-msc-ds",
+  "school_id": "sheffield",
+  "school_name": "University of Sheffield",
+  "school_name_zh": "雪菲爾大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Sheffield",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 36055,
+   "currency": "GBP",
+   "academic_year": "2027-28 tuition fee, Overseas students, MSc 1 year full-time",
+   "status": "verified",
+   "source_url": "https://www.sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5 with 6 in each component（頁面後段摘要擷取，可信度較低）",
+   "presessional_min_overall": null,
+   "source_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "Minimum 2:1 undergraduate honours degree in any subject",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": "2027-08-26",
+   "text": "需要簽證者最後申請日 2027-08-26；所有申請 2027-09-03 17:00 BST 截止；少數學程日期不同",
+   "source_url": "https://www.sheffield.ac.uk/postgraduate/deadlines",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "shef-msc-acs",
+  "school_id": "sheffield",
+  "school_name": "University of Sheffield",
+  "school_name_zh": "雪菲爾大學",
+  "program_name": "MSc Advanced Computer Science",
+  "program_name_zh": "進階資訊科學碩士",
+  "field_tags": [
+   "computer science"
+  ],
+  "city": "Sheffield",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34550,
+   "currency": "GBP",
+   "academic_year": "2027-28 tuition fee, Overseas students",
+   "status": "verified",
+   "source_url": "https://www.sheffield.ac.uk/postgraduate/taught/courses/2027/advanced-computer-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "IELTS 6.5 (with 6 in each component)（頁面後段摘要擷取，可信度較低）",
+   "presessional_min_overall": null,
+   "source_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/advanced-computer-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "Minimum 2:1 undergraduate honours degree in a relevant subject",
+   "accepted_tags": [
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering",
+    "mathematics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-26",
+   "text": "需要簽證者最後申請日 2027-08-26；所有申請 2027-09-03 17:00 BST 截止；少數學程日期不同",
+   "source_url": "https://www.sheffield.ac.uk/postgraduate/deadlines",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "shef-msc-ba",
+  "school_id": "sheffield",
+  "school_name": "University of Sheffield",
+  "school_name_zh": "雪菲爾大學",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "Sheffield",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 36055,
+   "currency": "GBP",
+   "academic_year": "2027-28 tuition fee, Overseas students",
+   "status": "verified",
+   "source_url": "https://www.sheffield.ac.uk/postgraduate/taught/courses/2027/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5, 6.0 in each component（頁面後段摘要擷取，可信度較低）",
+   "presessional_min_overall": null,
+   "source_url": "https://sheffield.ac.uk/postgraduate/taught/courses/2027/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "Minimum 2:1 undergraduate honours degree in any subject",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": "2027-08-26",
+   "text": "需要簽證者最後申請日 2027-08-26；所有申請 2027-09-03 17:00 BST 截止；少數學程日期不同",
+   "source_url": "https://www.sheffield.ac.uk/postgraduate/deadlines",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "soton-msc-ds",
+  "school_id": "southampton",
+  "school_name": "University of Southampton",
+  "school_name_zh": "南安普敦大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Southampton",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 36800,
+   "currency": "GBP",
+   "academic_year": "2027 入學一年（Fees for a year's study）",
+   "status": "verified",
+   "source_url": "https://www.southampton.ac.uk/courses/data-science-masters-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.southampton.ac.uk/courses/data-science-masters-msc",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5; reading 6.0; writing 6.0; speaking 6.0; listening 6.0",
+   "presessional_min_overall": null,
+   "source_url": "https://www.southampton.ac.uk/courses/data-science-masters-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 degree in computer science or a closely related subject (computer science, computer engineering, software engineering, mathematics/statistics, physics)，另需 2:1 的程式與進階數學課",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-18",
+   "text": "Wednesday 18 August 2027, midday UK time（國際生）",
+   "source_url": "https://www.southampton.ac.uk/courses/data-science-masters-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "soton-msc-dda",
+  "school_id": "southampton",
+  "school_name": "University of Southampton",
+  "school_name_zh": "南安普敦大學",
+  "program_name": "MSc Data and Decision Analytics",
+  "program_name_zh": "資料與決策分析碩士",
+  "field_tags": [
+   "business analytics",
+   "data science",
+   "statistics"
+  ],
+  "city": "Southampton",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 30100,
+   "currency": "GBP",
+   "academic_year": "2027 入學一年（Fees for a year's study）",
+   "status": "verified",
+   "source_url": "https://www.southampton.ac.uk/maths/postgraduate/taught_courses/msc-data-decision-analytics.page",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.southampton.ac.uk/maths/postgraduate/taught_courses/msc-data-decision-analytics.page",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5; reading 6.0; writing 6.0; speaking 6.0; listening 6.0",
+   "presessional_min_overall": null,
+   "source_url": "https://www.southampton.ac.uk/maths/postgraduate/taught_courses/msc-data-decision-analytics.page",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 degree in a quantitative subject；Mathematics modules must form a substantial part of your degree",
+   "accepted_tags": [
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering"
+   ],
+   "possible_tags": [
+    "computing",
+    "information management",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-18",
+   "text": "Wednesday 18 August 2027, midday UK time（國際生）",
+   "source_url": "https://www.southampton.ac.uk/maths/postgraduate/taught_courses/msc-data-decision-analytics.page",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "bris-msc-ds",
+  "school_id": "bristol",
+  "school_name": "University of Bristol",
+  "school_name_zh": "布里斯托大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Bristol",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 37900,
+   "currency": "GBP",
+   "academic_year": "September 2027 start, per year",
+   "status": "verified",
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "profile level C（雅思分數沒寫在學程頁，待確認）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "a strong upper second-class honours degree (65% or higher) or an international equivalent in a Numerate Science, Computer Science, or Engineering；也接受經濟、物理、心理等列出科系",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "engineering",
+    "natural science",
+    "economics"
+   ],
+   "possible_tags": [
+    "information management",
+    "business",
+    "social science"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-12",
+   "text": "Overseas applicants: 12 August 2027；名額滿就提早關",
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true,
+  "degree_class_note": "strong upper second-class (65% or higher)"
+ },
+ {
+  "program_id": "bris-msc-dsb",
+  "school_id": "bristol",
+  "school_name": "University of Bristol",
+  "school_name_zh": "布里斯托大學",
+  "program_name": "MSc Data Science for Business",
+  "program_name_zh": "商用資料科學碩士",
+  "field_tags": [
+   "data science",
+   "business analytics"
+  ],
+  "city": "Bristol",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34500,
+   "currency": "GBP",
+   "academic_year": "September 2027 start, per year",
+   "status": "verified",
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science-for-business/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "profile level B（雅思分數沒寫在學程頁，待確認）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science-for-business/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "an upper second-class honours degree in a quantitative subject (Accounting and Finance, Computer Science, Economics, Engineering, Maths, Physics…)；其他科系需有一門數學課 60% 以上",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "engineering",
+    "economics",
+    "natural science"
+   ],
+   "possible_tags": [
+    "information management",
+    "business",
+    "social science"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-12",
+   "text": "Overseas applicants: 12 August 2027",
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/taught/msc-data-science-for-business/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "warw-msc-cs",
+  "school_id": "warwick",
+  "school_name": "University of Warwick",
+  "school_name_zh": "華威大學",
+  "program_name": "MSc Computer Science",
+  "program_name_zh": "資訊科學碩士",
+  "field_tags": [
+   "computer science"
+  ],
+  "city": "Coventry",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 39330,
+   "currency": "GBP",
+   "academic_year": "2027-28 Full Time Overseas",
+   "status": "verified",
+   "source_url": "https://warwick.ac.uk/services/finance/studentfinance/fees/postgraduatefees/",
+   "updated_at": "2026-12-18",
+   "note": "Computer Science (MSc) P-G5PD Full Time Overseas 2027-28 £39,330"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "Band A：IELTS overall score of 6.5, minimum component scores not below 6.0",
+   "presessional_min_overall": null,
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-computer-science/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "First Class Honours degree or a high 2:1 in Computer Science, Mathematics, Statistics, Physics, or another relevant quantitatively focused degree",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science"
+   ],
+   "possible_tags": [
+    "engineering",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-02",
+   "text": "on-time deadline 2 August 2027",
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-computer-science/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true,
+  "degree_class_note": "First or high 2:1"
+ },
+ {
+  "program_id": "warw-msc-baai",
+  "school_id": "warwick",
+  "school_name": "University of Warwick",
+  "school_name_zh": "華威大學",
+  "program_name": "MSc Business Analytics & Artificial Intelligence",
+  "program_name_zh": "商業分析與人工智慧碩士",
+  "field_tags": [
+   "business analytics",
+   "artificial intelligence"
+  ],
+  "city": "Coventry",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 41500,
+   "currency": "GBP",
+   "academic_year": "2027-28 Full Time Overseas",
+   "status": "verified",
+   "source_url": "https://warwick.ac.uk/services/finance/studentfinance/fees/postgraduatefees/",
+   "updated_at": "2026-12-18",
+   "note": "Business Analytics and Artificial Intelligence (MSc) P-NI01 Overseas 2027-28 £41,500"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 7,
+   "ielts_note": "Band B：IELTS overall score of 7.0, minimum component scores of two at 6.0/6.5 and the rest at 7.0 or above",
+   "presessional_min_overall": null,
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-business-analytics-artificial-intelligence/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2.1 degree from a wide range of degrees including economics, business, engineering, psychology；requires strong numeracy, IT and statistical ability",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": "2027-08-02",
+   "text": "on-time deadline 2 August 2027",
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-business-analytics-artificial-intelligence/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "warw-msc-statds",
+  "school_id": "warwick",
+  "school_name": "University of Warwick",
+  "school_name_zh": "華威大學",
+  "program_name": "MSc Statistics with Data Science",
+  "program_name_zh": "統計與資料科學碩士",
+  "field_tags": [
+   "data science",
+   "statistics"
+  ],
+  "city": "Coventry",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": null,
+   "currency": "GBP",
+   "academic_year": "2027 entry",
+   "status": "pending",
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-statistics-data-science/",
+   "updated_at": "2026-12-18",
+   "note": "學程頁只連到學費總表，沒寫金額，待確認"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "Band A：IELTS overall score of 6.5, minimum component scores not below 6.0",
+   "presessional_min_overall": null,
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-statistics-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 in Statistics, Mathematics or a science with sufficiently high mathematical content",
+   "accepted_tags": [
+    "mathematics",
+    "statistics"
+   ],
+   "possible_tags": [
+    "natural science",
+    "engineering",
+    "computing"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-02",
+   "text": "on-time deadline 2 August 2027",
+   "source_url": "https://warwick.ac.uk/study/postgraduate/courses/msc-statistics-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "bham-msc-ds",
+  "school_id": "birmingham",
+  "school_name": "University of Birmingham",
+  "school_name_zh": "伯明罕大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士（非資訊背景）",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Birmingham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 36000,
+   "currency": "GBP",
+   "academic_year": "2027 entry, Fees (international) full-time",
+   "status": "verified",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/computer-science-and-data-science-courses/data-science-msc",
+   "updated_at": "2026-12-18",
+   "note": "學程頁選 Taiwan 後顯示"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "IELTS 6.5 with no less than 6.0 in any band",
+   "presessional_min_overall": null,
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/computer-science-and-data-science-courses/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 Honours Degree in any subject other than computing",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": [],
+   "excluded_tags": [
+    "computing",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面只寫英國與免簽申請者截止 2027-08-27，國際生截止日待確認",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/computer-science-and-data-science-courses/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "bham-msc-cs",
+  "school_id": "birmingham",
+  "school_name": "University of Birmingham",
+  "school_name_zh": "伯明罕大學",
+  "program_name": "MSc Computer Science",
+  "program_name_zh": "資訊科學碩士（非資訊背景）",
+  "field_tags": [
+   "computer science"
+  ],
+  "city": "Birmingham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 36000,
+   "currency": "GBP",
+   "academic_year": "Full-time September 2027, Fees (international)",
+   "status": "verified",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/computer-science-and-data-science-courses/computer-science-msc",
+   "updated_at": "2026-12-18",
+   "note": "學程頁選 Taiwan 後顯示；2027 年 1 月入學為 £34,740"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "IELTS 6.5 with no less than 6.0 in any band",
+   "presessional_min_overall": null,
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/computer-science-and-data-science-courses/computer-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 Honours Degree in any subject other than computing；建議數學有 A-level 或 GCSE A",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": [],
+   "excluded_tags": [
+    "computing",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面只寫英國與免簽申請者截止，國際生截止日待確認",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/computer-science-and-data-science-courses/computer-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "bham-msc-ba",
+  "school_id": "birmingham",
+  "school_name": "University of Birmingham",
+  "school_name_zh": "伯明罕大學",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "Birmingham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34830,
+   "currency": "GBP",
+   "academic_year": "2027 entry, Fees (international) full-time",
+   "status": "verified",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/business-and-management-courses/business-analytics-msc",
+   "updated_at": "2026-12-18",
+   "note": "學程頁選 Taiwan 後顯示"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "IELTS 6.5 with no less than 6.0 in any band",
+   "presessional_min_overall": null,
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/business-and-management-courses/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 Honours degree in any discipline containing a module with a quantitative element",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面只寫英國與免簽申請者截止 2027-08-27，國際生截止日待確認",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/business-and-management-courses/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "nott-msc-ds",
+  "school_id": "nottingham",
+  "school_name": "University of Nottingham",
+  "school_name_zh": "諾丁漢大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Nottingham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34800,
+   "currency": "GBP",
+   "academic_year": "Tuition fees 2027/28（頁面後段摘要擷取；搜尋結果同為 £34,800）",
+   "status": "verified",
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/course/taught/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5 (no less than 6.0 in each element)（頁面後段摘要擷取）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/course/taught/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 with an affinity for programming and/or advanced statistics",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering",
+    "natural science",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/course/taught/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "nott-msc-baai",
+  "school_id": "nottingham",
+  "school_name": "University of Nottingham",
+  "school_name_zh": "諾丁漢大學",
+  "program_name": "MSc Business, Analytics and AI",
+  "program_name_zh": "商業、分析與人工智慧碩士",
+  "field_tags": [
+   "business analytics",
+   "artificial intelligence"
+  ],
+  "city": "Nottingham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 34000,
+   "currency": "GBP",
+   "academic_year": "Tuition fees 2027/28",
+   "status": "verified",
+   "source_url": "http://www.nottingham.ac.uk/study/postgraduate-taught/courses/business-analytics-and-ai-msc.html",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6,
+   "ielts_note": "6.0 (no less than 5.5 in each element)",
+   "presessional_min_overall": null,
+   "source_url": "http://www.nottingham.ac.uk/study/postgraduate-taught/courses/business-analytics-and-ai-msc.html",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 in any discipline；should not have previously studied a significant amount of business analytics；must have a 2:1 in at least one quantitative module",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "http://www.nottingham.ac.uk/study/postgraduate-taught/courses/business-analytics-and-ai-msc.html",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "nott-msc-daai",
+  "school_id": "nottingham",
+  "school_name": "University of Nottingham",
+  "school_name_zh": "諾丁漢大學",
+  "program_name": "MSc Data Analytics and AI",
+  "program_name_zh": "資料分析與人工智慧碩士",
+  "field_tags": [
+   "data science",
+   "artificial intelligence",
+   "statistics"
+  ],
+  "city": "Nottingham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 28700,
+   "currency": "GBP",
+   "academic_year": "Tuition fees 2027/28",
+   "status": "verified",
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/course/taught/data-analytics-and-ai-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6,
+   "ielts_note": "6.0 (no less than 5.5 in each element)",
+   "presessional_min_overall": null,
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/course/taught/data-analytics-and-ai-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 BSc degree in mathematics, physics, economics, computer science, natural sciences or engineering；solid background in calculus, linear algebra, probability and statistics",
+   "accepted_tags": [
+    "mathematics",
+    "natural science",
+    "economics",
+    "computing",
+    "engineering"
+   ],
+   "possible_tags": [
+    "statistics",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/course/taught/data-analytics-and-ai-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "dur-msc-acs",
+  "school_id": "durham",
+  "school_name": "Durham University",
+  "school_name_zh": "杜倫大學",
+  "program_name": "MSc Advanced Computer Science",
+  "program_name_zh": "進階資訊科學碩士",
+  "field_tags": [
+   "computer science"
+  ],
+  "city": "Durham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 35000,
+   "currency": "GBP",
+   "academic_year": "September 2027 start, per year",
+   "status": "verified",
+   "source_url": "https://www.durham.ac.uk/study/courses/advanced-computer-science-g5t609/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "頁面只連到英語要求總表，雅思分數待確認",
+   "presessional_min_overall": null,
+   "source_url": "https://www.durham.ac.uk/study/courses/advanced-computer-science-g5t609/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:1 Bachelor (Honours) degree in Computer Science or joint honours with Computer Science or a related degree with a strong computer science component",
+   "accepted_tags": [
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "engineering",
+    "mathematics"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.durham.ac.uk/study/courses/advanced-computer-science-g5t609/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "dur-msc-aaids",
+  "school_id": "durham",
+  "school_name": "Durham University",
+  "school_name_zh": "杜倫大學",
+  "program_name": "MSc Applied Artificial Intelligence and Data Science",
+  "program_name_zh": "應用人工智慧與資料科學碩士",
+  "field_tags": [
+   "data science",
+   "artificial intelligence"
+  ],
+  "city": "Durham",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 35000,
+   "currency": "GBP",
+   "academic_year": "September 2027 start, per year",
+   "status": "verified",
+   "source_url": "https://www.durham.ac.uk/study/courses/applied-artificial-intelligence-and-data-science-g5l109/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "頁面只連到英語要求總表，雅思分數待確認",
+   "presessional_min_overall": null,
+   "source_url": "https://www.durham.ac.uk/study/courses/applied-artificial-intelligence-and-data-science-g5l109/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "We require a 2:1 Bachelor (Honours) degree or international equivalent in any degree subject",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.durham.ac.uk/study/courses/applied-artificial-intelligence-and-data-science-g5l109/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "exe-msc-ads",
+  "school_id": "exeter",
+  "school_name": "University of Exeter",
+  "school_name_zh": "艾希特大學",
+  "program_name": "MSc Advanced Data Science",
+  "program_name_zh": "進階資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Exeter",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 30100,
+   "currency": "GBP",
+   "academic_year": "September 2027 entry, full-time",
+   "status": "verified",
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-advanced-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "Profile B1（雅思分數不在學程頁，待確認）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-advanced-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:1 degree in Computer Science, Data Science or any other strongly numerate discipline；evidence of programming and mathematics modules",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science"
+   ],
+   "possible_tags": [
+    "engineering",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-advanced-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "exe-msc-ba",
+  "school_id": "exeter",
+  "school_name": "University of Exeter",
+  "school_name_zh": "艾希特大學",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "Exeter",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 31300,
+   "currency": "GBP",
+   "academic_year": "September 2027 entry, full-time",
+   "status": "verified",
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "Profile B1（雅思分數不在學程頁，待確認）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:2 or equivalent from a recognised university, including at least one mathematical / quantitative module at 2:2",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "exe-msc-ds",
+  "school_id": "exeter",
+  "school_name": "University of Exeter",
+  "school_name_zh": "艾希特大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士（轉換型）",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Exeter",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 30100,
+   "currency": "GBP",
+   "academic_year": "September 2027 entry, full-time",
+   "status": "verified",
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "Profile B1（雅思分數不在學程頁，待確認）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "at least a 2:2 in a non-related science degree, or a 2:2 in any other subject and A Level Mathematics at Grade A；相關科系（資工、數學、物理、工程）強烈建議改申請進階學程",
+   "accepted_tags": [
+    "economics",
+    "business",
+    "social science",
+    "natural science",
+    "statistics",
+    "humanities"
+   ],
+   "possible_tags": [
+    "computing",
+    "information management",
+    "mathematics",
+    "engineering"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "york-msc-ba",
+  "school_id": "york",
+  "school_name": "University of York",
+  "school_name_zh": "約克大學",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "York",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 33900,
+   "currency": "GBP",
+   "academic_year": "Year of entry: 2027 (September)，International and EU",
+   "status": "verified",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5, minimum 6.0 in each component",
+   "presessional_min_overall": null,
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:2 in any subject, provided that previous studies have included computer programming and quantitative methods such as calculus, linear algebra, probability, and statistics",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日；9 月底開放申請，建議越早越好",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "york-msc-ds",
+  "school_id": "york",
+  "school_name": "University of York",
+  "school_name_zh": "約克大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "York",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 33900,
+   "currency": "GBP",
+   "academic_year": "Year of entry: 2027 (September)，International and EU",
+   "status": "verified",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-data-science-computational/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5, minimum 6.0 in each component",
+   "presessional_min_overall": null,
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-data-science-computational/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 in Computer Science or a related field；should have modules in programming, mathematics, and algorithms or data science",
+   "accepted_tags": [
+    "computing",
+    "information management"
+   ],
+   "possible_tags": [
+    "mathematics",
+    "statistics",
+    "engineering"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-data-science-computational/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "york-msc-dsais",
+  "school_id": "york",
+  "school_name": "University of York",
+  "school_name_zh": "約克大學",
+  "program_name": "MSc Data Science (Artificial Intelligence and Statistics)",
+  "program_name_zh": "資料科學碩士（人工智慧與統計）",
+  "field_tags": [
+   "data science",
+   "statistics",
+   "artificial intelligence"
+  ],
+  "city": "York",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 33900,
+   "currency": "GBP",
+   "academic_year": "Year of entry: 2027 (September)，International and EU",
+   "status": "verified",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-data-science-ai-statistics/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5, minimum 6.0 in each component",
+   "presessional_min_overall": null,
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-data-science-ai-statistics/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 in Mathematics or in a subject with a substantial mathematical component",
+   "accepted_tags": [
+    "mathematics",
+    "statistics"
+   ],
+   "possible_tags": [
+    "natural science",
+    "engineering",
+    "computing",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/msc-data-science-ai-statistics/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "bath-msc-ba",
+  "school_id": "bath",
+  "school_name": "University of Bath",
+  "school_name_zh": "巴斯大學",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "Bath",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 32300,
+   "currency": "GBP",
+   "academic_year": "2027/28 Overseas",
+   "status": "verified",
+   "source_url": "https://www.bath.ac.uk/corporate-information/school-of-management-taught-postgraduate-tuition-fees-2027-28",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "at least 6.5 overall；reading, writing, listening and speaking at least 6.0",
+   "presessional_min_overall": null,
+   "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 to 2:1 or above depending on the institution attended；any discipline but must have studied a subject with high quantitative content",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": "2027-06-30",
+   "text": "Overseas application deadline 30 June 2027",
+   "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-business-analytics/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "bath-msc-ds",
+  "school_id": "bath",
+  "school_name": "University of Bath",
+  "school_name_zh": "巴斯大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Bath",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 31500,
+   "currency": "GBP",
+   "academic_year": "2027/28 Overseas",
+   "status": "verified",
+   "source_url": "https://www.bath.ac.uk/corporate-information/faculty-of-science-taught-postgraduate-tuition-fees-2027-28",
+   "updated_at": "2026-12-18",
+   "note": "不含 placement；選 placement 版另加 Overseas placement fee £8,750"
+  },
+  "deposit": {
+   "amount": 2500,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "6.5 overall with no less than 6.0 in all components",
+   "presessional_min_overall": null,
+   "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "computer science with a strong mathematical focus, mathematics or any joint mathematics subject；statistics, physics, engineering or other science degrees with sufficient maths",
+   "accepted_tags": [
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering"
+   ],
+   "possible_tags": [
+    "computing",
+    "information management",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-07-31",
+   "text": "Overseas application deadline 31 July 2027",
+   "source_url": "https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-data-science/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "lanc-msc-ds",
+  "school_id": "lancaster",
+  "school_name": "Lancaster University",
+  "school_name_zh": "蘭卡斯特大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Lancaster",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 30900,
+   "currency": "GBP",
+   "academic_year": "Entry year 2027，International full time per year",
+   "status": "verified",
+   "source_url": "https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/postgraduate-course-search/data-science-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall score of at least 6.5, and a minimum of 6.0 in each element",
+   "presessional_min_overall": null,
+   "source_url": "https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/postgraduate-course-search/data-science-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 Hons degree in any discipline, provided that the applicant has had exposure to quantitative methods such as statistics, or mathematical modelling",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日",
+   "source_url": "https://www.lancaster.ac.uk/study/postgraduate/postgraduate-courses/postgraduate-course-search/data-science-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "kcl-msc-ds",
+  "school_id": "kcl",
+  "school_name": "King's College London",
+  "school_name_zh": "倫敦國王學院",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "London",
+  "in_london": true,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 42900,
+   "currency": "GBP",
+   "academic_year": "2027/28 per year",
+   "status": "verified",
+   "source_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses/data-science-msc/fees",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 2000,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses/data-science-msc/fees",
+   "updated_at": "2026-12-18"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "English language band: B（雅思分數沒寫在學程頁，待確認）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses/data-science-msc/fees",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "high 2:1 in Computer Science or another relevant quantitative discipline (Mathematics, Statistics, Physics, Natural Science, Engineering, Operations Research)；programming competence close to end of first year of a CS BSc",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering"
+   ],
+   "possible_tags": [
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "頁面沒有寫申請截止日；競爭激烈，部分申請者 2 月後才有結果",
+   "source_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses/data-science-msc/fees",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true,
+  "degree_class_note": "high 2:1"
+ },
+ {
+  "program_id": "liv-msc-babd",
+  "school_id": "liverpool",
+  "school_name": "University of Liverpool",
+  "school_name_zh": "利物浦大學",
+  "program_name": "MSc Business Analytics and Big Data",
+  "program_name_zh": "商業分析與大數據碩士",
+  "field_tags": [
+   "business analytics",
+   "data science"
+  ],
+  "city": "Liverpool",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 31000,
+   "currency": "GBP",
+   "academic_year": "The tuition fees shown are for the academic year 2027/28",
+   "status": "verified",
+   "source_url": "https://www.liverpool.ac.uk/courses/business-analytics-and-big-data-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5, no component below 6.0（頁面後段摘要擷取）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.liverpool.ac.uk/courses/business-analytics-and-big-data-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 honours degree in Physics, Mathematics, Computing, Engineering, Management or closely related disciplines",
+   "accepted_tags": [
+    "natural science",
+    "mathematics",
+    "computing",
+    "engineering",
+    "business",
+    "information management"
+   ],
+   "possible_tags": [
+    "economics",
+    "statistics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-23",
+   "text": "International: Apply by 23 August 2027",
+   "source_url": "https://www.liverpool.ac.uk/courses/business-analytics-and-big-data-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "liv-msc-dsai",
+  "school_id": "liverpool",
+  "school_name": "University of Liverpool",
+  "school_name_zh": "利物浦大學",
+  "program_name": "MSc Data Science and Artificial Intelligence",
+  "program_name_zh": "資料科學與人工智慧碩士（非資訊背景）",
+  "field_tags": [
+   "data science",
+   "artificial intelligence"
+  ],
+  "city": "Liverpool",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": null,
+   "currency": "GBP",
+   "academic_year": "2027/28",
+   "status": "pending",
+   "source_url": "https://www.liverpool.ac.uk/courses/data-science-and-artificial-intelligence-msc",
+   "updated_at": "2026-12-18",
+   "note": "官網目前只有 2026/27 國際生學費 £32,000，並註明 will be updated shortly；2027/28 待確認"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5, no component below 5.5（頁面後段摘要擷取）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.liverpool.ac.uk/courses/data-science-and-artificial-intelligence-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 in a subject not related to computer science（資訊相關背景請看 Advanced Data Science and AI MSc）",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": [],
+   "excluded_tags": [
+    "computing",
+    "information management"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-23",
+   "text": "International: Apply by 23 August 2027",
+   "source_url": "https://www.liverpool.ac.uk/courses/data-science-and-artificial-intelligence-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "liv-msc-asds",
+  "school_id": "liverpool",
+  "school_name": "University of Liverpool",
+  "school_name_zh": "利物浦大學",
+  "program_name": "MSc Applied Statistics and Data Science",
+  "program_name_zh": "應用統計與資料科學碩士",
+  "field_tags": [
+   "statistics",
+   "data science"
+  ],
+  "city": "Liverpool",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": null,
+   "currency": "GBP",
+   "academic_year": "2027/28",
+   "status": "pending",
+   "source_url": "https://www.liverpool.ac.uk/courses/applied-statistics-and-data-science-msc",
+   "updated_at": "2026-12-18",
+   "note": "官網顯示 £34,000，但同頁註明國際生學費為 2026/27、will be updated shortly；2027/28 待確認"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "overall 6.5, no component below 5.5（頁面後段摘要擷取）",
+   "presessional_min_overall": null,
+   "source_url": "https://www.liverpool.ac.uk/courses/applied-statistics-and-data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "2:2 in a STEM subject with a significant numerical component",
+   "accepted_tags": [
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering",
+    "computing"
+   ],
+   "possible_tags": [
+    "information management",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-23",
+   "text": "International: Apply by 23 August 2027",
+   "source_url": "https://www.liverpool.ac.uk/courses/applied-statistics-and-data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "sta-msc-dia",
+  "school_id": "st-andrews",
+  "school_name": "University of St Andrews",
+  "school_name_zh": "聖安德魯斯大學",
+  "program_name": "MSc Data-Intensive Analysis",
+  "program_name_zh": "資料密集分析碩士",
+  "field_tags": [
+   "data science",
+   "statistics"
+  ],
+  "city": "St Andrews",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 32700,
+   "currency": "GBP",
+   "academic_year": "2027 entry, Rest of the world",
+   "status": "verified",
+   "source_url": "https://www.st-andrews.ac.uk/subjects/statistics/data-intensive-analysis-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "英語分數由頁面動態載入，待確認",
+   "presessional_min_overall": null,
+   "source_url": "https://www.st-andrews.ac.uk/subjects/statistics/data-intensive-analysis-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "a 2:1 undergraduate Honours degree in a STEM subject；interest or experience in statistical data analysis；some experience with object-oriented programming",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering",
+    "information management"
+   ],
+   "possible_tags": [
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-05",
+   "text": "Thursday 5 August 2027",
+   "source_url": "https://www.st-andrews.ac.uk/subjects/statistics/data-intensive-analysis-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "sta-msc-asdm",
+  "school_id": "st-andrews",
+  "school_name": "University of St Andrews",
+  "school_name_zh": "聖安德魯斯大學",
+  "program_name": "MSc Applied Statistics and Datamining",
+  "program_name_zh": "應用統計與資料探勘碩士",
+  "field_tags": [
+   "statistics",
+   "data science"
+  ],
+  "city": "St Andrews",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 27750,
+   "currency": "GBP",
+   "academic_year": "2027 entry, Rest of the world",
+   "status": "verified",
+   "source_url": "https://www.st-andrews.ac.uk/subjects/statistics/applied-statistics-datamining-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": null,
+   "ielts_note": "英語分數由頁面動態載入，待確認",
+   "presessional_min_overall": null,
+   "source_url": "https://www.st-andrews.ac.uk/subjects/statistics/applied-statistics-datamining-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:1 undergraduate Honours degree in a STEM subject；interest or experience in statistical data analysis",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering",
+    "information management"
+   ],
+   "possible_tags": [
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-08-05",
+   "text": "Thursday 5 August 2027",
+   "source_url": "https://www.st-andrews.ac.uk/subjects/statistics/applied-statistics-datamining-msc/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "ucl-msc-ba",
+  "school_id": "ucl",
+  "school_name": "University College London",
+  "school_name_zh": "倫敦大學學院",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "London",
+  "in_london": true,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 48600,
+   "currency": "GBP",
+   "academic_year": "FEES (2027/28) International",
+   "status": "verified",
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 4860,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/business-analytics-msc",
+   "updated_at": "2026-12-18",
+   "note": "Overseas fee deposit 10% of the first year fee"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 7,
+   "ielts_note": "English language Level 2：Overall score of 7.0 and a minimum of 6.5 in each component",
+   "presessional_min_overall": null,
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "upper second-class Bachelor's degree（不限科系；2:2 需有很強的相關經驗）",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": "2027-06-25",
+   "text": "Applicants who require a visa：19 Oct 2026 - 25 Jun 2027，5pm UK time",
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/business-analytics-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "ucl-msc-ds",
+  "school_id": "ucl",
+  "school_name": "University College London",
+  "school_name_zh": "倫敦大學學院",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "London",
+  "in_london": true,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 48600,
+   "currency": "GBP",
+   "academic_year": "Fees (2027/28) International",
+   "status": "verified",
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": {
+   "amount": 4860,
+   "counts_toward_tuition": true,
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-msc",
+   "updated_at": "2026-12-18",
+   "note": "Overseas fee deposit 10% of the first year fee"
+  },
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:1",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "English language Level 1：Overall score of 6.5 and a minimum of 6.0 in each component",
+   "presessional_min_overall": null,
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "upper second-class Bachelor's degree in a quantitative discipline；mathematical methods and linear algebra, probability, statistics, programming (R/matlab/python) required",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "natural science",
+    "engineering"
+   ],
+   "possible_tags": [
+    "information management",
+    "economics"
+   ]
+  },
+  "deadline": {
+   "date": "2027-03-22",
+   "text": "Applicants who require a visa：19 Oct 2026 - 22 Mar 2027，5pm UK time",
+   "source_url": "https://www.ucl.ac.uk/study/prospective-students/graduate/courses/data-science-msc",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "ncl-msc-ba",
+  "school_id": "newcastle",
+  "school_name": "Newcastle University",
+  "school_name_zh": "紐卡索大學",
+  "program_name": "MSc Business Analytics",
+  "program_name_zh": "商業分析碩士",
+  "field_tags": [
+   "business analytics"
+  ],
+  "city": "Newcastle",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 31900,
+   "currency": "GBP",
+   "academic_year": "2027-28 FT International",
+   "status": "verified",
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5492f/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "Direct Entry: IELTS 6.5 overall (with a minimum of 6.0 in all sub-skills)；分數較低可走 Pre-sessional",
+   "presessional_min_overall": null,
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5492f/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:2 honours degree, or international equivalent；Typically a business background and sufficient competence in statistics, or a computing or mathematics/statistics background",
+   "accepted_tags": [
+    "business",
+    "computing",
+    "mathematics",
+    "statistics"
+   ],
+   "possible_tags": [
+    "economics",
+    "information management",
+    "engineering"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "學程頁沒寫申請截止日，待確認",
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5492f/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "ncl-msc-ds",
+  "school_id": "newcastle",
+  "school_name": "Newcastle University",
+  "school_name_zh": "紐卡索大學",
+  "program_name": "MSc Data Science",
+  "program_name_zh": "資料科學碩士（轉換學程）",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Newcastle",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 32800,
+   "currency": "GBP",
+   "academic_year": "2027-28 FT International",
+   "status": "verified",
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5543f/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "Direct Entry: IELTS 6.5 overall (with a minimum of 5.5 in all sub-skills)；分數較低可走 Pre-sessional",
+   "presessional_min_overall": null,
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5543f/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:2 honours degree, or international equivalent；GCSE Mathematics grade 6（或同等）；conversion course for students from non-computing backgrounds",
+   "accepted_tags": [
+    "any"
+   ],
+   "possible_tags": []
+  },
+  "deadline": {
+   "date": null,
+   "text": "學程頁沒寫申請截止日，待確認",
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5543f/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ },
+ {
+  "program_id": "ncl-msc-ads",
+  "school_id": "newcastle",
+  "school_name": "Newcastle University",
+  "school_name_zh": "紐卡索大學",
+  "program_name": "MSc Advanced Data Science",
+  "program_name_zh": "進階資料科學碩士",
+  "field_tags": [
+   "data science"
+  ],
+  "city": "Newcastle",
+  "in_london": false,
+  "intake": "2027-09",
+  "duration_months": 12,
+  "tuition": {
+   "amount": 32800,
+   "currency": "GBP",
+   "academic_year": "2027-28 FT International",
+   "status": "verified",
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5395f/",
+   "updated_at": "2026-12-18"
+  },
+  "deposit": null,
+  "school_insurance": {
+   "amount": null,
+   "status": "pending"
+  },
+  "degree_class_required": "2:2",
+  "english": {
+   "ielts_overall": 6.5,
+   "ielts_note": "Direct Entry: IELTS 6.5 overall (with a minimum of 5.5 in all sub-skills)；分數較低可走 Pre-sessional",
+   "presessional_min_overall": null,
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5395f/",
+   "updated_at": "2026-12-18"
+  },
+  "major_requirement": {
+   "text": "A 2:2 BSc honours degree, or international equivalent, in computer science, mathematics, statistics, or an engineering discipline with programming experience",
+   "accepted_tags": [
+    "computing",
+    "mathematics",
+    "statistics",
+    "engineering"
+   ],
+   "possible_tags": [
+    "information management",
+    "natural science"
+   ]
+  },
+  "deadline": {
+   "date": null,
+   "text": "學程頁沒寫申請截止日，待確認",
+   "source_url": "https://www.ncl.ac.uk/postgraduate/degrees/5395f/",
+   "updated_at": "2026-12-18"
+  },
+  "approved": true
+ }
+]
