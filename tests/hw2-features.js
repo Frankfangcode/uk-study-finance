@@ -722,6 +722,14 @@ check("改看倫敦、改看蘇格蘭：沒有 AI 也會生效，當地的排前
   const said = await A.handle(plan, { type: "message", text: "嗯嗯" }, d); assert.ok(said[said.length - 1].shrug, "聽不懂要標記，畫面才不會顯示罐頭句");
 });
 
+check("貸款試算：借 110、120 萬不能停在 100 萬的月付（信貸上限不影響教育部貸款）", async function () {
+  const plan = await funded(false), of = function (n) { return A.loanExample(plan, n * 10000).options.find(function (o) { return o.id === "MOE-STUDY-ABROAD"; }); };
+  // 獨立用年金公式核對：年利率 2.835%，寬限後 108 期
+  const pay = function (p) { const r = .02835 / 12; return Math.round(p * r / (1 - Math.pow(1 + r, -108))); };
+  [10, 50, 100, 110, 120].forEach(function (n) { const o = of(n); assert.strictEqual(o.loan_amount, n * 10000); assert.ok(Math.abs(o.monthly - pay(n * 10000)) <= 1, n + " 萬月付 " + o.monthly + "，公式 " + pay(n * 10000)); assert.ok(Math.abs(o.student_grace_monthly - Math.round(n * 10000 * .03085 / 12)) <= 1, n + " 萬寬限期 " + o.student_grace_monthly); });
+  const bank = A.loanExample(plan, 1200000).options.find(function (o) { return o.id !== "MOE-STUDY-ABROAD"; }); assert.deepStrictEqual([bank.loan_amount, bank.shortfall_twd], [1000000, 200000], "信貸仍以自己的上限為準");
+});
+
 // ---------- 沒有 AI 也能改條件 ----------
 check("AI 連不上時，用打的一樣能改預算和城市", async function () {
   const d = { today: TODAY, data: data }, plan = await walk(await begin(d), d);
