@@ -120,6 +120,23 @@ check("只有 Level 1 時，學生順口說的財務資料不寫進畫像，也�
   assert.ok(!/family_income_band|family_support/.test(sent), "沒有 Level 2 的財務資料不能給模型");
 });
 
+check("開場同意卡只有「開始」和「先不要」：不問要不要用 AI，但要寫明交給哪裡的 AI 處理", async function () {
+  const plan = await started();
+  const card = plan.transcript[plan.transcript.length - 1].ui;
+  assert.deepStrictEqual(card.options.map(function (o) { return o.id; }), ["grant_ai", "refuse"]);
+  assert.ok(/Anthropic/.test(card.options[0].note) && /美國/.test(card.options[0].note), "跨境處理一定要先告知");
+  await A.handle(plan, { type: "consent", level: 1, choice: "grant_ai" }, deps());
+  assert.strictEqual(plan.use_model, true);
+  assert.strictEqual(plan.profile.consent.uses_offshore_model, true, "R-02 要有同意紀錄");
+});
+
+check("同意了但伺服器沒有 AI 可用：自動改成一題一題問，不會停在原地", async function () {
+  const plan = await started("grant_ai");
+  assert.strictEqual(plan.asked.length, 1, "沒有模型時要直接問第一題");
+  await toLevel2Card(plan);
+  assert.strictEqual(plan.profile.academic.university, "國立政治大學");
+});
+
 // ---------- 抽出來的數字要合理 ----------
 
 check("模型或規則抽出的數字超出合理範圍就丟掉", async function () {

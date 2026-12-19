@@ -5,7 +5,7 @@
  *   GET  /api/health          有沒有可用的模型
  * 只綁 127.0.0.1；只開放網站用得到的檔案（.env.local、.git、node_modules、server 原始碼都不給讀）。
  * 規劃只存在記憶體（原稿的短期記憶），2 小時沒動就刪除。
- * 執行：npm start（會讀 .env.local 的 ANTHROPIC_API_KEY；沒有金鑰就只能用不靠 AI 的模式）。
+ * 執行：npm start（會讀 .env.local 的 ANTHROPIC_API_KEY；沒有金鑰時自動改成一題一題問的備援模式）。
  */
 "use strict";
 
@@ -145,7 +145,7 @@ const server = http.createServer(function (req, res) {
 if (require.main === module) {
   server.listen(PORT, HOST, function () {
     console.log("留學財務長 AI（本機）：http://" + HOST + ":" + PORT + "/");
-    console.log(model ? "模型：" + model.model + "（金鑰從環境變數讀取）" : "沒有 ANTHROPIC_API_KEY：只能用不靠 AI 的模式");
+    console.log(model ? "模型：" + model.model + "（金鑰從環境變數讀取）" : "沒有 ANTHROPIC_API_KEY：AI 連不上，改用一題一題問的備援模式");
   });
 }
 

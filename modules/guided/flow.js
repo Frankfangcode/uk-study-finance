@@ -449,6 +449,10 @@
     return '<ol class="g-stepper" aria-label="步驟">' + items + "</ol>";
   }
 
+  // 每一步由負責的動物陪著：第 1 步小柴問狀況、第 2 步貓頭鷹選學校、第 3 步松鼠算錢、第 4 步烏龜檢查來源。
+  var RING_CRITTER = { 1: "shiba", 2: "owl", 3: "squirrel", 4: "turtle" };
+  var RING_NAME = { 1: "小柴", 2: "貓頭鷹", 3: "松鼠", 4: "烏龜" };
+
   // 上方：返回、四個大步驟、小財拿著的進度圈（小財用 CSS 背景圖，流程裡不放 <img>）。
   function topBar(state) {
     var p = progress(state);
@@ -457,7 +461,7 @@
       : '<button class="g-back" type="button" data-g-action="prev" aria-label="回上一頁"></button>';
     return '<div class="g-top">' + back + stepper(state) +
       '<p class="g-chapter">第 ' + state.step + " 步・" + esc(STEPS[state.step - 1].title) + "</p>" +
-      '<div class="g-ring" style="--p:' + (p.index / p.total).toFixed(3) + '" role="img" aria-label="第 ' + p.index + " 頁，共 " + p.total + ' 頁">' +
+      '<div class="g-ring" data-critter="' + RING_CRITTER[state.step] + '" style="--p:' + (p.index / p.total).toFixed(3) + '" role="img" aria-label="第 ' + p.index + " 頁，共 " + p.total + ' 頁，' + esc(RING_NAME[state.step]) + '陪你">' +
       '<span class="g-ring-face"></span><span class="g-ring-n">' + p.index + " / " + p.total + "</span></div></div>";
   }
 

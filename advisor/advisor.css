@@ -8,9 +8,23 @@
 .adv-msg { max-width: 92%; padding: 12px 16px; border-radius: 20px; line-height: 1.7; animation: rise .3s var(--ease) both; }
 .adv-msg p { margin: 0; }
 .adv-msg p + p { margin-top: 4px; }
-.adv-msg.ai { align-self: flex-start; background: var(--cream); border-bottom-left-radius: 6px; }
-.adv-msg.me { align-self: flex-end; background: var(--shiba-soft); border-bottom-right-radius: 6px; }
-.adv-wait { color: var(--muted); }
+.adv-msg.ai { align-self: flex-start; display: flex; gap: 10px; align-items: flex-end; padding: 0; max-width: 94%; }
+.adv-msg.ai .critter-face { width: 36px; height: 36px; margin-bottom: 2px; }
+.adv-bubble {
+  min-width: 0; padding: 12px 16px; border-radius: 20px; border-bottom-left-radius: 6px;
+  background: radial-gradient(140% 160% at 20% 0%, #fffaf3 0%, var(--cream) 55%, #fdeedd 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), inset 0 -6px 12px -8px rgba(170, 110, 60, .25), 0 8px 16px -14px rgba(110, 60, 20, .5);
+}
+.adv-bubble p { margin: 0; }
+.adv-bubble p + p { margin-top: 4px; }
+.adv-msg.me {
+  align-self: flex-end; border-bottom-right-radius: 6px;
+  background: radial-gradient(140% 160% at 30% 0%, #fff1e1 0%, var(--shiba-soft) 50%, #ffe0c2 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .75), inset 0 -6px 12px -8px rgba(200, 100, 30, .25), 0 8px 16px -14px rgba(150, 70, 20, .5);
+}
+.adv-wait .adv-bubble { color: var(--ink-2); }
+.adv-wait .critter-face { animation: think-tilt 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes think-tilt { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
 .adv-ui { display: grid; gap: 10px; margin-top: 12px; }
 .adv-choice { min-height: 60px; }
 .adv-choice:disabled { opacity: .55; cursor: default; transform: none; }
@@ -25,6 +39,66 @@
 .adv-side { position: sticky; top: 84px; display: grid; gap: 18px; max-height: calc(100vh - 100px); overflow: auto; padding-right: 4px; }
 .adv-h { font-size: 17px; margin: 0 0 10px; }
 .adv-flow { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; background: var(--card); }
+/* 舞台：正在做事的那隻動物（3D），旁邊一句白話說牠在做什麼 */
+.adv-stage { display: flex; align-items: center; gap: 14px; margin: -4px 0 14px; padding: 6px 14px 6px 6px; border-radius: 26px;
+  background: radial-gradient(120% 140% at 20% 0%, #fffaf3 0%, var(--cream) 60%, #fdeedd 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -10px 18px -12px rgba(170, 110, 60, .3); }
+.adv-stage-pet { flex: none; position: relative; width: 132px; height: 132px; }
+.adv-stage-pet::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 14px; height: 12px; border-radius: 50%; background: rgba(120, 70, 30, .16); filter: blur(4px); z-index: 0; }
+.adv-stage-pet canvas, .adv-stage-pet .stage-still { position: relative; z-index: 1; display: block; }
+.adv-stage-pet.enter canvas, .adv-stage-pet.enter .stage-still { animation: pop-in .55s var(--spring) both; }
+@keyframes pop-in { 0% { opacity: 0; transform: translateY(14px) scale(.92, .8); } 60% { opacity: 1; transform: translateY(-4px) scale(.97, 1.04); } 100% { transform: none; } }
+.stage-still { width: 132px; height: 132px; background: url("../assets/critters/shiba.webp") 50% 50% / contain no-repeat; }
+.adv-stage-pet[data-kind="owl"] .stage-still { background-image: url("../assets/critters/owl.webp"); }
+.adv-stage-pet[data-kind="squirrel"] .stage-still { background-image: url("../assets/critters/squirrel.webp"); }
+.adv-stage-pet[data-kind="pigeon"] .stage-still { background-image: url("../assets/critters/pigeon.webp"); }
+.adv-stage-pet[data-kind="turtle"] .stage-still { background-image: url("../assets/critters/turtle.webp"); }
+.adv-stage-pet[data-mood="happy"] .stage-still { animation: still-hop .7s var(--spring) both; }
+@keyframes still-hop { 0% { transform: scale(1.04, .9); } 40% { transform: translateY(-16px) scale(.97, 1.04); } 75% { transform: scale(1.04, .93); } 100% { transform: none; } }
+.adv-stage-say { min-width: 0; }
+.adv-stage-say strong { display: block; font-size: 17px; }
+.adv-stage-say p { margin: 2px 0 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+/* 隊伍：五隻動物各一列，工作中亮起來、完成時笑 */
+.adv-crew { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.crew-mate { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 18px; transition: background-color .3s ease; }
+.crew-mate div { display: grid; }
+.crew-mate strong { font-size: 14.5px; }
+.crew-mate .src { margin: 0; font-size: 12.5px; line-height: 1.45; }
+.crew-mate.s-wait .critter-face { filter: saturate(.55); opacity: .8; }
+.crew-mate.s-work { background: var(--cream); }
+.crew-mate.s-work .critter-face { animation: crew-bob .9s ease-in-out infinite; }
+@keyframes crew-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 45% { transform: translateY(-4px) scale(.97, 1.04); } 60% { transform: translateY(0) scale(1.04, .95); } }
+.crew-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: var(--muted); background: var(--hair); white-space: nowrap; }
+.crew-mate.s-work .crew-pill { color: var(--shiba-deep); background: var(--shiba-soft); }
+.crew-mate.s-done .crew-pill { color: var(--ok); background: var(--ok-bg); }
+/* 報告：每一段由負責的動物出場，加一句白話說明 */
+.adv-sec-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.adv-sec-head .critter-face { width: 46px; height: 46px; }
+.adv-sec-head h3 { margin: 2px 0 0; }
+.adv-sec-head .src { margin: 2px 0 0; }
+.adv-legend { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 6px 0 4px; padding: 10px 12px; border-radius: 14px; background: var(--hair); font-size: 13px; }
+.adv-legend dt { font-weight: 800; }
+.adv-legend dd { margin: 0; color: var(--ink-2); }
+/* 歡迎卡：第一次來的人先知道會發生什麼 */
+.adv-hello { list-style: none; padding: 20px 22px; border-radius: 26px; border: 1px solid var(--line);
+  background: radial-gradient(120% 120% at 15% 0%, #fffaf3 0%, #ffffff 55%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), inset 0 -12px 22px -16px rgba(170, 110, 60, .3), 0 16px 30px -24px rgba(90, 55, 25, .5); }
+.adv-hello-head { display: flex; gap: 14px; align-items: center; }
+.adv-hello-head .critter-face { width: 64px; height: 64px; }
+.adv-hello h2 { margin: 0; font-size: 20px; line-height: 1.4; text-wrap: balance; }
+.adv-hello-head .src { margin: 4px 0 0; }
+.adv-how { margin: 16px 0 14px; padding-left: 22px; display: grid; gap: 6px; color: var(--ink-2); }
+.adv-how li::marker { color: var(--shiba-deep); font-weight: 800; }
+.adv-hello-team { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--hair); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.adv-hello-team li { display: grid; justify-items: center; text-align: center; gap: 2px; }
+.adv-hello-team .critter-face { width: 48px; height: 48px; margin-bottom: 4px; }
+.adv-hello-team strong { font-size: 13.5px; }
+.adv-hello-team .src { font-size: 11.5px; line-height: 1.4; margin: 0; }
+@media (max-width: 560px) {
+  .adv-hello-team { grid-template-columns: repeat(5, minmax(56px, 1fr)); overflow-x: auto; }
+  .adv-hello-team .src { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .adv-wait .critter-face, .crew-mate.s-work .critter-face, .adv-stage-pet.enter canvas, .adv-stage-pet.enter .stage-still, .adv-stage-pet[data-mood] .stage-still { animation: none !important; } }
 .adv-states { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .adv-state { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border-radius: 14px; color: var(--muted); }
 .adv-state div { display: grid; gap: 0; }
@@ -52,8 +126,22 @@
 .adv-cand .adv-brief { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .adv-cand > summary::after { transition: none; } }
 
+/* 手機：版面變單欄、隊伍跑到最下面，所以把「正在做事的那隻」釘在頂欄下方，聊天時一直看得到 */
 @media (max-width: 960px) {
+  .adv-stage {
+    position: fixed; z-index: 19; top: 64px; left: 0; right: 0; margin: 0; padding: 4px 16px 4px 8px; gap: 10px;
+    border-radius: 0 0 22px 22px; border-bottom: 1px solid var(--line);
+  }
+  .adv-stage-pet, .adv-stage-pet .stage-still { width: 60px; height: 60px; }
+  .adv-stage-pet canvas { width: 60px !important; height: 60px !important; }
+  .adv-stage-pet::after { bottom: 6px; height: 6px; }
+  .adv-stage-say strong { display: inline; font-size: 14.5px; margin-right: 6px; }
+  .adv-stage-say p { display: inline; font-size: 13.5px; }
+  .adv-main { padding-top: 88px; }
   .adv-main { grid-template-columns: minmax(0, 1fr); }
   .adv-side { position: static; max-height: none; overflow: visible; }
   .adv-chat { min-height: 60vh; }
 }
+@media (max-width: 600px) { .adv-stage { top: 58px; } .adv-main { padding-top: 82px; } }
+/* 捲到最新訊息時，留出下方輸入框（和手機頂部舞台）的高度，「小柴想一下」才不會被蓋住 */
+.adv-log > li { scroll-margin: 150px 0 130px; }

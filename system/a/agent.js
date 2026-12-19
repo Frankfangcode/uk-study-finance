@@ -62,15 +62,14 @@ function trace(plan, step, detail) { plan.trace.push({ at: Contract.nowIso(), st
 // ---------- INTAKE 與 CONSENT ----------
 
 const LEVEL1_CARD = { type: "consent", level: 1, options: [
-  { id: "grant_ai", label: "同意，也同意用 AI 處理我的對話", note: "對話內容會交給 Anthropic 位於美國的 AI 模型處理，用來抽取資料和寫說明；數字一律由程式計算" },
-  { id: "grant_form", label: "同意，但不要用 AI", note: "改成一題一題的固定問答，說明文字用固定句型" },
-  { id: "refuse", label: "不同意", note: "只能看公開的學程與成本資料，不做個人化規劃" },
+  { id: "grant_ai", label: "好，開始", note: "你打的字會交給 Anthropic 在美國的 AI 模型幫忙聽懂、寫說明；所有數字都由程式算，不是 AI 猜的" },
+  { id: "refuse", label: "先不要", note: "只能看公開的學校和費用資料，不幫你個人化規劃" },
 ] };
 
 function intakeMessages(plan) {
   return [
-    say(plan, "嗨，我是留學財務長 AI。我可以幫你：列出適合申請的英國碩士學程並分夢幻、適中、保底三層，判斷你符不符合常見獎學金，算出總成本、資金缺口和貸款試算，再比較學費怎麼匯、生活費怎麼刷。目前只做英國的資料科學、資訊、商業分析碩士。"),
-    say(plan, "開始前先說明資料用途：你的學經歷和目標只用來選校與判斷獎學金（Level 1）；之後算缺口和貸款時，才會另外請你同意使用財務資料（Level 2）。資料只用在這次規劃，不會拿去行銷，授權 180 天到期，可以隨時撤回。", { ui: LEVEL1_CARD }),
+    say(plan, "嗨，我是小柴。我會先問你幾個問題，再請貓頭鷹幫你挑學校、松鼠算錢、信鴿比付款方式，最後烏龜檢查一遍才給你看。目前只做英國的資料科學、資訊、商業分析碩士。"),
+    say(plan, "開始前先跟你說資料怎麼用：你的學校、成績和想讀什麼，只用來幫你挑學校、看獎學金。之後要算錢的時候，會再問你一次能不能用家裡的財務資料。資料只用在這次規劃、不拿去行銷，180 天後自動失效，隨時可以撤回。", { ui: LEVEL1_CARD }),
   ];
 }
 
@@ -126,10 +125,10 @@ async function askNext(plan, deps) {
 function askLevel2(plan) {
   plan.level2 = "asked";
   plan.state = "CONSENT";
-  return say(plan, "選校需要的資料齊了。接下來要算總成本、資金缺口和貸款，需要用到你的自備款、家庭支援和家庭年收入級距（Level 2 財務授權）。這些資料只用在這次試算，不用於授信審核或行銷。", {
+  return say(plan, "學校的部分問完了！接下來松鼠要幫你算總共要花多少、還差多少、要不要借錢，需要知道你自己存了多少、家裡能幫多少、家裡一年大概賺多少。這些只用在這次試算，不會拿去審核貸款或行銷。", {
     ui: { type: "consent", level: 2, options: [
-      { id: "grant", label: "同意使用財務資料試算" },
-      { id: "refuse", label: "先不要，只看選校與公開成本" },
+      { id: "grant", label: "可以，幫我算錢" },
+      { id: "refuse", label: "先不要，只看學校和公開費用" },
     ] },
   });
 }
@@ -429,7 +428,7 @@ function reportView(report, input) {
 
 async function answer(plan, question, deps) {
   const model = modelFor(plan, deps);
-  if (!model) return say(plan, "不用 AI 的模式只能看報告和改條件。想試「如果…」可以直接改條件，例如「預算提高到 300 萬」。");
+  if (!model) return say(plan, "現在 AI 連不上，只能看報告和改條件。想試「如果…」可以直接改條件，例如「預算提高到 300 萬」。");
   const tools = [
     { name: "get_report", description: "讀目前的報告。candidates 回每個學程一行的摘要（學校、學程、分層、估算、獎學金判定）；要看某個學程的理由、獎學金條件、時程，再帶 program_id。finance、products、reminders 分別是資金試算、付款工具、提醒；all 是整體摘要。", input_schema: { type: "object", properties: { section: { type: "string", enum: ["candidates", "finance", "products", "reminders", "all"] }, program_id: { type: "string" } }, required: ["section"], additionalProperties: false } },
     { name: "what_if", description: "用改過的條件重算某個學程的成本與缺口（只試算，不改學生的正式畫像）。可改：月生活費英鎊、匯率變動百分比、自備款、家庭支援。", input_schema: { type: "object", properties: { program_id: { type: "string" }, living_monthly_gbp: { type: "number" }, fx_change_pct: { type: "number" }, own_funds_twd: { type: "number" }, family_support_twd: { type: "number" } }, required: ["program_id"], additionalProperties: false } },
@@ -515,6 +514,7 @@ async function handle(plan, input, deps) {
   return plan.transcript.slice(start);
 }
 
+// 畫面上只給 grant_ai（一律用 AI，2026-12-19 定案）；grant_form 留給測試與不靠模型的流程，grant 是審查要求補授權時用。
 const LEVEL1_GRANTS = ["grant_ai", "grant_form", "grant"];
 
 async function onConsent(plan, input, deps) {
@@ -530,7 +530,7 @@ async function onConsent(plan, input, deps) {
     grantLevel(plan, 1, input.choice === "grant" ? undefined : input.choice === "grant_ai");
     plan.state = "PROFILE";
     trace(plan, "consent", { level: 1, ai: plan.use_model });
-    if (plan.use_model) {
+    if (plan.use_model && deps.model) {
       say(plan, "謝謝。可以先用一兩句話介紹自己嗎？例如學校科系、成績、想讀什麼、預計哪年入學、預算大概多少。");
       return;
     }
@@ -539,11 +539,11 @@ async function onConsent(plan, input, deps) {
     return;
   }
   if (input.level === 2) {
-    if ((plan.profile.consent.consent_level || 0) < 1) return say(plan, "要先同意 Level 1（選校用的基本資料），才能談財務資料。");
+    if ((plan.profile.consent.consent_level || 0) < 1) return say(plan, "要先同意我們用你的學校和成績資料，才能往下談錢的部分。");
     if (input.choice !== "refuse" && input.choice !== "grant") return say(plan, "沒有收到你的選擇，請在上面的選項按一個。");
     if (input.choice === "refuse") {
       plan.level2 = "refused";
-      say(plan, "好，只做選校與公開成本，不做缺口與貸款試算。");
+      say(plan, "好，那只幫你挑學校、列公開費用，不算還差多少和貸款。");
     } else {
       plan.level2 = "granted";
       grantLevel(plan, 2);
@@ -652,7 +652,7 @@ async function continueProfile(plan, deps) {
   const asked = await askNext(plan, deps);
   if (asked) return asked;
   if (!ready) return null;
-  say(plan, "資料夠了，開始規劃：" + summaryOfProfile(plan.profile) + "。接下來選校、資金試算、付款工具三個助手分頭查，最後由合規審查把關，右邊看得到每一步。");
+  say(plan, "資料夠了，開始規劃：" + summaryOfProfile(plan.profile) + "。接下來貓頭鷹挑學校、松鼠算錢、信鴿比付款方式，最後烏龜檢查有沒有說錯，畫面上看得到大家在做什麼。");
   return runPipeline(plan, deps);
 }
 

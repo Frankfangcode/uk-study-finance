@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>留學財務長 AI｜和顧問聊聊</title>
-  <meta name="description" content="五個 AI agent 協作：選校與獎學金、成本與貸款、付款工具、合規審查。本機執行。" />
+  <meta name="description" content="小柴、貓頭鷹、松鼠、信鴿、烏龜五個 AI 助手分工：挑學校、算錢、比付款方式、檢查有沒有說錯。本機執行。" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="advisor/advisor.css" />
 </head>
@@ -37,11 +37,18 @@
     </section>
 
     <aside class="adv-side" aria-label="規劃進度與結果">
-      <section class="adv-flow" aria-label="五個 agent 的協作進度">
-        <h2 class="adv-h">誰在做什麼</h2>
-        <ol class="adv-states" id="states"></ol>
+      <section class="adv-flow" aria-label="五個助手的工作進度">
+        <div class="adv-stage">
+          <div class="adv-stage-pet" id="stage-pet" data-kind="shiba"></div>
+          <div class="adv-stage-say" aria-live="polite">
+            <strong id="stage-name">小柴</strong>
+            <p id="stage-line">先選一下資料怎麼用，我們就開始</p>
+          </div>
+        </div>
+        <h2 class="adv-h">今天幫你的五隻</h2>
+        <ol class="adv-crew" id="crew"></ol>
         <details class="g-more" id="trace-box">
-          <summary>協作紀錄<small id="trace-count"></small></summary>
+          <summary>詳細的工作紀錄<small id="trace-count"></small></summary>
           <div class="g-more-body"><ol class="adv-trace" id="trace"></ol></div>
         </details>
       </section>
@@ -49,6 +56,7 @@
     </aside>
   </main>
 
+  <script src="assets/critters-3d.js"></script>
   <script src="advisor/advisor.js"></script>
 </body>
 </html>

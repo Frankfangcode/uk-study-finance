@@ -701,3 +701,86 @@ details.more-card[open] > summary { margin-bottom: 10px; }
 @media (max-width: 600px) {
   body:has(#page-g:not(.hidden)) .buddy, body:has(#page-g:not(.hidden)) .buddy-recall { display: none; }
 }
+
+/* ───── 公仔材質（2026-12-19）：所有基礎元件和五隻 agent 動物用同一種「霧面軟膠玩具」質感 ─────
+   光從左上來：表面上緣一道柔和的亮邊、下緣往內收暗（形體感）、底下一塊有位移的柔和落影。
+   按下去像捏軟玩具：往下沉、微微壓扁；放開用彈簧曲線彈回。顏色不變，只換材質。 */
+:root {
+  --toy-hi: inset 0 2px 0 rgba(255, 255, 255, .7);
+  --toy-form: inset 0 -5px 10px -4px rgba(150, 90, 40, .16);
+  --toy-drop: 0 10px 20px -14px rgba(110, 60, 20, .55);
+  --toy-drop-sm: 0 6px 12px -9px rgba(110, 60, 20, .5);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --squish: translateY(2px) scale(.985, .965);
+}
+
+/* 主要按鈕：柴犬橘軟膠。亮面偏左上、底緣一圈較深的橘像玩具的厚度 */
+.btn {
+  background: radial-gradient(120% 140% at 30% 18%, #ffb57a 0%, #f59447 38%, #ea7d33 100%);
+  border-color: #e98340;
+  box-shadow: inset 0 2px 0 rgba(255, 236, 214, .85), inset 0 -4px 8px -3px rgba(160, 70, 20, .35), 0 4px 0 #cf6a2a, 0 12px 20px -12px rgba(170, 80, 20, .6);
+  transition: transform .32s var(--spring), box-shadow .2s ease, filter .15s ease;
+}
+.btn:hover { background: radial-gradient(120% 140% at 30% 18%, #ffbe88 0%, #f69a50 38%, #ec8038 100%); border-color: #ea8238; transform: translateY(-1px); }
+.btn:active { transform: var(--squish); transition-duration: .08s; box-shadow: inset 0 2px 0 rgba(255, 236, 214, .7), inset 0 -2px 6px -3px rgba(160, 70, 20, .35), 0 1px 0 #cf6a2a, 0 4px 8px -6px rgba(170, 80, 20, .5); }
+.btn.secondary {
+  background: radial-gradient(130% 150% at 30% 15%, #ffffff 0%, #fffaf4 55%, #fbefe2 100%);
+  border-color: var(--line-2);
+  box-shadow: var(--toy-hi), var(--toy-form), 0 3px 0 #ead9c6, var(--toy-drop-sm);
+}
+.btn.secondary:hover { background: radial-gradient(130% 150% at 30% 15%, #ffffff 0%, #fff4e8 60%, #fbe8d4 100%); border-color: #d9c4ae; }
+.btn.secondary:active { box-shadow: var(--toy-hi), inset 0 -2px 6px -3px rgba(150, 90, 40, .2), 0 1px 0 #ead9c6; }
+.btn.quiet { background: transparent; box-shadow: none; }
+.btn.quiet:hover { background: var(--cream); transform: none; }
+.btn.quiet:active { transform: scale(.97); }
+.btn:disabled, .btn:disabled:hover { transform: none; filter: saturate(.6); }
+
+/* 卡片與區塊：像一塊白色軟墊，上緣亮、下緣柔和收暗 */
+.card, .adv-flow, .g-answer, .g-review {
+  box-shadow: var(--toy-hi), inset 0 -10px 18px -14px rgba(170, 110, 60, .22), 0 14px 30px -22px rgba(90, 55, 25, .45);
+}
+/* 大選項卡：軟膠按鍵；選中時像被按住的橘色鍵 */
+.g-option {
+  background: radial-gradient(130% 160% at 25% 10%, #ffffff 0%, #fffbf6 60%, #fdf3e8 100%);
+  box-shadow: var(--toy-hi), var(--toy-form), 0 4px 0 #eee0cf, 0 14px 24px -18px rgba(90, 55, 25, .5);
+  transition: transform .32s var(--spring), box-shadow .2s ease, border-color .15s ease, background-color .15s ease;
+}
+.g-option:hover { transform: translateY(-1px); }
+.g-option:active { transform: var(--squish); transition-duration: .08s; box-shadow: var(--toy-hi), inset 0 -2px 6px -3px rgba(150, 90, 40, .2), 0 1px 0 #eee0cf; }
+.g-option.on { background: radial-gradient(130% 160% at 25% 10%, #fffaf3 0%, #fff1e1 60%, #ffe6cc 100%); box-shadow: var(--toy-hi), inset 0 -5px 10px -4px rgba(200, 100, 30, .22), 0 4px 0 #f1bd8f, 0 14px 24px -18px rgba(170, 80, 20, .5); }
+.g-option::after { box-shadow: inset 0 1px 2px rgba(120, 70, 30, .15); }
+.g-option.on::after { background: radial-gradient(circle at 35% 30%, #ffb57a, var(--shiba) 60%); box-shadow: inset 0 0 0 5px var(--card), 0 1px 2px rgba(160, 70, 20, .3); }
+
+/* 輸入框：壓進軟墊裡的凹槽 */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  background-color: #fffdfa;
+  box-shadow: inset 0 2px 5px rgba(120, 80, 40, .10), inset 0 -1px 0 rgba(255, 255, 255, .8);
+}
+input:focus, select:focus, textarea:focus { box-shadow: inset 0 2px 5px rgba(120, 80, 40, .08), 0 0 0 4px rgba(240, 138, 62, .2); }
+
+/* 進度圈：每一步換成負責那一步的動物（第 1 步小柴、第 2 步貓頭鷹、第 3 步松鼠、第 4 步烏龜） */
+.g-ring { box-shadow: var(--toy-drop-sm); }
+.g-ring::before { box-shadow: inset 0 -4px 8px -4px rgba(150, 90, 40, .25), inset 0 2px 0 rgba(255, 255, 255, .8); }
+.g-ring-face { background: var(--cream) url("assets/critters/shiba.webp") 50% 38% / 150% no-repeat; }
+.g-ring[data-critter="owl"] .g-ring-face { background-image: url("assets/critters/owl.webp"); background-position: 50% 30%; }
+.g-ring[data-critter="squirrel"] .g-ring-face { background-image: url("assets/critters/squirrel.webp"); background-position: 52% 28%; }
+.g-ring[data-critter="turtle"] .g-ring-face { background-image: url("assets/critters/turtle.webp"); background-position: 56% 34%; }
+.g-ring[data-critter] .g-ring-face { animation: critter-pop .5s var(--spring) both; }
+@keyframes critter-pop { 0% { transform: translateY(6px) scale(.9, .82); } 55% { transform: translateY(-3px) scale(.97, 1.05); } 100% { transform: none; } }
+
+/* 五隻動物共用的頭像（靜態圖），用在對話、隊伍、報告標題 */
+.critter-face {
+  flex: none; display: inline-block; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--cream) url("assets/critters/shiba.webp") 50% 36% / 155% no-repeat;
+  box-shadow: inset 0 -4px 8px -4px rgba(150, 90, 40, .25), inset 0 2px 0 rgba(255, 255, 255, .8), var(--toy-drop-sm);
+}
+.critter-face[data-kind="owl"] { background-image: url("assets/critters/owl.webp"); background-position: 50% 28%; background-color: #f6efe6; }
+.critter-face[data-kind="squirrel"] { background-image: url("assets/critters/squirrel.webp"); background-position: 55% 26%; background-color: #fff1e6; }
+.critter-face[data-kind="pigeon"] { background-image: url("assets/critters/pigeon.webp"); background-position: 50% 26%; background-color: #eef3fb; }
+.critter-face[data-kind="turtle"] { background-image: url("assets/critters/turtle.webp"); background-position: 56% 32%; background-color: #eff8ea; }
+.critter-face.happy[data-kind="shiba"] { background-image: url("assets/critters/shiba-happy.webp"); }
+.critter-face.happy[data-kind="owl"] { background-image: url("assets/critters/owl-happy.webp"); }
+.critter-face.happy[data-kind="squirrel"] { background-image: url("assets/critters/squirrel-happy.webp"); }
+.critter-face.happy[data-kind="pigeon"] { background-image: url("assets/critters/pigeon-happy.webp"); }
+.critter-face.happy[data-kind="turtle"] { background-image: url("assets/critters/turtle-happy.webp"); }
+@media (prefers-reduced-motion: reduce) { .btn, .g-option { transition: none; } .g-ring[data-critter] .g-ring-face { animation: none; } }
