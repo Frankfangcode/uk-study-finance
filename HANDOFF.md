@@ -208,7 +208,7 @@ c.run(state,opts).then(result => console.log(JSON.stringify(result.reports,null,
 
 ## 本輪狀態｜2026-12-18 Hunter（B）：UI 改版與照 HW2 原稿重構成多 agent
 
-本機分支 hunter/ui-refresh，起點 main b89b718（PR #7–#10 合併後）。全部未提交、未推送、未開 PR；組員模組有改到的地方等大家看過再決定要不要合併。
+分支 hunter/ui-refresh，起點 main b89b718（PR #7–#10 合併後）。**2026-12-19 更新**：之後又把主畫面改成和小柴對話、加上資金規劃、文件上傳與五隻動物動作，`npm test` 467 項通過，已開草稿 PR；組員模組有改到的地方等大家看過再決定要不要合併。以下是 12/18 當時的紀錄。
 
 - UI 改版：純白小柴風格、一題一頁、導覽只留「我的試算」，規則寫在 `PRODUCT.md`、`DESIGN.md`。前節 A13「缺 UI/UX 設計依據」的阻塞可以照這兩份接。
 - 多 agent 重構：新加 `system/`（A～E）、`server/`、`advisor.html`、`advisor/`、`data/`，設計對照與驗收寫在 `docs/hw2-implementation.md`。既有 `modules/`、`agents/` 保留，新系統當工具呼叫。
