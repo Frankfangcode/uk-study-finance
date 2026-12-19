@@ -673,6 +673,55 @@ check("找方案：家裡金額固定就不叫家裡加錢；說了不想貸款�
   assert.ok(plan.revision > rev && plan.report.funds.saving_twd === 0, "只改每月能存多少，也要重新規劃");
 });
 
+// ---------- 對話主畫面：聽懂一句話 ----------
+const Guide = require("../system/a/guide.js");
+check("小柴聽話：不用 AI 也聽得懂常見說法；國字、1 萬 5、最多、還沒談都對", function () {
+  const h = Guide.ruleListen;
+  assert.deepStrictEqual(h("政大資管，平均82，想讀資料科學", "background"), { university: "政大", department: "資管", fields: ["data science"], grade_percent: 82 });
+  assert.strictEqual(h("台大中文系，成績大概七十八", "background").grade_percent, 78);
+  assert.deepStrictEqual(h("爸媽說最多一百五十萬", "family"), { family_wan: 150, family_open: false });
+  assert.deepStrictEqual(h("還沒跟他們講欸", "family"), { family_wan: 0, family_open: true });
+  assert.deepStrictEqual(h("靠自己", "family"), { family_wan: 0, family_open: false });
+  assert.deepStrictEqual(h("我還是學生，存款五萬", "self"), { saving_wan: 0, own_wan: 5 });
+  assert.deepStrictEqual(Guide.saidNumbers("一百五十、八十二、六點五、1萬5"), [1.5, 150, 82, 6.5]);
+  assert.deepStrictEqual([h("存款改成 20 萬", null), h("我爸說可以出到180萬", null), h("貸款最多50萬可以嗎", null)], [{ own_wan: 20 }, { family_wan: 180 }, {}]);
+  assert.deepStrictEqual(h("想看巴斯大學", null), {}, "計畫後提到的學校不是自己的母校");
+});
+check("小柴聽話：AI 編的數字、太長或反問的回話、評論條件的話都不用；漏聽的由規則補上", async function () {
+  const ai = function (out) { return { json: async function () { return Object.assign({ intent: "facts", facts: [], wish: "", school: "", reply: "", mood: "calm" }, out); } }; };
+  let r = await Guide.listen({ text: "政大資管", asking: "background" }, { model: ai({ facts: [{ key: "university", text: "政大", number: 0 }, { key: "department", text: "資管", number: 0 }, { key: "grade_percent", text: "", number: 90 }], reply: "平均 90 很棒" }) });
+  assert.deepStrictEqual(r.facts, { university: "政大", department: "資管" }, "他沒說成績，不能自己填"); assert.strictEqual(r.reply, "");
+  r = await Guide.listen({ text: "爸媽說最多150萬", asking: "family" }, { model: ai({ facts: [{ key: "family_wan", text: "", number: 150 }], reply: "有上限就好規劃了" }) });
+  assert.deepStrictEqual(r.facts, { family_wan: 150, family_open: false }); assert.strictEqual(r.reply, "有上限就好規劃了");
+  ["你存款多少？", "跨度不小，要加油", "保證你會錄取", "這句話真的非常非常長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"].forEach(function (t) { assert.strictEqual(Guide.cleanReply(t, "嗨"), "", t); });
+  r = await Guide.listen({ text: "給爸媽看的版本", has_plan: false }, { model: ai({ intent: "paper" }) }); assert.strictEqual(r.intent, "chat", "還沒有計畫不能跳到家長版");
+  r = await Guide.listen({ text: "看別校", has_plan: true, programs: [{ id: "a", name: "甲" }] }, { model: ai({ intent: "school", school: "不存在" }) }); assert.deepStrictEqual([r.intent, r.school], ["ask", ""]);
+  r = await Guide.listen({ text: "存款10萬", asking: "own" }, { model: { json: async function () { throw new Error("斷線"); } } }); assert.deepStrictEqual([r.by, r.facts.own_wan === undefined ? null : r.facts.own_wan], ["rule", r.facts.own_wan === undefined ? null : 10]);
+});
+check("小柴聽話：沒同意資料使用說明前不聽；沒同意用 AI 就不送 AI", async function () {
+  assert.strictEqual(await A.listen(A.createPlan(), { text: "政大" }, { model: null }), null);
+  let called = 0; const r = await A.listen(await quick({ today: TODAY, data: data }), { text: "我不想貸款" }, { model: { json: async function () { called += 1; } } });
+  assert.deepStrictEqual([called, r.intent, r.by], [0, "wish", "rule"]);
+});
+
+// ---------- 範圍外與閒聊：不能掉回罐頭句（2026-12-19 使用者遇到「想看上海的」） ----------
+check("範圍外與閒聊：老實說沒有、並帶回正題；收錄過的學校和英國的地方不能說沒有", async function () {
+  const ai = function (out) { return { json: async function () { return Object.assign({ intent: "chat", facts: [], wish: "", school: "", out: "none", topic: "", reply: "", mood: "calm" }, out); } }; }, at = { has_plan: true, programs: [{ id: "exe", name: "艾希特大學 資料科學碩士" }], known: ["艾希特大學", "帝國學院"] };
+  for (const model of [null, ai({ intent: "out", out: "country", topic: "上海" })]) { const r = await Guide.listen(Object.assign({ text: "想看上海的" }, at), { model: model }); assert.deepStrictEqual([r.intent, r.out], ["out", "country"]); assert.ok(/上海/.test(r.reply) && /英國/.test(r.reply), r.reply); }
+  let r = await Guide.listen(Object.assign({ text: "帝國學院有嗎" }, at), { model: ai({ intent: "out", out: "school", topic: "帝國學院" }) }); assert.strictEqual(r.intent, "ask", "資料裡有的學校要去查，不能說沒收錄");
+  r = await Guide.listen(Object.assign({ text: "蘇格蘭的呢" }, at), { model: ai({ intent: "out", out: "country", topic: "蘇格蘭" }) }); assert.strictEqual(r.intent, "change");
+  r = await Guide.listen(Object.assign({ text: "幫我寫自傳" }, at), { model: ai({ intent: "paper" }) }); assert.strictEqual(r.intent, "chat", "不是要給家裡看的就不開家長版");
+  r = await Guide.listen(Object.assign({ text: "那邊呢" }, at), { model: ai({ intent: "out", out: "country", topic: "火星" }) }); assert.ok(!/火星/.test(r.reply), "他沒說過的地名不能冒出來");
+  for (const t of ["你好", "謝謝", "太貴了吧", "我爸媽不同意怎麼辦", "不知道欸", "asdf", "哈哈"]) { r = await Guide.listen(Object.assign({ text: t }, at), { model: null }); assert.ok(r.reply && !/請說明|可以詢問|例如「/.test(r.reply), t + "：" + r.intent + " " + r.reply); }
+});
+check("改看倫敦、改看蘇格蘭：沒有 AI 也會生效，當地的排前面；再換一次不會和舊的混在一起", async function () {
+  const d = { today: TODAY, data: data, model: null }, plan = await funded(false), go = async function (t) { await A.handle(plan, { type: "message", text: t }, d); const r = plan.report; return r.picks.map(function (id) { return r.candidates.find(function (c) { return c.program_id === id; }); }); };
+  let top = await go("改看倫敦的課程"); assert.ok(/倫敦/.test(top[0].school_name_zh), top[0].school_name_zh); assert.deepStrictEqual(plan.report.asked_for.city_names, ["倫敦"]);
+  top = await go("蘇格蘭的學校呢"); assert.ok(/格拉斯哥|愛丁堡|聖安德魯斯/.test(top[0].school_name_zh), top[0].school_name_zh); assert.ok(plan.profile.goal.city_preference.include.indexOf("London") === -1);
+  await go("不要倫敦"); assert.deepStrictEqual(plan.profile.goal.city_preference, { include: [], exclude: ["London"], none: false });
+  const said = await A.handle(plan, { type: "message", text: "嗯嗯" }, d); assert.ok(said[said.length - 1].shrug, "聽不懂要標記，畫面才不會顯示罐頭句");
+});
+
 // ---------- 沒有 AI 也能改條件 ----------
 check("AI 連不上時，用打的一樣能改預算和城市", async function () {
   const d = { today: TODAY, data: data }, plan = await walk(await begin(d), d);

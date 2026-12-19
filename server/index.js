@@ -6,6 +6,7 @@
  *   POST /api/whatif          { plan_id, program_id, living_monthly_gbp, fx_change_pct } → 只試算，不改結果
  *   POST /api/loan            { plan_id, amount } → 借這麼多每月還多少（金額由學生選）
  *   POST /api/notes           AI 在背景寫的說明；不擋學生操作，條件改了就作廢
+ *   POST /api/listen          { plan_id, text, asking } → 小柴聽懂一句話：說了哪些資料、想做什麼、回一句；不改規劃
  *   POST /api/crew            { plan_id, program_id, wish } → 五個 agent 找資金方案；一行一筆 JSON，邊做邊送每一步
  *   POST /api/save            記住這次結果（學生自己按）；/api/resume 讀回來；/api/forget 全部刪掉、收回同意
  *   GET  /api/options         首頁的學校名單、AI 能不能用
@@ -108,7 +109,7 @@ async function api(req, res, url) {
     const messages = await A.handle(plan, { type: "start" }, { model: model, data: data });
     return send(res, 200, { plan: publicPlan(plan), messages: messages, model_available: !!model });
   }
-  if (["/api/document", "/api/whatif", "/api/loan", "/api/notes", "/api/crew", "/api/save", "/api/resume", "/api/forget"].indexOf(url.pathname) !== -1) return extras(res, url.pathname, body);
+  if (["/api/document", "/api/whatif", "/api/loan", "/api/notes", "/api/listen", "/api/crew", "/api/save", "/api/resume", "/api/forget"].indexOf(url.pathname) !== -1) return extras(res, url.pathname, body);
   // 即時進度：只回「現在是哪一個 agent 在做事」，規劃正在跑的時候也查得到
   if (url.pathname === "/api/progress") {
     const entry = plans.get(String(body.plan_id || ""));
@@ -184,6 +185,12 @@ async function extras(res, name, body) {
   }
   if (name !== "/api/document" && entry.busy) return send(res, 409, { error: "上一步還在處理中" });
   entry.touched = Date.now();
+  if (name === "/api/listen") {
+    if (typeof body.text !== "string" || !body.text.trim()) return send(res, 400, { error: "沒有內容" });
+    if ((entry.listening || 0) >= 2) return send(res, 429, { error: "上一句還在聽" });
+    entry.listening = (entry.listening || 0) + 1;
+    try { const heard = await A.listen(entry.plan, { text: body.text, asking: typeof body.asking === "string" ? body.asking.slice(0, 20) : null }, { model: model, data: data }); return heard ? send(res, 200, heard) : send(res, 409, { error: "要先同意資料使用說明" }); } finally { entry.listening -= 1; }
+  }
   if (name === "/api/crew") {
     const program = String(body.program_id || ""), wish = typeof body.wish === "string" ? body.wish.trim().slice(0, 100) : "", key = [entry.plan.revision, program, wish].join("|");
     if (entry.plan.state !== "PRESENT" || !A.level2Granted(entry.plan)) return send(res, 409, { error: "要先填資金" });
@@ -262,7 +269,7 @@ const server = http.createServer(function (req, res) {
 if (require.main === module) {
   Store.sweep();
   server.listen(PORT, HOST, function () {
-    console.log("留學柴物長（本機）：http://" + HOST + ":" + PORT + "/");
+    console.log("留學柴務長（本機）：http://" + HOST + ":" + PORT + "/");
     console.log(model ? "模型：" + model.model + "（金鑰從環境變數讀取）" : "沒有 ANTHROPIC_API_KEY：不能上傳文件和問小柴，其他功能照常");
   });
 }

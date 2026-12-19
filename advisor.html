@@ -3,24 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>留學柴物長</title>
+  <title>留學柴務長</title>
   <meta name="description" content="依學校、科系與成績，找出適合的英國碩士課程與完整費用。" />
   <link rel="icon" href="assets/critters/shiba.webp" type="image/webp" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="advisor/advisor.css" />
+  <link rel="stylesheet" href="advisor/chat.css" />
 </head>
 <body class="adv">
   <header class="bar">
-    <p class="bar-name"><span class="critter-face" data-kind="shiba" aria-hidden="true"></span>留學柴物長</p>
+    <p class="bar-name"><span class="critter-face" data-kind="shiba" aria-hidden="true"></span>留學柴務長</p>
     <button class="plain" type="button" id="restart" hidden>重新規劃</button>
   </header>
 
   <main class="stage" id="stage">
-    <div class="pet" id="pet" data-kind="shiba" aria-hidden="true"><span class="pet-cushion"></span><span class="pet-body" id="pet-body"></span></div>
-    <div class="scene" id="scene" aria-live="polite"></div>
+    <aside class="yard">
+      <div class="pet" id="pet" data-kind="shiba" aria-hidden="true"><span class="pet-cushion"></span><span class="pet-body" id="pet-body"></span></div>
+      <nav class="dock" id="dock" aria-label="四隻夥伴，點開看細節"></nav>
+    </aside>
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-label="和小柴的對話" tabindex="0"></div>
+    <form class="composer" id="composer">
+      <div class="chips-row" id="chips" aria-label="快速回答"></div>
+      <div class="say-row">
+        <button class="round" type="button" id="attach" aria-label="上傳成績單、語言成績或錄取通知"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <textarea id="say" rows="1" maxlength="12000" placeholder="跟小柴說" aria-label="跟小柴說" autocomplete="off"></textarea>
+        <button class="round send" type="submit" id="send" aria-label="送出"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+      <p class="agree" id="agree"><span id="agree-text">傳送即表示同意</span><button class="plain inline" type="button" id="agree-link">資料使用說明</button></p>
+    </form>
+    <div class="scene" id="scene" hidden></div>
   </main>
-
-  <nav class="dock" id="dock" aria-label="看更多" hidden></nav>
+  <input type="file" id="file" class="sr" multiple accept="image/*,application/pdf" tabindex="-1" aria-hidden="true">
 
   <datalist id="schools"></datalist>
 

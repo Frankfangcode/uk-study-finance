@@ -1,4 +1,4 @@
-/* 留學柴物長的小工具：寫信問學校、加進行事曆、每個月要存多少。都是固定規則，不經過 AI；瀏覽器和測試（Node）共用。 */
+/* 留學柴務長的小工具：寫信問學校、加進行事曆、每個月要存多少。都是固定規則，不經過 AI；瀏覽器和測試（Node）共用。 */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.ShibaTools = factory();

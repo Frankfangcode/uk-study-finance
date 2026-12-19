@@ -14,6 +14,16 @@ uniform vec2 uSize;
 uniform vec2 uTurn;     // 鏡頭繞角色轉（x 左右、y 上下）
 uniform vec4 uExpr;     // x 眼睛張開 0-1、y 翅膀或尾巴擺動、z 嘴巴張開、w 笑眼 0-1
 uniform vec4 uPose;     // x 跳起高度、y 壓扁量（負值是拉長）、z 歪頭角度、w 身體前傾
+// 每隻動物同一組控制桿，接到自己的零件上：
+//          uAct.x          uAct.y              uAct.z    uAct.w | uProp.x       uProp.y       uProp.z       uProp.w
+// 小柴      耳朵垂豎        舉左爪              揮手      點頭   | 金幣高度      金幣翻轉      帽子高度      帽子旋轉
+// 貓頭鷹    羽角垂豎        手上的書打開多少               點頭   |               翻頁角度
+// 松鼠      腮幫子鼓起      雙手舉高                       點頭   | 橡果高度                    尾巴蓬多大
+// 信鴿                      頭往前伸（走路一頓）            點頭   | 信封高度      信封左右      胸口鼓起
+// 烏龜                      縮進殼裡                       點頭   | 徽章發亮
+uniform vec4 uAct;
+uniform vec4 uMove;     // x 身體左右走、y 轉頭、z 眼神左右、w 眼神上下
+uniform vec4 uProp;
 const float FEET = -.86;
 const vec3 INK = vec3(.12, .077, .057);
 
@@ -29,6 +39,7 @@ float disc(vec2 q, vec2 r) { return 1.0 - smoothstep(.86, 1.06, length(q / r)); 
 
 // 身體變形：跳、壓扁（以腳底為支點，體積守恆）、前傾。回傳變形後的座標與距離修正倍數。
 vec4 bodySpace(vec3 p) {
+  p.x -= uMove.x;
   p.y -= uPose.x;
   float sy = 1.0 - uPose.y;
   float sxz = inversesqrt(max(sy, .2));
@@ -38,10 +49,12 @@ vec4 bodySpace(vec3 p) {
   vec3 q = vec3(p.x / sxz, (p.y - FEET) / sy + FEET, p.z / sxz);
   return vec4(q, min(sy, sxz));
 }
-// 頭部繞脖子歪一邊（想事情時）
+// 頭部繞脖子轉：歪頭、點頭、轉頭
 vec3 headSpace(vec3 p, vec3 pivot) {
   p -= pivot;
   p.xy = spin(uPose.z) * p.xy;
+  p.yz = spin(uAct.w) * p.yz;
+  p.xz = spin(uMove.y) * p.xz;
   return p + pivot;
 }
 // 眼睛：張開時是深色橢圓加反光點；笑眼時變成向上彎的弧線
@@ -91,23 +104,28 @@ void main() {
   // ---------- A 小柴：和 buddy-3d.js 的小柴同一個造型 ----------
   var SHIBA = `
 const vec3 HEAD_PIVOT = vec3(0.0, -.28, .02);
-vec3 coinSpace(vec3 p) { vec3 c = p - vec3(.64, -.49, .34); c.xz = spin(-.50) * c.xz; c.xy = spin(-.24) * c.xy; return c; }
+vec3 coinSpace(vec3 p) { vec3 c = p - vec3(.64, -.49 + uProp.x, .34); c.xz = spin(-.50) * c.xz; c.xy = spin(-.24) * c.xy; c.yz = spin(uProp.y) * c.yz; return c; }
 vec2 scene(vec3 p0) {
   vec4 b = bodySpace(p0); vec3 p = b.xyz;
   vec3 h = headSpace(p, HEAD_PIVOT);
-  vec3 ear = vec3(abs(h.x) - .44, h.y - .39, h.z + .10); ear.xy = spin(.22) * ear.xy;
+  vec3 ear = vec3(abs(h.x) - .42, h.y - .27, h.z + .10); ear.xy = spin(.22 + uAct.x * .95) * ear.xy; ear.y -= .12; // 以耳根為支點
   float ears = merge(oval(ear, vec3(.178, .20, .157)), oval(ear - vec3(0.0, .16, 0.0), vec3(.095, .111, .098)), .10);
   float head = oval(h - vec3(0.0, -.015, .07), vec3(.60, .47, .47));
   head = merge(head, oval(h - vec3(0.0, -.18, .29), vec3(.38, .23, .27)), .14);
   head = merge(head, ears, .12);
   float chest = oval(p - vec3(0.0, -.45, -.1), vec3(.47, .36, .35));
-  float paws = min(oval(p - vec3(-.23, -.64, .18), vec3(.18, .146, .23)), oval(p - vec3(.23, -.64, .18), vec3(.18, .146, .23)));
+  // 左爪可以舉起來揮，手臂從肩膀接過去
+  float up = clamp(uAct.y, 0.0, 1.15);
+  vec3 palm = mix(vec3(-.23, -.64, .18), vec3(-.72, -.06, .34), up); palm.x += uAct.z * up; palm.y -= abs(uAct.z) * .25 * up;
+  float left = oval(p - palm, mix(vec3(.18, .146, .23), vec3(.145, .155, .14), min(up, 1.0)));
+  left = merge(left, strand(p, vec3(-.36, -.50, .10), palm, .10) + (1.0 - smoothstep(.0, .35, up)) * .3, .07);
+  float paws = min(left, oval(p - vec3(.23, -.64, .18), vec3(.18, .146, .23)));
   vec3 t = p - vec3(-.29, -.54, -.26); t.xz = spin(uExpr.y) * t.xz; t += vec3(-.29, -.54, -.26);
   vec3 curl = t - vec3(-.57, -.33, -.25);
   float coil = max(length(vec2(length(curl.xy) - .195, curl.z)) - .091, -curl.y - .13);
   float tail = merge(coil, strand(t, vec3(-.29, -.54, -.26), vec3(-.61, -.46, -.25), .094), .084);
   vec2 hit = vec2(merge(merge(head, chest, .16), merge(paws, tail, .055), .082), 1.0);
-  vec3 hat = h - vec3(.03, .49, -.15); hat.xy = spin(.20) * hat.xy;
+  vec3 hat = h - vec3(.03, .49 + uProp.z, -.15); hat.xy = spin(.20 + uProp.w) * hat.xy;
   vec3 board = hat - vec3(0.0, .09, 0.0); board.xz = spin(.60) * board.xz;
   float cap = min(box(board, vec3(.232, .022, .232), .022), oval(hat, vec3(.221, .105, .199)));
   if (cap < hit.x) hit = vec2(cap, 2.0);
@@ -131,9 +149,9 @@ vec3 paint(float id, vec3 p, float shade) {
     float brow = disc(spin(.28) * vec2(abs(h.x) - .218, h.y - .145), vec2(.077, .033)) * smoothstep(.30, .38, h.z);
     c = mix(c, cream, max(max(max(cheek, chin) * front, brow), chestPatch * .79));
     float lining = disc(vec2(abs(h.x), h.y) - vec2(.46, .48), vec2(.103, .137)) * step(-.02, h.z);
-    c = mix(c, vec3(.89, .55, .45), lining * .71);
+    c = mix(c, vec3(.89, .55, .45), lining * .71 * (1.0 - smoothstep(.12, .4, abs(uAct.x))));
     if (h.z > .29) {
-      vec2 e = eye(spin(.14) * vec2(abs(h.x) - .224, h.y - .020), vec2(.067, .057), vec2(h.x < 0.0 ? -.02 : -.02, .016));
+      vec2 e = eye(spin(.14) * vec2(abs(h.x - uMove.z) - .224, h.y - .020 - uMove.w), vec2(.067, .057), vec2(h.x < 0.0 ? -.02 : -.02, .016));
       vec2 sn = h.xy - vec2(0.0, -.099);
       float nose = disc(sn, vec2(mix(.043, .071, smoothstep(-.031, .024, sn.y)), .044));
       vec3 m = vec3(abs(h.x), h.y, 0.0);
@@ -163,11 +181,12 @@ vec3 paint(float id, vec3 p, float shade) {
   // ---------- B 貓頭鷹：圓滾蛋形、大眼加圓框眼鏡（查學校資料） ----------
   var OWL = `
 const vec3 HEAD_PIVOT = vec3(0.0, -.10, .0);
+vec3 bookSpace(vec3 p) { vec3 k = p - vec3(0.0, -.50, .66); k.yz = spin(.62) * k.yz; return k; }
 vec2 scene(vec3 p0) {
   vec4 b = bodySpace(p0); vec3 p = b.xyz;
   vec3 h = headSpace(p, HEAD_PIVOT);
   float head = oval(h - vec3(0.0, .20, .04), vec3(.56, .46, .47));
-  vec3 tuft = vec3(abs(h.x) - .36, h.y - .58, h.z + .02); tuft.xy = spin(-.55) * tuft.xy;
+  vec3 tuft = vec3(abs(h.x) - .36, h.y - .58, h.z + .02); tuft.xy = spin(-.55 + uAct.x) * tuft.xy;
   head = merge(head, oval(tuft, vec3(.10, .17, .08)), .09);
   float body = oval(p - vec3(0.0, -.38, -.02), vec3(.55, .50, .48));
   float owl = merge(head, body, .22);
@@ -182,15 +201,28 @@ vec2 scene(vec3 p0) {
   float feet = min(oval(p - vec3(-.17, -.86, .20), vec3(.12, .06, .11)), oval(p - vec3(.17, -.86, .20), vec3(.12, .06, .11)));
   float orange = min(beak, feet);
   if (orange < hit.x) hit = vec2(orange, 3.0);
+  float open = clamp(uAct.y, 0.0, 1.1);
+  if (open > .04) { // 書：兩片往上開的書頁，中間那張繞書脊翻過去
+    vec3 k = bookSpace(p) / open;
+    vec3 half_ = vec3(abs(k.x), k.yz); half_.xy = spin(.30) * half_.xy;
+    float cover = box(half_ - vec3(.20, -.015, 0.0), vec3(.185, .010, .205), .014) * open;
+    float sheets = box(half_ - vec3(.19, .018, 0.0), vec3(.170, .014, .185), .008) * open;
+    vec3 leaf = k; leaf.xy = spin(uProp.y - .30) * leaf.xy;
+    sheets = min(sheets, box(leaf - vec3(.175, .05, 0.0), vec3(.160, .004, .180), .006) * open);
+    if (cover < hit.x) hit = vec2(cover, 4.0);
+    if (sheets < hit.x) hit = vec2(sheets, 5.0);
+  }
   return vec2(hit.x * b.w, hit.y);
 }
 vec3 paint(float id, vec3 p, float shade) {
+  if (id == 4.0) return tone(vec3(.13, .30, .52), vec3(.36, .60, .90), shade);
+  if (id == 5.0) { vec3 k = bookSpace(p) / max(uAct.y, .1); float ink = (1.0 - smoothstep(.006, .014, abs(mod(k.z + .02, .062) - .031))) * step(.05, abs(k.x)) * step(abs(k.x), .30) * step(abs(k.z), .15); return mix(tone(vec3(.80, .72, .60), vec3(1.0, .98, .93), shade), vec3(.62, .54, .46), ink * .55); }
   if (id == 3.0) return tone(vec3(.80, .45, .12), vec3(1.0, .74, .32), shade);
   vec3 h = headSpace(p, HEAD_PIVOT);
   vec3 c = tone(vec3(.40, .29, .22), vec3(.80, .64, .49), shade);
   vec3 cream = tone(vec3(.80, .69, .56), vec3(1.0, .95, .86), shade);
   // 臉盤：兩個圓連成的心形淺色區
-  vec2 f = vec2(abs(h.x), h.y);
+  vec2 f = vec2(abs(h.x), h.y), look = vec2(h.x < 0.0 ? -uMove.z : uMove.z, uMove.w) * 1.5;
   float facial = max(disc(f - vec2(.20, .21), vec2(.24, .23)), disc(h.xy - vec2(0.0, .08), vec2(.22, .16))) * smoothstep(.22, .34, h.z);
   // 肚子：淺色，上面有小小的 V 字羽毛紋
   float belly = disc(p.xy - vec2(0.0, -.45), vec2(.34, .33)) * smoothstep(.05, .25, p.z);
@@ -202,7 +234,7 @@ vec3 paint(float id, vec3 p, float shade) {
     vec2 q = f - vec2(.20, .22);
     float iris = disc(q, vec2(.118, .118));
     c = mix(c, tone(vec3(.85, .55, .10), vec3(1.0, .80, .30), shade), iris * (1.0 - uExpr.w));
-    vec2 e = eye(q, vec2(.085, .09), vec2(-.025, .03));
+    vec2 e = eye(q - look, vec2(.085, .09), vec2(-.025, .03));
     c = mix(c, INK, e.x);
     c = mix(c, vec3(1.0, .97, .90), e.y);
     // 圓框眼鏡與鼻樑
@@ -223,27 +255,30 @@ vec2 scene(vec3 p0) {
   vec4 b = bodySpace(p0); vec3 p = b.xyz;
   vec3 h = headSpace(p, HEAD_PIVOT);
   float head = oval(h - vec3(0.0, .17, .10), vec3(.50, .43, .41));
-  head = merge(head, oval(vec3(abs(h.x), h.yz) - vec3(.22, .03, .27), vec3(.20, .16, .16)), .10);
+  head = merge(head, oval(vec3(abs(h.x), h.yz) - vec3(.22 + .05 * uAct.x, .03, .27), vec3(.20, .16, .16) * (1.0 + .28 * uAct.x)), .10);
   vec3 ear = vec3(abs(h.x) - .29, h.y - .56, h.z - .02); ear.xy = spin(.30) * ear.xy;
   head = merge(head, oval(ear, vec3(.11, .19, .075)), .07);
   float body = oval(p - vec3(0.0, -.47, .0), vec3(.38, .38, .33));
   float feet = min(oval(p - vec3(-.18, -.80, .14), vec3(.12, .07, .17)), oval(p - vec3(.18, -.80, .14), vec3(.12, .07, .17)));
-  float arms = min(strand(p, vec3(-.25, -.30, .16), vec3(-.10, -.40, .36), .072), strand(p, vec3(.25, -.30, .16), vec3(.10, -.40, .36), .072));
+  vec3 hand = mix(vec3(.10, -.40, .36), vec3(.17, -.21, .50), clamp(uAct.y, -.3, 1.2)); vec3 side = vec3(abs(p.x), p.yz);
+  float arms = strand(side, vec3(.25, -.30, .16), hand, .072);
   // 尾巴：從身後往上捲，擺動以尾巴根部為支點
   vec3 t = p - vec3(.10, -.62, -.30); t.xy = spin(uExpr.y * .35) * t.xy; t += vec3(.10, -.62, -.30);
   t.x -= .50 * smoothstep(-.75, .30, t.y); // 尾巴往身體一側彎，正面也看得到
+  float puff = 1.0 + .30 * uProp.z;
   float tail = oval(t - vec3(0.0, -.50, -.40), vec3(.24, .22, .24));
-  tail = merge(tail, oval(t - vec3(0.0, -.15, -.62), vec3(.27, .27, .24)), .14);
-  tail = merge(tail, oval(t - vec3(0.0, .25, -.55), vec3(.32, .29, .28)), .14);
-  tail = merge(tail, oval(t - vec3(0.0, .58, -.44), vec3(.25, .22, .23)), .14);
+  tail = merge(tail, oval(t - vec3(0.0, -.15, -.62), vec3(.27, .27, .24) * puff), .14);
+  tail = merge(tail, oval(t - vec3(0.0, .25, -.55), vec3(.32, .29, .28) * puff), .14);
+  tail = merge(tail, oval(t - vec3(0.0, .58, -.44), vec3(.25, .22, .23) * puff), .14);
   tail = merge(tail, oval(t - vec3(0.0, .70, -.18), vec3(.17, .15, .16)), .12);
   float fur = merge(merge(head, body, .14), merge(feet, arms, .06), .06);
   fur = merge(fur, tail, .08);
   vec2 hit = vec2(fur, 1.0);
-  float nut = oval(p - vec3(0.0, -.44, .45), vec3(.115, .135, .105));
+  vec3 n = p - vec3(0.0, uProp.x, .04 * step(.02, uProp.x));
+  float nut = oval(n - vec3(0.0, -.44, .45), vec3(.115, .135, .105));
   if (nut < hit.x) hit = vec2(nut, 4.0);
-  float cap = oval(p - vec3(0.0, -.335, .45), vec3(.13, .065, .12));
-  cap = min(cap, strand(p, vec3(0.0, -.30, .45), vec3(.02, -.23, .45), .018));
+  float cap = oval(n - vec3(0.0, -.335, .45), vec3(.13, .065, .12));
+  cap = min(cap, strand(n, vec3(0.0, -.30, .45), vec3(.02, -.23, .45), .018));
   if (cap < hit.x) hit = vec2(cap, 5.0);
   return vec2(hit.x * b.w, hit.y);
 }
@@ -265,7 +300,7 @@ vec3 paint(float id, vec3 p, float shade) {
   c = mix(c, tone(vec3(.35, .17, .09), vec3(.66, .38, .21), shade), tailStripe);
   c = mix(c, vec3(.93, .58, .52), disc(vec2(abs(h.x), h.y) - vec2(.29, .52), vec2(.055, .10)) * step(.0, h.z) * .7);
   if (h.z > .28) {
-    vec2 e = eye(vec2(abs(h.x) - .18, h.y - .21), vec2(.064, .072), vec2(-.019, .024));
+    vec2 e = eye(vec2(abs(h.x - uMove.z) - .18, h.y - .21 - uMove.w), vec2(.064, .072), vec2(-.019, .024));
     c = mix(c, INK, e.x);
     float nose = disc(h.xy - vec2(0.0, .075), vec2(.040, .028));
     c = mix(c, vec3(.55, .30, .28), nose);
@@ -282,12 +317,13 @@ vec3 paint(float id, vec3 p, float shade) {
   // ---------- D 信鴿：背著信封（把錢送到英國） ----------
   var PIGEON = `
 const vec3 HEAD_PIVOT = vec3(0.0, -.05, .08);
-vec3 bagSpace(vec3 p) { vec3 q = p - vec3(.26, -.42, .40); q.xz = spin(-.35) * q.xz; q.xy = spin(-.12) * q.xy; return q; }
+vec3 crown(vec3 p) { vec3 h = headSpace(p, HEAD_PIVOT); h.z -= .17 * uAct.y; h.y += .03 * uAct.y; return h; }
+vec3 bagSpace(vec3 p) { vec3 q = p - vec3(.26 + uProp.y, -.42 + uProp.x, .40 + .12 * step(.02, uProp.x)); q.xz = spin(-.35) * q.xz; q.xy = spin(-.12) * q.xy; return q; }
 vec2 scene(vec3 p0) {
   vec4 b = bodySpace(p0); vec3 p = b.xyz;
-  vec3 h = headSpace(p, HEAD_PIVOT);
+  vec3 h = crown(p);
   float head = oval(h - vec3(0.0, .28, .14), vec3(.38, .35, .34));
-  float body = oval(p - vec3(0.0, -.36, -.02), vec3(.48, .46, .50));
+  float body = oval(p - vec3(0.0, -.36 + .03 * uProp.z, -.02 + .05 * uProp.z), vec3(.48, .46, .50) * (1.0 + .13 * uProp.z));
   float bird = merge(head, body, .26);
   vec3 w = vec3(abs(p.x), p.y, p.z) - vec3(.40, -.12, -.05);
   w.xy = spin(-(.10 + uExpr.y * .60)) * w.xy;
@@ -316,7 +352,7 @@ vec3 paint(float id, vec3 p, float shade) {
     float seal = disc(q.xy - vec2(0.0, .0), vec2(.040, .040)) * step(.0, q.z);
     return mix(c, tone(vec3(.70, .18, .16), vec3(.94, .36, .30), shade), seal);
   }
-  vec3 h = headSpace(p, HEAD_PIVOT);
+  vec3 h = crown(p);
   vec3 c = tone(vec3(.36, .42, .53), vec3(.80, .86, .94), shade);
   // 脖子的彩虹光澤（綠到紫），隨位置變化
   float neck = (1.0 - smoothstep(.06, .14, abs(p.y - .02))) * smoothstep(-.10, .20, p.z);
@@ -329,10 +365,10 @@ vec3 paint(float id, vec3 p, float shade) {
   c = mix(c, tone(vec3(.22, .26, .34), vec3(.46, .52, .62), shade), bars * .8);
   c = mix(c, tone(vec3(.70, .74, .82), vec3(.95, .97, 1.0), shade), disc(p.xy - vec2(0.0, -.42), vec2(.26, .26)) * smoothstep(.10, .32, p.z) * .6);
   if (h.z > .24) {
-    vec2 f = vec2(abs(h.x) - .165, h.y - .32);
+    vec2 f = vec2(abs(h.x) - .165, h.y - .32), look = vec2(h.x < 0.0 ? -uMove.z : uMove.z, uMove.w);
     float ring = disc(f, vec2(.072, .074));
     c = mix(c, tone(vec3(.85, .45, .15), vec3(1.0, .66, .30), shade), ring * (1.0 - uExpr.w));
-    vec2 e = eye(f, vec2(.05, .054), vec2(-.014, .018));
+    vec2 e = eye(f - look, vec2(.05, .054), vec2(-.014, .018));
     c = mix(c, INK, e.x);
     c = mix(c, vec3(1.0, .97, .90), e.y);
     c = mix(c, vec3(1.0, .98, .96), disc(h.xy - vec2(0.0, .28), vec2(.045, .025)) * smoothstep(.36, .40, h.z));
@@ -345,17 +381,20 @@ vec3 paint(float id, vec3 p, float shade) {
   // ---------- E 烏龜：脖子掛著打勾徽章（審查通過才放行） ----------
   var TURTLE = `
 const vec3 HEAD_PIVOT = vec3(0.0, -.12, .36);
+vec3 peek(vec3 p) { return headSpace(p, HEAD_PIVOT) - vec3(0.0, -.40, -.58) * uAct.y; }
 vec2 scene(vec3 p0) {
   vec4 b = bodySpace(p0); vec3 p = b.xyz;
-  vec3 h = headSpace(p, HEAD_PIVOT);
+  vec3 h = peek(p);
   float shell = oval(p - vec3(0.0, -.34, -.12), vec3(.64, .44, .58));
   shell = max(shell, -(p.y + .56));
   float rim = oval(p - vec3(0.0, -.52, -.12), vec3(.70, .09, .63));
   vec2 hit = vec2(merge(shell, rim, .05), 2.0);
   float head = oval(h - vec3(0.0, .14, .44), vec3(.35, .33, .31));
-  float neck = strand(p, vec3(0.0, -.38, .22), vec3(0.0, -.06, .42), .15);
+  float neck = strand(p, vec3(0.0, -.38, .22 - .30 * max(uAct.y, 0.0)), mix(vec3(0.0, -.06, .42), vec3(0.0, -.36, -.06), uAct.y), .15);
+  vec3 q = p; p.y -= .28 * max(uAct.y, 0.0); p.xz *= 1.0 + .22 * max(uAct.y, 0.0); // 腳也跟著收
   float legs = min(min(oval(p - vec3(-.44, -.68, .30), vec3(.15, .13, .16)), oval(p - vec3(.44, -.68, .30), vec3(.15, .13, .16))),
                    min(oval(p - vec3(-.42, -.70, -.46), vec3(.14, .12, .15)), oval(p - vec3(.42, -.70, -.46), vec3(.14, .12, .15))));
+  p = q;
   vec3 tl = p - vec3(0.0, -.58, -.70); tl.xz = spin(uExpr.y * .5) * tl.xz;
   float tail = oval(tl, vec3(.06, .05, .12));
   float skin = merge(merge(head, neck, .10), min(legs, tail), .04);
@@ -374,6 +413,7 @@ vec3 paint(float id, vec3 p, float shade) {
     vec3 c = tone(vec3(.76, .44, .10), vec3(1.0, .824, .247), shade);
     vec3 m = vec3(bd.xy, 0.0);
     float check = min(strand(m, vec3(-.045, .0, 0.0), vec3(-.012, -.035, 0.0), .012), strand(m, vec3(-.012, -.035, 0.0), vec3(.05, .04, 0.0), .012));
+    c += vec3(.30, .24, .10) * uProp.x * (.6 + .4 * smoothstep(.04, .0, abs(bd.x + bd.y - .20 + .40 * uProp.x)));
     return mix(c, vec3(.16, .46, .30), (1.0 - smoothstep(-.002, .006, check)) * step(.02, bd.z));
   }
   if (id == 2.0) {
@@ -390,12 +430,12 @@ vec3 paint(float id, vec3 p, float shade) {
     c = mix(c, tone(vec3(.60, .44, .22), vec3(1.0, .86, .56), shade), (1.0 - smoothstep(.0, .35, best)) * .5);
     return mix(c, tone(vec3(.36, .24, .10), vec3(.66, .46, .24), shade), groove * .85);
   }
-  vec3 h = headSpace(p, HEAD_PIVOT);
+  vec3 h = peek(p);
   vec3 c = tone(vec3(.30, .50, .34), vec3(.66, .86, .58), shade);
   float jaw = disc(h.xy - vec2(0.0, .02), vec2(.24, .12)) * smoothstep(.55, .70, h.z);
   c = mix(c, tone(vec3(.70, .78, .52), vec3(.96, 1.0, .82), shade), jaw * .8);
   if (h.z > .60) {
-    vec2 e = eye(vec2(abs(h.x) - .14, h.y - .19), vec2(.055, .062), vec2(-.016, .02));
+    vec2 e = eye(vec2(abs(h.x - uMove.z) - .14, h.y - .19 - uMove.w), vec2(.055, .062), vec2(-.016, .02));
     c = mix(c, INK, e.x);
     c = mix(c, vec3(1.0, .97, .90), e.y);
     vec3 m = vec3(abs(h.x), h.y, 0.0);
@@ -455,6 +495,9 @@ vec3 paint(float id, vec3 p, float shade) {
       uTurn: gl.getUniformLocation(program, "uTurn"),
       uExpr: gl.getUniformLocation(program, "uExpr"),
       uPose: gl.getUniformLocation(program, "uPose"),
+      uAct: gl.getUniformLocation(program, "uAct"),
+      uMove: gl.getUniformLocation(program, "uMove"),
+      uProp: gl.getUniformLocation(program, "uProp"),
     };
   }
 
@@ -481,6 +524,81 @@ vec3 paint(float id, vec3 p, float shade) {
     return r.programs[kind];
   }
 
+  // ---------- 動作庫 ----------
+  // 每個部位是一條頻道。要有慣性的（頭、耳朵、爪子、走動）用彈簧追目標：身體先到，耳朵晚到還會多晃一下；
+  // 有自己物理軌跡的（跳、拋金幣、拋帽子、揮手）直接照時間算。
+  var SPRING = { tilt: [9, .62], lean: [10, .7], smile: [15, 1], ear: [15, .38], paw: [15, .58], nod: [15, .55], head: [10, .66], gx: [22, 1], gy: [22, 1], x: [8, .85], lid: [14, 1] };
+  var TAU = Math.PI * 2;
+  function bell(u) { return Math.sin(Math.PI * Math.max(0, Math.min(1, u))); }
+  function hold(u, a, b) { u = Math.max(0, Math.min(1, u)); return easeOut(Math.min(1, u / a)) * (1 - easeOut(Math.max(0, (u - b) / (1 - b)))); } // 快進、停住、慢退
+  function toss(u, top) { return u > 0 && u < 1 ? 4 * top * u * (1 - u) : 0; } // 拋物線
+  /** 持續的狀態：t 是進入這個狀態的秒數。 */
+  var STATES = {
+    idle: function (t) { return { tail: .12 * Math.sin(t * 1.7) }; },
+    listen: function (t) { return { ear: -.22, tilt: .15, lean: .05, gy: -.012, tail: .28 * Math.sin(t * 4.5) }; }, // 你在打字：歪頭、豎耳、看著輸入框
+    read: function (t) { return { lean: .07, nod: .12, ear: -.12, gx: .026 * Math.sin(t * 4.6), gy: -.012, tail: .1 * Math.sin(t * 2) }; }, // 讀文件：眼睛一行一行掃
+    think: function (t) { // 踱步：走過去、轉身、走回來；眼睛往上看
+      var w = TAU * t / 3.4; return { x: .36 * Math.sin(w), head: -.55 * Math.cos(w), gx: .016 * Math.cos(w), gy: .016, y: .03 * Math.abs(Math.sin(t * 7.4)), squash: .02 * Math.cos(t * 14.8), tail: .2 * Math.sin(t * 3.7), tilt: .05 * Math.sin(w) };
+    },
+    count: function (t) { // 算錢：一枚一枚拋金幣，頭跟著金幣上下
+      var u = t % .95 / .95, f = (u - .12) / .76; return { coin: toss(f, .62), coinSpin: TAU * 2 * Math.max(0, Math.min(1, f)), gx: .02, gy: toss(f, .03), head: -.28, nod: -toss(f, .16), squash: .05 * bell(u < .12 ? u / .12 * .5 + .5 : u > .88 ? (u - .88) / .12 * .5 : 0), ear: -.1, tail: .25 * Math.sin(t * 6.6) };
+    },
+    work: function (t) { var u = t % .62 / .62, hp = hopPose(u, .06); return { y: hp.y, squash: hp.squash, tail: .55 * Math.sin(t * 15) * (u > .16 && u < .66 ? 1 : .25), mouth: .4 * Math.max(0, Math.sin(t * 9)) }; },
+    talk: function (t) { return { mouth: .22 + .42 * Math.abs(Math.sin(t * 8.2) * Math.sin(t * 2.9 + 1)), nod: .045 * Math.sin(t * 4.1), tilt: .05 * Math.sin(t * 1.9), tail: .3 * Math.sin(t * 5), ear: -.06 }; },
+    happy: function (t) { return { smile: 1, tail: .5 * Math.sin(t * 11), ear: -.1, tilt: .05 * Math.sin(t * 3) }; },
+    worry: function (t) { return { ear: .85, nod: .13, lid: .34, gy: -.012, squash: .035, tilt: .05 * Math.sin(t * .9), tail: .05 * Math.sin(t) }; }, // 錢不夠：耳朵垂下來、頭低低的
+    want: function (t) { var u = t % .5 / .5; return { ear: -.3, y: .05 * bell(u), squash: -.03 * bell(u), gy: .012, mouth: .35, tail: .6 * Math.sin(t * 14) }; }, // 檔案拖過來了：等著接
+    enjoy: function (t) { return { smile: 1, ear: .45, tilt: .16 * Math.sin(t * 2.2), squash: .03, tail: .45 * Math.sin(t * 9) }; }, // 被摸頭
+    sleep: function (t) { return { lid: .95, nod: .2, ear: .4, lean: .05, squash: .03 * Math.sin(t * 1.6) }; },
+  };
+  /** 一次性的動作：u 是 0 到 1 的進度，sec 是秒數；疊加在目前狀態上。 */
+  var MOVES = {
+    hop: [640, function (u) { var hp = hopPose(u, .22); return { y: hp.y, squash: hp.squash, ear: -.25 + .7 * u }; }],
+    wave: [1700, function (u, sec) { var k = hold(u, .18, .78); return { paw: k, wave: .13 * Math.sin(sec * 13.5) * k, tilt: -.12 * k, smile: k, tail: .4 * Math.sin(sec * 11) * k }; }],
+    nod: [760, function (u) { return { nod: .30 * Math.max(0, Math.sin(TAU * u * 2)) * (1 - u * .5), ear: .12 * bell(u) }; }],
+    shake: [800, function (u) { return { head: .42 * Math.sin(TAU * u * 2.5) * (1 - u), ear: .3 * bell(u) }; }],
+    coin: [1150, function (u) { var f = (u - .14) / .7; return { coin: toss(f, .72), coinSpin: TAU * 3 * Math.max(0, Math.min(1, f)), head: -.3 * bell(u), nod: -toss(f, .22), gy: toss(f, .03), gx: .02 * bell(u), squash: u < .14 ? .07 * bell(u / .14) : u > .84 ? .06 * bell((u - .84) / .16) : 0 }; }],
+    celebrate: [2300, function (u, sec) { // 蹲、跳、把帽子拋上去，落地抬頭等，帽子掉回頭上再壓一下
+      var hp = hopPose(Math.min(1, u / .36), .34), f = (u - .12) / .66, landed = u > .78 ? (u - .78) / .22 : -1;
+      return { y: hp.y, squash: hp.squash + (landed >= 0 ? .10 * Math.sin(landed * Math.PI * 2) * (1 - landed) : 0), hat: toss(f, .70), hatSpin: f > 0 && f < 1 ? TAU * f : 0, nod: -.26 * hold(Math.max(0, (u - .2) / .58), .2, .85), paw: hold(u, .12, .72), wave: .08 * Math.sin(sec * 12), smile: u < .16 ? 0 : 1, mouth: .5 * bell(u), tail: .6 * Math.sin(sec * 13), ear: -.2 * bell(u) };
+    }],
+    yawn: [2300, function (u) { var k = hold(u, .4, .62); return { mouth: 1.1 * k, lid: .95 * k, nod: -.2 * k, ear: .45 * k, squash: -.05 * k }; }],
+    look: [2600, function (u) { var d = u < .5 ? -1 : 1, k = hold((u % .5) * 2, .25, .8); return { head: .5 * d * k, gx: -.022 * d * k, ear: -.12 * k }; }],
+    twitch: [420, function (u) { return { ear: .5 * Math.sin(TAU * u * 1.5) * (1 - u), tilt: .05 * bell(u) }; }],
+    stretch: [1800, function (u, sec) { var k = hold(u, .3, .7); return { squash: .15 * k, lean: .2 * k, lid: .8 * k, ear: .3 * k, tail: .5 * Math.sin(sec * 8) * k }; }],
+    startle: [760, function (u) { var hp = hopPose(u, .13); return { y: hp.y, squash: hp.squash, ear: -.4 * (1 - u), mouth: .5 * (1 - u), tail: .3 * (1 - u) }; }],
+    bow: [1200, function (u) { var k = hold(u, .3, .65); return { lean: .26 * k, nod: .22 * k, smile: k, ear: .2 * k }; }],
+  };
+  // ---------- 四隻夥伴各自的動作：工作時做自己的事，閒著時有自己的小習慣 ----------
+  function ease(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+  var OWN = {
+    owl: { // 查資料：捧著書一頁一頁翻，眼睛跟著字走；招牌動作是把頭整個轉開
+      work: function (t) { var u = t % 1.05 / 1.05; return { paw: 1, coinSpin: Math.PI * .80 * ease((u - .55) / .4), nod: .26, head: .16 * Math.sin(t * 3), gx: .020 * Math.sin(t * 6), gy: -.012, tail: .05, tilt: .05 * Math.sin(t * 1.3) }; },
+      happy: function (t) { return { smile: 1, tail: .5 + .5 * Math.sin(t * 13), y: .05 * Math.abs(Math.sin(t * 6.5)), ear: -.2 }; },
+      moves: { swivel: [2400, function (u) { return { head: 2.5 * hold(u, .26, .66), tilt: .10 * bell(u) }; }], flap: [900, function (u, sec) { return { tail: (.6 + .4 * Math.sin(sec * 22)) * bell(u), y: .10 * bell(u), squash: -.05 * bell(u), ear: -.3 * bell(u) }; }], puzzled: [1500, function (u) { return { tilt: .52 * hold(u, .25, .7), ear: .3 * hold(u, .25, .7) }; }], fluff: [900, function (u, sec) { return { squash: .10 * bell(u), tail: .3 * Math.abs(Math.sin(sec * 24)) * bell(u), x: .012 * Math.sin(sec * 46) * bell(u) }; }] },
+      idle: ["swivel", "puzzled", "fluff", "look"], hello: "flap",
+    },
+    squirrel: { // 算錢：橡果拋上去、接住、塞進腮幫子，尾巴一下一下甩
+      work: function (t) { var u = t % .72 / .72, f = (u - .12) / .74, fly = toss(f, .34); return { coin: fly, paw: u < .12 ? u / .12 : u > .86 ? (1 - u) / .14 * .8 : .75, nod: .14 - .24 * fly / .34, gy: -.014 + .026 * fly / .34, squash: u < .14 ? .06 * bell(u / .14) : u > .84 ? .05 * bell((u - .84) / .16) : 0, tail: .5 * Math.sin(t * 8.7), ear: .5 + .5 * Math.sin(t * 2.9) }; },
+      happy: function (t) { return { smile: 1, hat: .6, tail: .6 * Math.sin(t * 13), y: .05 * Math.abs(Math.sin(t * 7)) }; },
+      moves: { nibble: [1900, function (u, sec) { var k = hold(u, .15, .8); return { coin: .30 * k, paw: .8 * k, ear: (.55 + .45 * Math.sin(sec * 26)) * k, nod: .12 * k, mouth: .2 * k }; }], bristle: [1100, function (u) { return { hat: 1.5 * hold(u, .12, .55), y: .12 * bell(u * 2.2), tail: .3 * Math.sin(u * 30) * (1 - u) }; }], shimmy: [1200, function (u, sec) { return { x: .05 * Math.sin(sec * 15) * bell(u), tilt: .10 * Math.sin(sec * 15 + 1) * bell(u), tail: .6 * Math.sin(sec * 15 + 2) * bell(u) }; }] },
+      idle: ["nibble", "shimmy", "look", "bristle"], hello: "bristle",
+    },
+    pigeon: { // 送信：拍翅膀起飛、在空中晃一下、落地彎腳；走路時頭一頓一頓
+      work: function (t) { var u = t % 2 / 2, up = hold(u, .30, .66), air = up > .04 ? 1 : 0; return { y: .34 * up, x: .13 * Math.sin(TAU * u) * up, tilt: -.10 * Math.sin(TAU * u) * up, tail: air ? .55 + .55 * Math.sin(t * 26) : 0, squash: u > .92 ? .09 * bell((u - .92) / .08) : u < .05 ? .08 * bell(u / .05) : -.03 * up, coin: -.04 * up, coinSpin: .05 * Math.sin(t * 5) * up, lean: .08 * up }; },
+      happy: function (t) { return { smile: 1, hat: .5 + .4 * Math.sin(t * 4), tail: .4 + .4 * Math.sin(t * 16), tilt: .08 * Math.sin(t * 4) }; },
+      moves: { strut: [2300, function (u, sec) { var k = bell(u), b = Math.sin(sec * 11); return { paw: (b > 0 ? 1 : -.35) * k, x: .16 * Math.sin(TAU * u), head: .4 * Math.cos(TAU * u) * k, y: .02 * Math.abs(b) * k }; }], flap: [1100, function (u, sec) { var k = bell(u); return { tail: (.55 + .5 * Math.sin(sec * 25)) * k, y: .22 * k, squash: -.04 * k }; }], letter: [1300, function (u) { var f = (u - .1) / .75; return { coin: toss(f, .62), coinSpin: -.22 * ease(f) * (1 - ease((u - .85) / .15)), nod: -toss(f, .18), gy: toss(f, .02), tail: .25 * bell(u) }; }], coo: [1700, function (u, sec) { var k = hold(u, .25, .75); return { hat: (1 + .25 * Math.sin(sec * 12)) * k, nod: .14 * k, mouth: .3 * k, tilt: .06 * Math.sin(sec * 6) * k }; }] },
+      idle: ["strut", "coo", "letter", "look"], hello: "flap",
+    },
+    turtle: { // 檢查：伸長脖子慢慢看左、看右，看完點頭，徽章亮一下；嚇到或沒事就縮進殼裡
+      work: function (t) { var u = t % 2.6 / 2.6; return { paw: -.16, head: u < .72 ? .62 * Math.sin(TAU * u / .72) : 0, gx: u < .72 ? -.02 * Math.sin(TAU * u / .72) : 0, nod: u > .74 ? .30 * Math.abs(Math.sin((u - .74) / .26 * TAU)) : .06, coin: u > .74 ? bell((u - .74) / .26) : 0, tail: .3 * Math.sin(t * 4) }; },
+      happy: function (t) { return { smile: 1, coin: .5 + .5 * Math.sin(t * 5), tail: .8 * Math.sin(t * 12), tilt: .10 * Math.sin(t * 4), paw: -.08 }; },
+      moves: { hide: [3200, function (u) { return { paw: u < .10 ? ease(u / .10) : u < .46 ? 1 : u < .66 ? 1 - .62 * ease((u - .46) / .16) : .38 * (1 - ease((u - .72) / .24)), gx: u > .5 && u < .78 ? .03 * Math.sin((u - .5) / .28 * TAU) : 0, squash: u < .12 ? .06 * bell(u / .12) : 0 }; }], peek: [1500, function (u) { return { paw: .55 * (1 - ease(u / .45)) - .14 * bell((u - .4) / .6), smile: u > .4 ? bell((u - .4) / .6) : 0 }; }], slow: [1900, function (u) { return { lid: hold(u, .4, .6), nod: .12 * bell(u) }; }], rock: [1500, function (u, sec) { return { tilt: .13 * Math.sin(sec * 8) * bell(u), tail: .8 * Math.sin(sec * 12) * bell(u) }; }] },
+      idle: ["hide", "slow", "look", "rock"], hello: "peek",
+    },
+  };
+  var FIDGETS = ["look", "twitch", "coin", "look", "stretch", "twitch"]; // 小柴沒事做的時候，偶爾動一下
+
   // 一個共用的動畫迴圈：只重畫在畫面上、而且正在動的動物
   function tick(now) {
     var r = shared;
@@ -500,7 +618,7 @@ vec3 paint(float id, vec3 p, float shade) {
 
   /**
    * 掛一隻動物到 host（一個空的元素）。opts.size 是顯示的像素邊長，opts.fallback 是沒有 WebGL 時的圖片網址。
-   * 回傳 { set(state), turn(x, y), hop(), canvas }；state 是 "idle" | "think" | "work" | "happy" | "sleep"。
+   * 回傳 { set(state), play(move), touch(), turn(x, y), hop(), canvas }；state 見 STATES，move 見 MOVES。opts.alive 為 true 時，沒事會自己動一動。
    */
   function mount(host, kind, opts) {
     opts = opts || {};
@@ -519,60 +637,41 @@ vec3 paint(float id, vec3 p, float shade) {
     var ctx = canvas.getContext("2d");
 
     var reduced = root.matchMedia ? root.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-    var state = opts.state || "idle";
-    var stateSince = performance.now();
-    var hopStart = -1e9, blinkStart = -1e9;
-    var yaw = opts.yaw || 0, pitch = 0, targetYaw = yaw, targetPitch = 0;
-    var tilt = 0, tiltTarget = 0, drawnOnce = false;
-    var lastIdleDraw = 0;
+    var state = opts.state || "idle", stateSince = performance.now(), moves = [], lastTouch = performance.now(), nextFidget = performance.now() + 3000 + Math.random() * 6000;
+    var own = OWN[kind] || {}, habits = own.idle || FIDGETS;
+    var blinkStart = -1e9, yaw = opts.yaw || 0, pitch = 0, targetYaw = yaw, targetPitch = 0, home = yaw, drawnOnce = false, lastDraw = 0, lastStep = performance.now();
+    var pos = {}, vel = {}, unsettled = 0; Object.keys(SPRING).forEach(function (k) { pos[k] = 0; vel[k] = 0; });
+    /** 把狀態和進行中的動作加在一起，得到這一刻每個部位要去哪裡。 */
+    function goal(now) {
+      var out = {}, add = function (x) { for (var k in x) out[k] = (out[k] || 0) + x[k]; };
+      add((own[state] && state !== "idle" ? own[state] : STATES[state])(reduced.matches ? 0 : (now - stateSince) / 1000));
+      moves = moves.filter(function (m) { return now - m.at < m.ms; });
+      moves.forEach(function (m) { if (now >= m.at) add(m.f((now - m.at) / m.ms, (now - m.at) / 1000)); });
+      out.smile = Math.min(1, out.smile || 0); out.lid = Math.min(1, out.lid || 0);
+      return out;
+    }
+    function advance(g, now) {
+      var left = Math.min(.12, (now - lastStep) / 1000), k, dt; lastStep = now; unsettled = 0;
+      if (reduced.matches) { for (k in SPRING) { pos[k] = g[k] || 0; vel[k] = 0; } return; }
+      while (left > 0) { dt = Math.min(.012, left); left -= dt; for (k in SPRING) { var w = SPRING[k][0]; vel[k] += (w * w * ((g[k] || 0) - pos[k]) - 2 * SPRING[k][1] * w * vel[k]) * dt; pos[k] += vel[k] * dt; } }
+      for (k in SPRING) unsettled = Math.max(unsettled, Math.abs((g[k] || 0) - pos[k]) + Math.abs(vel[k]) * .05);
+    }
 
     var item = {
       host: host,
       visible: true,
       needsDraw: function (now) {
         if (!drawnOnce) return true;
-        var settling = Math.abs(targetYaw - yaw) + Math.abs(targetPitch - pitch) + Math.abs(tiltTarget - tilt) > .002;
-        var hopping = now - hopStart < 640;
-        var blinking = now - blinkStart >= 0 && now - blinkStart < 150;
-        if (settling || hopping || blinking) return true;
-        if (reduced.matches) return false;
-        if (state === "idle" || state === "sleep") return now - lastIdleDraw > 66; // 呼吸只要每秒約 15 格
+        if (reduced.matches) return item.dirty;
+        if (moves.length || unsettled > .004 || Math.abs(targetYaw - yaw) + Math.abs(targetPitch - pitch) > .002 || (now - blinkStart >= 0 && now - blinkStart < 150)) return true;
+        if (state === "idle" || state === "sleep") { if (opts.alive) fidget(now); return now - lastDraw > 66; } // 呼吸只要每秒約 15 格
         return true;
       },
       draw: function (now) {
-        var gl = r.gl;
-        var t = (now - stateSince) / 1000;
-        var expr = [1, 0, 0, 0];
-        var pose = [0, 0, 0, 0];
-        var still = reduced.matches;
-        if (!still) pose[1] = .012 * Math.sin(now / 510);
-        tiltTarget = 0;
-        if (state === "think" && !still) {
-          tiltTarget = .16 * Math.sin(t * 1.1);
-          targetPitch = .10;
-          expr[1] = .15 * Math.sin(t * 2.0);
-        } else if (state === "work" && !still) {
-          var period = .62, phase = (t % period) / period;
-          var hp = hopPose(phase, .06);
-          pose[0] = hp.y; pose[1] += hp.squash;
-          expr[1] = .55 * Math.sin(t * 15.0) * (phase > .16 && phase < .66 ? 1 : .25);
-          expr[2] = .4 * Math.max(0, Math.sin(t * 9));
-        } else if (state === "happy") {
-          expr[3] = easeOut(Math.min(1, t / .25));
-          if (!still) expr[1] = .45 * Math.sin(t * 11.0) * Math.exp(-t * .8);
-        } else if (state === "sleep") {
-          expr[0] = .05;
-          if (!still) pose[1] = .025 * Math.sin(now / 900);
-          pose[3] = .06;
-        }
-        var hopT = (now - hopStart) / 640;
-        if (hopT >= 0 && hopT < 1 && !still) { var hop = hopPose(hopT, .22); pose[0] += hop.y; pose[1] += hop.squash; }
-        var blinkT = (now - blinkStart) / 150;
-        if (blinkT >= 0 && blinkT < 1 && state !== "sleep") expr[0] = 1 - Math.sin(Math.PI * blinkT) * .97;
-        tilt += (tiltTarget - tilt) * .08;
-        pose[2] = tilt;
-        yaw += (targetYaw - yaw) * .12;
-        pitch += (targetPitch - pitch) * .12;
+        var gl = r.gl, g = goal(now), still = reduced.matches, blinkT = (now - blinkStart) / 150;
+        advance(g, now); item.dirty = false;
+        var open = 1 - pos.lid * .95; if (blinkT >= 0 && blinkT < 1 && state !== "sleep") open *= 1 - Math.sin(Math.PI * blinkT) * .97;
+        yaw += (targetYaw - yaw) * (still ? 1 : .12); pitch += (targetPitch - pitch) * (still ? 1 : .12);
 
         gl.viewport(0, 0, px, px);
         gl.clearColor(0, 0, 0, 0);
@@ -582,14 +681,17 @@ vec3 paint(float id, vec3 p, float shade) {
         gl.vertexAttribPointer(prog.aPoint, 2, gl.FLOAT, false, 0, 0);
         gl.uniform2f(prog.uSize, px, px);
         gl.uniform2f(prog.uTurn, yaw, pitch + .06);
-        gl.uniform4f(prog.uExpr, expr[0], expr[1], expr[2], expr[3]);
-        gl.uniform4f(prog.uPose, pose[0], pose[1], pose[2], pose[3]);
+        gl.uniform4f(prog.uExpr, open, g.tail || 0, g.mouth || 0, Math.max(0, Math.min(1, pos.smile)));
+        gl.uniform4f(prog.uPose, g.y || 0, (g.squash || 0) + (still ? 0 : .012 * Math.sin(now / 510)), pos.tilt, pos.lean);
+        gl.uniform4f(prog.uAct, pos.ear, pos.paw, g.wave || 0, pos.nod);
+        gl.uniform4f(prog.uMove, pos.x, pos.head, pos.gx, pos.gy);
+        gl.uniform4f(prog.uProp, g.coin || 0, g.coinSpin || 0, g.hat || 0, g.hatSpin || 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         // WebGL 的原點在左下：畫在共用畫布左下角 px×px 的區塊，對應圖片座標是 (0, MAX_PX - px)
         ctx.clearRect(0, 0, px, px);
         ctx.drawImage(r.canvas, 0, MAX_PX - px, px, px, 0, 0, px, px);
         drawnOnce = true;
-        lastIdleDraw = now;
+        lastDraw = now;
       },
       fallback: function () {
         canvas.remove();
@@ -601,6 +703,25 @@ vec3 paint(float id, vec3 p, float shade) {
         }
       },
     };
+
+    /** 沒人理牠：偶爾動一下，久了打哈欠，再久就睡著。 */
+    function fidget(now) {
+      var quiet = now - lastTouch; if (state === "sleep" || now < nextFidget) return;
+      if (kind !== "shiba") { play(habits[Math.floor(Math.random() * habits.length)]); nextFidget = now + 6000 + Math.random() * 9000; return; }
+      if (quiet > 75000) { play("yawn"); root.setTimeout(function () { if (state === "idle" && performance.now() - lastTouch > 75000) setState("sleep"); }, 2200); nextFidget = now + 9000; return; }
+      play(quiet > 32000 && Math.random() < .5 ? "yawn" : FIDGETS[Math.floor(Math.random() * FIDGETS.length)]); nextFidget = now + 5200 + Math.random() * 5200;
+    }
+    function play(name, delay) {
+      if (name === "hello") name = own.hello || "wave";
+      var m = (own.moves || {})[name] || MOVES[name]; if (!m || reduced.matches) return;
+      moves = moves.filter(function (x) { return x.name !== name; }); moves.push({ name: name, at: performance.now() + (delay || 0), ms: m[0], f: m[1] }); wake();
+    }
+    function setState(next) {
+      if (!STATES[next]) next = "idle"; if (next === state) return;
+      state = next; stateSince = performance.now(); nextFidget = stateSince + 5200; item.dirty = true; wake();
+    }
+    /** 有人動了：睡著的話嚇一跳醒來。 */
+    function touch() { lastTouch = performance.now(); if (state === "sleep") { setState("idle"); play("startle"); } }
 
     var blinkTimer = root.setInterval(function () {
       if (!host.isConnected) { root.clearInterval(blinkTimer); r.items.delete(item); return; }
@@ -619,15 +740,12 @@ vec3 paint(float id, vec3 p, float shade) {
 
     return {
       canvas: canvas,
-      set: function (next) {
-        if (next === state) return;
-        if (next === "happy") hopStart = performance.now();
-        state = next; stateSince = performance.now();
-        if (next !== "think") targetPitch = 0;
-        wake();
-      },
-      turn: function (x, y) { targetYaw = x; targetPitch = y || 0; wake(); },
-      hop: function () { hopStart = performance.now(); wake(); },
+      set: function (next) { var was = state; lastTouch = performance.now(); setState(next); if (next === "happy" && was !== "happy") play("hop"); },
+      play: function (name, delay) { lastTouch = performance.now(); play(name, delay); },
+      touch: touch,
+      state: function () { return state; },
+      turn: function (x, y) { targetYaw = x === null ? home : x; targetPitch = y || 0; item.dirty = true; wake(); },
+      hop: function () { touch(); play("hop"); },
       destroy: function () { root.clearInterval(blinkTimer); r.items.delete(item); canvas.remove(); },
     };
   }
@@ -639,5 +757,5 @@ vec3 paint(float id, vec3 p, float shade) {
     (function next() { var k = list.shift(); if (!r || r.lost || !k) return; idle(function () { programFor(r, k); next(); }); })();
   }
 
-  root.Critters3D = { mount: mount, warm: warm, pause: pause, CRITTERS: CRITTERS, KINDS: Object.keys(SPECIES) };
+  root.Critters3D = { mount: mount, STATES: Object.keys(STATES), MOVES: Object.keys(MOVES), warm: warm, pause: pause, CRITTERS: CRITTERS, KINDS: Object.keys(SPECIES) };
 })(typeof globalThis !== "undefined" ? globalThis : this);

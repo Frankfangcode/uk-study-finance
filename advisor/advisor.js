@@ -1,4 +1,4 @@
-/* 留學柴物長：先給結果，邊看邊補。
+/* 留學柴務長：先給結果，邊看邊補。
    首頁只問真正會改變選校的四項（或上傳文件自動帶入）→ 馬上看到選校與費用 → 其他條件都在結果頁的「規劃條件」隨時調整。
    語氣對象是準備申請英國碩士的大學生與應屆畢業生，規則見 DESIGN.md。所有字串都用 textContent 放進畫面，不當 HTML 解讀。 */
 (function () {
@@ -25,7 +25,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var still = matchMedia("(prefers-reduced-motion: reduce)");
-  var planId = null, busy = false, saved = false, result = null, known = null, trace = [], talk = [], reopen = null, turnNo = 0, modelReady = true, schools = [];
+  var planId = null, busy = false, saved = false, result = null, known = null, trace = [], reopen = null, turnNo = 0, modelReady = true, schools = [];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -61,25 +61,22 @@
 
   // ---------- 主角：一次只有一隻；換的時候動物先動，背景顏色晚一拍 ----------
   var pet = { kind: null, live: null };
-  function showPet(kind, mood, size) {
-    var box = $("pet"), was = box.offsetWidth;
-    box.className = "pet" + (size ? " " + size : "");
-    if (pet.kind === kind && was !== box.offsetWidth && !still.matches) box.animate([{ transform: "scale(" + was / box.offsetWidth + ")" }, { transform: "none" }], { duration: 750, easing: "cubic-bezier(.05,.8,.15,1)" });
+  function showPet(kind, mood) {
     document.body.setAttribute("data-who", kind);
     if (pet.kind !== kind) {
       if (pet.live) pet.live.destroy();
       var host = $("pet-body");
       host.textContent = "";
-      pet.live = window.Critters3D ? window.Critters3D.mount(host, kind, { size: 256, yaw: kind === "squirrel" ? -.3 : .25 }) : null;
+      pet.live = window.Critters3D ? window.Critters3D.mount(host, kind, { size: 208, yaw: .25, alive: true }) : null;
       if (!pet.live) { var img = el("img"); img.alt = ""; img.src = "assets/critters/" + kind + ".webp"; host.appendChild(img); }
       pet.kind = kind;
       host.classList.remove("in"); void host.offsetWidth; host.classList.add("in");
     }
-    if (pet.live) pet.live.set(mood);
+    if (pet.live && mood) pet.live.set(mood);
   }
   // 回彈：手放開時輕輕彈高 4% 就停穩（壓扁在 CSS 的 :active，一碰就有）
   document.addEventListener("pointerup", function (e) {
-    var b = e.target.closest && e.target.closest(".pick, .btn, .dock button, .trio button");
+    var b = e.target.closest && e.target.closest(".pick, .btn, .dock button, .trio button, .chip, .way");
     if (!b || b.disabled || still.matches) return;
     b.animate([{ transform: "translateY(2px) scale(1.015, .94)", easing: "cubic-bezier(.05,.8,.15,1)" }, { transform: "translateY(-1px) scale(.985, 1.04)", offset: .45, easing: "ease-in-out" }, { transform: "none" }], { duration: 300 });
   }, { passive: true });
@@ -91,31 +88,26 @@
     var r = $("pet").getBoundingClientRect();
     pet.live.turn(Math.max(-.7, Math.min(.7, (e.clientX - r.left - r.width / 2) / 500)), Math.max(-.25, Math.min(.25, -(e.clientY - r.top - r.height / 2) / 900)));
   }, { passive: true });
-  $("pet").addEventListener("pointerdown", function () { if (pet.live && !still.matches) pet.live.hop(); });
 
   // ---------- 換場 ----------
   var sceneNo = 0;
   async function scene(build, opts) {
     opts = opts || {};
-    var mine = ++sceneNo, box = $("scene");
+    var mine = ++sceneNo, box = $("scene"); document.body.classList.remove("chatting"); $("chat").hidden = true; $("composer").hidden = true; box.hidden = false;
     if (box.childNodes.length && !still.matches) { box.classList.add("leaving"); await wait(110); if (mine !== sceneNo) return; }
     box.textContent = "";
     box.classList.remove("leaving");
     $("stage").classList.toggle("wide", !!opts.wide);
-    $("dock").hidden = !opts.dock;
     document.body.classList.remove("moved"); // 換頁後滑鼠還停在原處，等真的移動才顯示滑過效果，免得像已經選好
-    document.body.classList.toggle("at-home", !!opts.home);
     build(box);
     var i = 0;
-    Array.prototype.forEach.call(box.querySelectorAll("h1, .lead, .quick, .road, .sources, .note, .picks > .pick, .typed > *, .go, .fine, .below, .answer, .part, .relay, .home > *"), function (n) { n.classList.add("step-in"); n.style.setProperty("--i", i++); });
+    Array.prototype.forEach.call(box.querySelectorAll("h1, .note, .go, .paper"), function (n) { n.classList.add("step-in"); n.style.setProperty("--i", i++); });
     scrollTo(0, 0);
     var h = box.querySelector("h1"), input = opts.home ? null : box.querySelector("input:not([type=file])");
     if (input && matchMedia("(pointer: fine)").matches) input.focus({ preventScroll: true });
     else if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
 
-  /** 標題在逗號後面才換行，不把一個詞切成兩半。 */
-  function headline(t, cls, tag) { var h = el(tag || "h1", cls); String(t).split(/(?<=，)/).forEach(function (x) { h.appendChild(el("span", "clause", x)); }); return h; }
   function nt(n) { return "NT$" + Math.round(n).toLocaleString("en-US"); }
   function wan(n) { return n > 0 && n < 5000 ? "不到 1 萬" : Math.round(n / 10000).toLocaleString("en-US") + " 萬"; }
   function tens(n) { return n.toLocaleString("en-US") + " 萬"; }
@@ -127,7 +119,7 @@
     if (busy || !planId) return;
     busy = true;
     var mine = ++turnNo, seen = trace.length, relay = null, done = false;
-    var thinking = setTimeout(function () { if (pet.live) pet.live.set("think"); }, 200);
+    var thinking = setTimeout(function () { act(onText ? "read" : "think"); }, 200);
     (async function watch() {
       await wait(500);
       while (!done && mine === turnNo) {
@@ -166,9 +158,7 @@
   }
 
   function problem(title, label, retry, why) {
-    closeSheet(true);
-    showPet("shiba", "idle");
-    scene(function (box) { box.appendChild(el("h1", null, title)); if (why) box.appendChild(el("p", "lead", why)); var g = el("div", "go"); g.appendChild(button("btn", label, retry)); if (result) g.appendChild(button("plain", "返回結果", showResult)); box.appendChild(g); });
+    closeSheet(true); toChat(); showPet("shiba"); speak(title + (why ? "，" + why.replace(/。$/, "") : ""), { mood: "worry" }); chips([[label, retry]].concat(result ? [["回到計畫", function () { told = {}; showResult(); }]] : []));
   }
 
   /** 伺服器的回覆 → 下一個畫面。 */
@@ -182,16 +172,19 @@
       if (old && main.text && main.text !== ui.report.narrative) { result.note = main.text; result.changed = false; showResult(); return; }
       result = { r: ui.report, review: ui.review, revision: plan.revision, changed: !!old && old.revision !== plan.revision };
       result.before = old && !old.r.public_only && !result.r.public_only ? gapRange(old.r) : null; result.was = old ? gapsOf(old.r) : {}; result.had = old ? fits(old.r).length : null; result.was_public = old ? !!old.r.public_only : null;
-      tray = []; pending = []; loans = {};
+      docs = []; loans = {};
       showResult(); writeNotes(); return;
     }
     if (!main.ui && result) { result.note = main.text; result.changed = false; showResult(); return; }
-    if (ui.type === "form_error") { if (homeError) homeError(ui.text); else home(ui.text); return; }
+    if (ui.type === "form_error") {
+      if (sheet.open && homeError) { homeError(ui.text); return; }
+      ["grade_percent", "gpa", "gpa_scale"].concat(/成績|計分|百分制|GPA/.test(ui.text) ? [] : ["university", "department"]).forEach(function (k) { delete draft[k]; }); docs = [];
+      speak(plainly(ui.text), { quick: true, mood: "worry" }); askNow(""); return;
+    }
     if (ui.type === "blocked") { problem("這次未能產生結果", "再試一次", function () { turn({ type: "retry" }); }, "你填寫的資料都已保留"); return; }
     if (ui.type === "human") { if (result) openPeople(); else start(); return; }
     if (ui.type === "questions" && Q[ui.fields[0].path]) { closeSheet(true); ask(ui.fields[0]); return; }
-    if (ui.type === "questions" && /^finance\./.test(ui.fields[0].path) && result) { showResult(); openFunds(); return; }
-    closeSheet(true); home();
+    closeSheet(true); if (!askNow("")) nextChips();
   }
 
   /** AI 在背景寫的說明，好了就換上；不擋畫面，沒寫成也不影響結果。 */
@@ -202,12 +195,12 @@
   }
 
   // ---------- 首頁：四項資料，或上傳文件自動帶入 ----------
-  var homeError = null, opening = null, tray = [];
+  var homeError = null, opening = null;
   async function start() {
     closeSheet(true);
     if (planId && !saved) post("/api/forget", { plan_id: planId }).catch(function () {}); // 沒儲存就重新規劃：伺服器上的資料一起清掉
-    result = null; known = null; trace = []; talk = []; tray = []; pending = []; focus = null; loans = {}; crews = {}; wish = ""; before = null; carry = null; try { sessionStorage.removeItem("shiba-mix"); } catch (e) { /* 沒有也沒關係 */ } reopen = null; planId = null; opening = null; here(null); busy = false; saved = false; turnNo++;
-    home();
+    result = null; known = null; trace = []; draft = {}; asking = null; docs = []; later = []; told = {}; introduced = false; cardNode = null; repaintCard = null; $("chat").textContent = ""; $("restart").hidden = true; document.body.classList.remove("has-plan"); team(null); focus = null; loans = {}; crews = {}; wish = ""; before = null; carry = null; try { sessionStorage.removeItem("shiba-mix"); } catch (e) { /* 沒有也沒關係 */ } reopen = null; planId = null; opening = null; here(null); busy = false; saved = false; turnNo++; speaking = Promise.resolve();
+    greet();
   }
   /** 第一次要用到伺服器時才開一份規劃（上傳或送出）。 */
   function ensurePlan() {
@@ -216,101 +209,39 @@
       var mine = turnNo, out = await post("/api/session");
       await post("/api/turn", { plan_id: out.plan.plan_id, input: { type: "consent", level: 1, choice: out.model_available ? "grant_ai" : "grant_form" } });
       if (mine !== turnNo) throw new Error("已重新開始");
-      planId = out.plan.plan_id; modelReady = out.model_available; here(planId);
+      planId = out.plan.plan_id; modelReady = out.model_available; here(planId); $("restart").hidden = false;
     })().catch(function (e) { opening = null; throw e; });
     return opening;
   }
-  function home(error) {
-    var k = known || {}, scale = Math.max(0, SCALES.findIndex(function (x) { return x[1] === k.scale; })), touched = !!k.field_tags, picked = (k.field_tags || []).slice();
-    $("restart").hidden = !planId;
-    showPet("shiba", "idle", "perch");
-    scene(function (box) {
-      box.appendChild(headline(result ? "編輯背景資料" : "規劃你的英國碩士"));
-      if (!result) box.appendChild(headline("依成績列出保底、適中與夢幻課程，並試算一年總費用", "lead", "p"));
-      if (!result && remembered()) { var last = el("div", "go"); last.appendChild(button("plain", "繼續上次的規劃", function () { resume(remembered()); })); box.appendChild(last); }
-      var f = el("form", "home"); f.noValidate = true; box.appendChild(f);
-      var files = el("div", "tray"), chips = el("div", "chips"), tip = el("p", "note");
-      if (modelReady) {
-        f.appendChild(filePicker("上傳文件自動帶入", "成績單、語言成績或錄取通知", addFiles, true)); f.appendChild(files);
-        var agree = el("p", "fine tight"); agree.appendChild(document.createTextNode("上傳或繼續即表示同意")); agree.appendChild(button("plain inline", "資料使用說明", openPrivacy)); f.appendChild(agree);
-      }
-      var goal = el("div", "field"); goal.appendChild(el("span", "name", "申請領域（可複選）")); goal.appendChild(chips); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "申請領域，可複選"); f.appendChild(goal);
-      FIELDS.forEach(function (x) { var b = button("pick", x[0], function () { touched = true; clear(); var at = picked.indexOf(x[1]); if (at === -1) picked.push(x[1]); else picked.splice(at, 1); paint(); }); b.setAttribute("data-tag", x[1]); chips.appendChild(b); });
-      function paint() { Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", String(picked.indexOf(b.getAttribute("data-tag")) !== -1)); }); }
-
+  function home() {
+    var k = known || {}, scale = Math.max(0, SCALES.findIndex(function (x) { return x[1] === k.scale; })), touched2 = !!k.field_tags, picked = (k.field_tags || []).slice();
+    openSheet("owl", "背景資料", function (box) {
+      var f = el("form", "home"), list = el("div", "chips"), tip = el("p", "note"); f.noValidate = true; box.appendChild(f);
+      var goal = el("div", "field"); goal.appendChild(el("span", "name", "申請領域（可複選）")); goal.appendChild(list); list.setAttribute("role", "group"); list.setAttribute("aria-label", "申請領域，可複選"); f.appendChild(goal);
+      FIELDS.forEach(function (x) { var b = button("pick", x[0], function () { touched2 = true; clear(); var at = picked.indexOf(x[1]); if (at === -1) picked.push(x[1]); else picked.splice(at, 1); paint(); }); b.setAttribute("data-tag", x[1]); list.appendChild(b); });
+      function paint() { Array.prototype.forEach.call(list.children, function (b) { b.setAttribute("aria-pressed", String(picked.indexOf(b.getAttribute("data-tag")) !== -1)); }); }
       var uni = field("學校", "例如 國立政治大學", k.university), dept = field("科系", "例如 資訊管理學系", k.department), avg = field("平均成績", SCALES[scale][2], k.number), pct = field("百分制平均（選填）", "例如 82", k.percentage);
       uni.input.setAttribute("list", "schools"); avg.input.inputMode = "decimal"; pct.input.inputMode = "decimal";
       pct.label.appendChild(el("small", null, "多數英國大學以百分制公布台灣學生門檻，補上才能分出保底、適中與夢幻"));
       var seg = segment(SCALES.map(function (x) { return x[0]; }), scale, "計分方式", function (n) { scale = n; avg.input.placeholder = SCALES[n][2]; pct.label.hidden = n === 0; });
-      avg.label.appendChild(seg.node); pct.label.hidden = scale === 0;
-      var pair = el("div", "pair"); pair.appendChild(uni.label); pair.appendChild(dept.label); f.appendChild(pair); f.appendChild(avg.label); f.appendChild(pct.label);
-      // 打完科系就先選好常見的申請領域，想換再點
-      function suggest() { if (touched) return; var t = window.Departments.fieldsFor(window.Departments.tagsOf(dept.input.value)); if (t.length) { picked = t; paint(); } }
-      dept.input.addEventListener("input", suggest); paint();
-
-      f.appendChild(tip);
-      var go = el("button", "btn", result ? "更新結果" : "查看選校與費用"); go.type = "submit"; f.appendChild(go);
-      if (result) f.appendChild(button("plain", "返回結果", showResult));
-      if (!modelReady) { var fine = el("p", "fine tight"); fine.appendChild(document.createTextNode("繼續即表示同意")); fine.appendChild(button("plain inline", "資料使用說明", openPrivacy)); f.appendChild(fine); }
-      // 錯誤寫在那一欄下面，手機鍵盤彈出來也看得到
+      avg.label.appendChild(seg.node); pct.label.hidden = scale === 0; [uni.label, dept.label, avg.label, pct.label, tip].forEach(function (n) { f.appendChild(n); });
+      dept.input.addEventListener("input", function () { if (touched2) return; var t = window.Departments.fieldsFor(window.Departments.tagsOf(dept.input.value)); if (t.length) { picked = t; paint(); } }); paint();
+      var go = el("button", "btn", "更新結果"); go.type = "submit"; f.appendChild(go);
       function clear() { tip.textContent = ""; f.querySelectorAll(".wrong").forEach(function (n) { n.remove(); }); }
       function wrong(where, text) { clear(); var n = el("p", "note wrong", text); n.setAttribute("role", "alert"); where.appendChild(n); var i = where.querySelector("input, button"); if (i) i.focus(); }
-      f.addEventListener("input", clear);
-      homeError = function (t) { clear(); tip.textContent = t; go.disabled = false; tip.scrollIntoView({ block: "center", behavior: "smooth" }); };
-      if (error) tip.textContent = error;
-
-      // ---- 文件：放進來就開始讀，讀到的直接填進欄位；錄取通知讀完直接請你確認 ----
-      function drop(x) { tray.splice(tray.indexOf(x), 1); discard(x); drawTray(); }
-      function drawTray() {
-        files.textContent = "";
-        tray.forEach(function (x) {
-          var letter = x.doc && x.doc.kind === "school", b = button("doc " + x.state, "", function () { if (letter) confirmLetter(x, confirmed, drop); });
-          b.appendChild(el("b", null, x.title)); b.appendChild(el("small", null, x.note)); b.disabled = !letter; files.appendChild(b);
-          var off = button("doc-x", "移除", function () { drop(x); }); off.setAttribute("aria-label", "移除 " + x.title); files.appendChild(off);
-        });
-      }
-      function blank() { return !uni.input.value.trim() && !dept.input.value.trim() && !avg.input.value.trim(); }
-      function confirmed() { drawTray(); if (blank() && !tray.some(function (x) { return x.state === "reading" || x.state === "check"; })) send(); } // 只有錄取通知：確認完直接看費用
-      function fill(node, value) { if (value === undefined || value === null) return; node.value = String(value); node.classList.remove("filled"); void node.offsetWidth; node.classList.add("filled"); }
-      function addFiles(list) {
-        clear();
-        readFiles(list, function (x) {
-          if (tray.indexOf(x) === -1) { if (x.state !== "reading") return; tray.push(x); }
-          drawTray();
-          if (x.state === "check" && !$("sheet").open && !tray.some(function (y) { return y.state === "reading"; })) confirmLetter(x, confirmed, drop);
-          if (x.state !== "done") return;
-          var v = {}; x.doc.fields.forEach(function (d) { v[d.key] = d.value; });
-          if (x.doc.kind === "transcript") {
-            tray.filter(function (y) { return y !== x && y.doc && y.doc.kind === "transcript"; }).forEach(drop); drawTray();
-            fill(uni.input, v.university); fill(dept.input, v.department); suggest();
-            if (v.percentage_avg !== undefined) { seg.set(0); fill(avg.input, v.percentage_avg); } else if (v.gpa !== undefined) { seg.set(v.gpa_scale === "4.0" ? 2 : 1); fill(avg.input, v.gpa); } else wrong(avg.label, "成績單未載明總平均，請補填");
-          }
-          if (pet.live) pet.live.hop();
-        });
-      }
-      drawTray();
-
-      f.addEventListener("submit", function (e) { e.preventDefault(); send(); });
-      async function send() {
-        if (busy || go.disabled) return;
-        if (tray.some(function (x) { return x.state === "reading"; })) { tip.textContent = "文件讀取中，請稍候"; return; }
-        var letter = tray.find(function (x) { return x.state === "check"; }); if (letter) { confirmLetter(letter, confirmed, drop); return; }
-        var docs = tray.filter(function (x) { return x.doc; }).map(function (x) { return { doc_id: x.doc.id, program_id: x.program_id, values: x.values || valuesOf(x.doc) }; });
-        var only = blank() && !result && tray.some(function (x) { return x.doc && x.doc.kind === "school"; });
+      f.addEventListener("input", clear); homeError = function (t) { clear(); tip.textContent = t; go.disabled = false; };
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); if (busy || go.disabled) return;
         var n = Number(avg.input.value.trim()), max = Number(SCALES[scale][1]), more = pct.input.value.trim(), p = Number(more);
-        if (!only) {
-          if (!picked.length) { wrong(goal, "請至少選擇一個申請領域"); return; }
-          if (!uni.input.value.trim()) { wrong(uni.label, "請填寫學校"); return; }
-          if (!dept.input.value.trim()) { wrong(dept.label, "請填寫科系"); return; }
-          if (!avg.input.value.trim() || !isFinite(n) || n <= 0 || n > max) { wrong(avg.label, "請填寫 0 到 " + SCALES[scale][1] + " 之間的數字"); return; }
-          if (max === 100 && n <= 4.3) { wrong(avg.label, "這個數字較接近 GPA，請切換計分方式"); return; }
-          if (scale && more && (!isFinite(p) || p <= 4.3 || p > 100)) { wrong(pct.label, "請填寫百分制平均，例如 82"); return; }
-        }
-        go.disabled = true; clear();
-        try { await ensurePlan(); } catch (err) { homeError("目前無法連線，請稍後再試"); return; }
-        turn(only ? { type: "background", docs: docs } : { type: "background", university: uni.input.value.trim(), department: dept.input.value.trim(), grade: { scale: SCALES[scale][1], number: n, percentage: scale && more ? p : null }, field_tags: picked.slice(), docs: docs });
-      }
-    }, { home: true });
+        if (!picked.length) { wrong(goal, "請至少選擇一個申請領域"); return; }
+        if (!uni.input.value.trim()) { wrong(uni.label, "請填寫學校"); return; }
+        if (!dept.input.value.trim()) { wrong(dept.label, "請填寫科系"); return; }
+        if (!avg.input.value.trim() || !isFinite(n) || n <= 0 || n > max) { wrong(avg.label, "請填寫 0 到 " + SCALES[scale][1] + " 之間的數字"); return; }
+        if (max === 100 && n <= 4.3) { wrong(avg.label, "這個數字較接近 GPA，請切換計分方式"); return; }
+        if (scale && more && (!isFinite(p) || p <= 4.3 || p > 100)) { wrong(pct.label, "請填寫百分制平均，例如 82"); return; }
+        go.disabled = true; clear(); turn({ type: "background", university: uni.input.value.trim(), department: dept.input.value.trim(), grade: { scale: SCALES[scale][1], number: n, percentage: scale && more ? p : null }, field_tags: picked.slice(), docs: [] });
+      });
+    });
   }
   function valuesOf(doc) { var v = {}; doc.fields.forEach(function (d) { v[d.key] = String(d.value); }); return v; }
   function field(name, ph, value) { var l = el("label", "field"), i = el("input"); l.appendChild(el("span", "name", name)); i.type = "text"; i.placeholder = ph; i.maxLength = 60; i.autocomplete = "off"; if (value !== undefined && value !== null) i.value = value; l.appendChild(i); return { label: l, input: i }; }
@@ -359,15 +290,15 @@
     try {
       var out = await post("/api/resume", { plan_id: id });
       if (mine !== turnNo) return;
-      planId = out.plan.plan_id; modelReady = out.model_available; trace = out.plan.trace || []; known = out.plan.known; saved = out.plan.saved; busy = false; here(planId); $("restart").hidden = false;
-      follow(out.messages, out.plan);
+      planId = out.plan.plan_id; modelReady = out.model_available; trace = out.plan.trace || []; known = out.plan.known; saved = out.plan.saved; busy = false; told = {}; introduced = false; chips([]); here(planId); $("restart").hidden = false;
+      toChat(); showPet("shiba"); speak(quiet ? "我們接著剛剛的繼續" : "歡迎回來，這是上次的規劃", { quick: true, move: "wave" }); follow(out.messages, out.plan);
     } catch (err) {
       if (mine !== turnNo) return;
       busy = false;
       // 重新整理時伺服器還在算：等它算完再接回，不能把資料丟掉
       if (err.status === 409 || (quiet && !err.status)) {
-        if (!$("scene").querySelector(".waiting")) scene(function (box) { box.appendChild(el("h1", "waiting", "正在接回你的規劃")); });
-        $("restart").hidden = false; if (pet.live) pet.live.set("work");
+        if (!told.waiting) { told.waiting = true; toChat(); showPet("shiba"); speak("等我一下，正在接回你的規劃"); }
+        $("restart").hidden = false; act("think");
         setTimeout(function () { if (mine === turnNo) resume(id, quiet); }, 1000); return;
       }
       if (quiet) { here(null); start(); return; }
@@ -377,40 +308,9 @@
 
   // ---------- 貸款補助的兩題 ----------
   function ask(f) {
-    var q = Q[f.path], send = function (value) { turn({ type: "choice", path: f.path, value: value }); };
-    showPet("squirrel", "idle");
-    scene(function (box) {
-      box.appendChild(headline(f.ask)); box.appendChild(el("p", "lead", q.why));
-      var grid = el("div", "picks two"); q.picks.forEach(function (p) { var b = button("pick", p[0], function () { b.classList.add("on"); send(p[1]); }); grid.appendChild(b); }); box.appendChild(grid);
-      var extra = el("div", "below"); extra.appendChild(button("plain", "略過", function () { send("unknown"); })); extra.appendChild(button("plain", "返回", function () { turn({ type: "back" }); })); box.appendChild(extra);
-    });
-  }
-
-  // ---------- 接力：四隻動物依序交棒 ----------
-  function startRelay() {
-    var order = ["B", "C", "D", "E"], now = -1, title = el("h1"), list = el("ul", "relay"), seen = 0;
-    order.forEach(function (a) { var li = el("li"); li.appendChild(face(CREW[a].kind)); list.appendChild(li); });
-    function show(a) {
-      var n = order.indexOf(a);
-      if (n === -1 || n === now) return;
-      now = n; seen = Date.now();
-      title.textContent = CREW[a].work;
-      Array.prototype.forEach.call(list.children, function (li, k) { li.className = k < n ? "done" : k === n ? "now" : ""; li.firstChild.classList.toggle("happy", k < n); });
-      showPet(CREW[a].kind, "work");
-    }
-    title.textContent = CREW.B.work;
-    var ready = scene(function (box) { box.appendChild(title); box.appendChild(list); });
-    show("B");
-    return {
-      to: show,
-      finish: async function (ran, live) {
-        await ready;
-        if (still.matches) return;
-        var rest = order.filter(function (a) { return ran.indexOf(a) !== -1 && order.indexOf(a) > now; });
-        if (live()) await wait(Math.max(0, 300 - (Date.now() - seen)));
-        for (var k = 0; k < rest.length; k++) { if (!live()) return; show(rest[k]); await wait(300); }
-      },
-    };
+    var q = Q[f.path], send = function (t, value) { mine(t); act("nod"); turn({ type: "choice", path: f.path, value: value }); };
+    asking = null; toChat(); speak(plainly(f.ask) + "？" + q.why, { quick: true });
+    chips(q.picks.map(function (p) { return [p[0], function (t) { send(t, p[1]); }]; }).concat([["略過", function (t) { send(t, "unknown"); }], ["先不要", function () { turn({ type: "back" }); }]]));
   }
 
   // ---------- 結果 ----------
@@ -470,84 +370,59 @@
     return window.ShibaTools.runway({ total: x.total, award: award(x), tuition: Math.round(it.tuition.amount * fx), visa: Math.round(((it.visa_fee.amount || 0) + (it.health_surcharge.amount || 0)) * fx), living: Math.round(it.living.amount * fx), months: it.living.months, intake: m.intake || result.r.intake || INTAKES[0][1], deposit: Math.round((o.deposit_gbp || 0) * fx), deposit_ym: (o.deposit_deadline || "").slice(0, 7) }, have + (m.family || 0) * 10000, m.loan * 10000, m.save * 10000, today().slice(0, 7));
   }
 
-  function showResult() {
-    var r = result.r, all = r.candidates || [], c = all.length ? target() : null;
-    homeError = null; $("restart").hidden = false;
-    showPet("shiba", "idle", "small");
-    scene(function (box) {
-      if (!c) {
-        var gone = r.only_letters && !all.length;
-        box.appendChild(el("h1", null, gone ? "已移除來信" : all.length ? "這些課程的學費尚未公布" : "目前沒有符合條件的課程")); box.appendChild(el("p", "lead", gone ? "填寫背景資料，查看適合的課程與費用" : "可以放寬條件，或改選其他申請領域"));
-        action(box, gone ? ["填寫背景資料", function () { home(); }] : ["調整條件", openFilters]); return;
-      }
-      focus = c.program_id;
-      var have = funds(), m = mix(), x = money(c), src = r.funds || {}, famNow = src.family_twd > 0, talk2 = src.family_open !== false; // talk2：家裡的部分還能談
-      var tabs = el("div", "quick tabs"), set = chosen().filter(function (y) { return money(y).total && !y.language_class; }); if (set.indexOf(c) === -1) set = [c].concat(set).slice(0, 3);
-      set.forEach(function (y) { var b = button("pill", y.school_name_zh.replace(/大學$/, ""), function () { focus = y.program_id; showResult(); }); b.setAttribute("aria-pressed", String(y === c)); tabs.appendChild(b); });
-      tabs.appendChild(button("pill plainpill", "其他學校", openSchools)); box.appendChild(tabs);
-
-      var head = el("h1", "plan-head"), lead = el("p", "lead"), road = el("div", "road"), walker = el("span", "walker"), fill = el("i"), stats = el("div", "sources"), list = el("div", "spend pays"); head.setAttribute("aria-live", "polite"); walker.appendChild(face("shiba"));
-      road.appendChild(fill); road.appendChild(walker); road.setAttribute("aria-hidden", "true");
-      box.appendChild(head); box.appendChild(lead); box.appendChild(road);
-      if (result.note) { box.appendChild(el("p", "note", result.note)); result.note = null; }
-      if (admitted(c) || m.intake === (result.r.intake || INTAKES[0][1])) delete m.intake; // 錄取通知只適用那一年
-      var start = planFor(c, have || 0, { loan: 0, save: 0, intake: m.intake }), pre = start.saving_months || 1, at0 = pre / (pre + c.cost.items.living.months);
+  /** 計畫：小柴走到哪裡，錢就夠到哪裡；下面是錢從哪裡來。full＝抽屜裡的完整版，多了拉桿和付款時間。回傳重畫的函式。 */
+  function planView(box, c, full) {
+    var r = result.r, have = funds(), m = mix(), x = money(c), src = r.funds || {}, famNow = src.family_twd > 0, open = src.family_open !== false, last = null; if (admitted(c)) delete m.intake;
+    var head = el("h2", "plan-head"), lead = el("p", "lead"), road = el("div", "road"), walker = el("span", "walker"), fillBar = el("i"), stats = el("div", "sources"), list = el("div", "spend pays"), back = el("p", "tip"), start, at0;
+    if (!full) box.appendChild(el("p", "plan-name", c.school_name_zh + "　" + title(c.program_name_zh)));
+    walker.appendChild(face("shiba")); road.appendChild(fillBar); road.appendChild(walker); road.setAttribute("aria-hidden", "true"); [head, lead, road, stats].forEach(function (n) { box.appendChild(n); });
+    function miles() {
+      start = planFor(c, have, { loan: 0, save: 0, intake: m.intake }); var pre = start.saving_months || 1; at0 = pre / (pre + c.cost.items.living.months);
+      road.querySelectorAll(".mile, b").forEach(function (n) { n.remove(); });
       [["現在", 0], ["開學 " + day(start.pays.find(function (p) { return p.kind === "tuition"; }).ym), at0], ["畢業", 1]].forEach(function (t) { var n = el("span", "mile" + (t[1] === 1 ? " end" : t[1] ? "" : " start"), t[0]); n.style.left = t[1] * 100 + "%"; road.appendChild(n); if (t[1] && t[1] < 1) { var tick = el("b"); tick.style.left = t[1] * 100 + "%"; road.appendChild(tick); } });
-
-      if (have === null) {
-        head.textContent = "去" + c.school_name_zh + "，要準備 " + wan(x.total - award(x)); lead.textContent = broken("C") ? "資金試算暫時無法提供" : "填入你的資金，看看能撐到什麼時候"; place(0);
-        if (broken("C")) box.appendChild(button("pick", "重新計算", function () { turn({ type: "retry" }); })); else action(box, ["填入我的資金", openFunds]);
-      } else {
-        box.appendChild(stats); box.appendChild(crewBox(c, m));
-        var tune = el("section", "part tune"); tune.appendChild(el("h2", null, "自己調整"));
-        tune.appendChild(slider("如果貸款", 0, 120, 10, m.loan, tens, function (n) { m.loan = n; share(); }).node);
-        var home = slider("家裡" + (famNow ? "再" : "") + "出", 0, Math.max(50, Math.ceil(start.net / 100000) * 10), 1, m.family, tens, function (n) { m.family = n; paint(true); }); tune.appendChild(home.node);
-        /** 已經排好家裡要出多少時，貸款或存款多一點，家裡就少一點，合計剛好讀到畢業。 */
-        var share = function () { if (talk2 && m.family) { var q = planFor(c, have, { loan: m.loan, save: m.save, family: 0, intake: m.intake }); m.family = Math.max(0, Math.ceil((q.gap - 5000) / 10000)); home.show(m.family); } paint(true); };
-        if (start.saving_months) tune.appendChild(slider("開學前每月存", 0, 5, .5, m.save, function (n) { return n ? n + " 萬" : "0"; }, function (n) { m.save = n; share(); }).node);
-        var back = el("p", "tip"); tune.appendChild(back); tune.appendChild(button("plain", "貸款條件與獎學金", openHelp)); box.appendChild(tune);
+    }
+    miles();
+    if (full) {
+      var tune = el("section", "tune"), home = slider("家裡" + (famNow ? "再" : "") + "出", 0, Math.max(50, Math.ceil(start.net / 100000) * 10), 1, m.family, tens, function (n) { m.family = n; paint(true); });
+      /** 已經排好家裡要出多少時，貸款或存款多一點，家裡就少一點，合計剛好讀到畢業。 */
+      var share = function () { if (open && m.family) { var q = planFor(c, have, { loan: m.loan, save: m.save, family: 0, intake: m.intake }); m.family = Math.max(0, Math.ceil((q.gap - 5000) / 10000)); home.show(m.family); } paint(true); };
+      tune.appendChild(slider("如果貸款", 0, 120, 10, m.loan, tens, function (n) { m.loan = n; share(); }).node); tune.appendChild(home.node);
+      if (start.saving_months) tune.appendChild(slider("開學前每月存", 0, 5, .5, m.save, function (n) { return n ? n + " 萬" : "0"; }, function (n) { m.save = n; share(); }).node);
+      tune.appendChild(back); tune.appendChild(button("plain", "貸款條件與獎學金", openHelp)); box.appendChild(tune);
+      box.appendChild(el("h3", null, "什麼時候要付")); box.appendChild(list);
+      var warn = admitted(c) ? allDates([c]).filter(function (t) { return !t.date && t.text.indexOf(c.school_name_zh) === 0; })[0] : null; if (warn) box.appendChild(el("p", "note", warn.text));
+      box.appendChild(el("p", "fine left", "估算值" + (insured(c) || x.told ? "" : "，不含學校可能要求的保險") + "。假設學費在開學時一次付清，實際依學校通知。"));
+    } else { var acts = el("div", "plan-acts"); acts.appendChild(button("pick", "自己調整", openPlan)); acts.appendChild(button("pick", "給家裡看的一頁", openPaper)); box.appendChild(acts); }
+    function place(to) { walker.style.left = to * 100 + "%"; fillBar.style.transform = "scaleX(" + to + ")"; }
+    function paint(moved) {
+      if (moved) { mix(m); if (repaintCard) repaintCard(); var ways = document.querySelector(".crew:not(.old)"); if (ways && ways.repaint) ways.repaint(); } else { m = mix(); if (admitted(c)) delete m.intake; miles(); }
+      var p = planFor(c, have, m), short = Math.max(0, p.gap), more = Math.max(0, Math.ceil((p.gap - 5000) / 10000)), mixed = m.loan || m.save || m.family, now = p.state === "before" ? "目前還不夠付學費" : p.state === "study" ? p.until ? "目前可以撐到 " + month(p.until) : "目前只夠付學費" : "目前可以讀到畢業，但沒有備用金";
+      if (open && more) { head.textContent = "家裡" + (famNow || m.family ? "再" : "") + "出 " + more + " 萬，就能讀到畢業"; lead.textContent = now; }
+      else {
+        head.textContent = p.state === "before" ? "還不夠付學費" : p.state === "study" ? p.until ? "錢可以撐到 " + month(p.until) : "只夠付學費" : p.state === "thin" ? "可以讀到畢業" : mixed ? "這樣可以讀到畢業" : "資金準備好了";
+        lead.textContent = p.state === "before" ? "開學前還差 " + wan(p.start_gap) : p.state === "study" ? (p.paid ? "夠付 " + p.paid + " 個月生活費，" : "開學後沒有生活費，") + "畢業前還差 " + wan(short) : p.state === "thin" ? "但沒有留備用金，最好再多準備 " + wan(short) : "也留了 " + wan(p.reserve) + "備用金";
       }
-      var due = el("section", "part"); due.appendChild(el("h2", null, "什麼時候要付")); due.appendChild(list); box.appendChild(due);
-      var warn = admitted(c) ? allDates([c]).filter(function (t) { return !t.date && t.text.indexOf(c.school_name_zh) === 0; })[0] : null; if (warn) due.appendChild(el("p", "note", warn.text));
-      due.appendChild(el("p", "fine left", "估算值" + (insured(c) || x.told ? "" : "，不含學校可能要求的保險") + "。假設學費在開學時一次付清，實際依學校通知。"));
-
-      var tools = el("section", "part tools two"), keep = button("pick", saved ? "已儲存計畫" : "儲存計畫", function () { remember(keep); mix(m); }, saved ? "可隨時回來繼續" : "未儲存將於 2 小時後刪除");
-      tools.appendChild(button("pick", "家長版摘要", openPaper, "列印或分享")); tools.appendChild(keep); box.appendChild(tools);
-      if (modelReady) { var up = el("div", "below"); up.appendChild(button("plain", "上傳錄取通知或成績單，更新計畫", function () { openUpload(); })); box.appendChild(up); }
-      if (reopen) { var next = reopen; reopen = null; setTimeout(function () { if (result) next(); }, 450); }
-
-      var last = null;
-      function place(to) { walker.style.left = to * 100 + "%"; fill.style.transform = "scaleX(" + to + ")"; }
-      function paint(moved) {
-        var p = planFor(c, have, m), w = window.ShibaTools, short = Math.max(0, p.gap);
-        if (moved) { mix(m); var ways = document.querySelector(".crew"); if (ways && ways.repaint) ways.repaint(); }
-        if (have !== null) {
-          var more = Math.max(0, Math.ceil((p.gap - 5000) / 10000)), mixed = m.loan || m.save || m.family, now = p.state === "before" ? "目前還不夠付學費" : p.state === "study" ? p.until ? "目前可以撐到 " + month(p.until) : "目前只夠付學費" : "目前可以讀到畢業，但沒有備用金";
-          if (talk2 && more) { head.textContent = "家裡" + (famNow || m.family ? "再" : "") + "出 " + more + " 萬，就能讀到畢業"; lead.textContent = now; }
-          else head.textContent = p.state === "before" ? "還不夠付學費" : p.state === "study" ? p.until ? "錢可以撐到 " + month(p.until) : "只夠付學費" : p.state === "thin" ? "可以讀到畢業" : mixed ? "這樣可以讀到畢業" : "資金準備好了";
-          if (!(talk2 && more)) lead.textContent = p.state === "before" ? "開學前還差 " + wan(p.start_gap) : p.state === "study" ? (p.paid ? "夠付 " + p.paid + " 個月生活費，" : "開學後沒有生活費，") + "畢業前還差 " + wan(short) : p.state === "thin" ? "但沒有留備用金，最好再多準備 " + wan(short) : "也留了 " + wan(p.reserve) + "備用金";
-          place(p.state === "before" ? Math.min(.94, p.inflow / (p.inflow + p.start_gap)) * at0 : p.state === "study" ? at0 + (1 - at0) * p.paid / c.cost.items.living.months : 1);
-          road.className = "road " + p.state;
-          fillSources(stats, { self: Math.round((src.own_twd || 0) / 10000) + m.save * p.saving_months, family: Math.round((src.family_twd || 0) / 10000) + m.family, loan: m.loan, short: Math.max(0, Math.round(p.gap / 10000)), total: Math.round(p.net / 10000) }, openFunds);
-          if (p.state === "done" && last && last !== "done") { walker.classList.remove("cheer"); void walker.offsetWidth; walker.classList.add("cheer"); if (pet.live) { pet.live.set("happy"); if (!still.matches) pet.live.hop(); } } else if (p.state !== "done" && last === "done" && pet.live) pet.live.set("idle");
-          last = p.state; repay();
-        }
-        list.textContent = "";
-        var name = { deposit: "訂金", visa: "簽證與英國健保", travel: "機票等", tuition: "學費" + (p.pays[0].kind === "deposit" ? "餘額" : "") }, months = p.pays.filter(function (y) { return y.kind === "living"; });
-        p.pays.filter(function (y) { return y.kind !== "living"; }).forEach(function (y) { line(day(y.ym), name[y.kind], wan(y.amount), have === null ? "" : y.ok ? "" : "不夠"); });
-        line(day(months[0].ym) + " 起", "生活費，每月", wan(p.monthly), have === null || p.paid === months.length ? "" : p.paid ? "夠付 " + p.paid + " 個月" : "不夠"); line("隨時", "備用金", wan(p.reserve), have === null || p.state === "done" ? "" : "不夠");
-        function line(when, what, amount, bad) { var d = el("div", "line"), a = el("span", null, what); a.insertBefore(el("small", null, when), a.firstChild); d.appendChild(a); var v = el("b", null, amount); if (bad) v.appendChild(el("small", "bad", bad)); d.appendChild(v); list.appendChild(d); }
-      }
-      /** 貸款的每月還款：伺服器用松鼠同一個公式算，算過的記起來。 */
-      async function repay() {
-        var n = m.loan; if (!n) { back.textContent = "拉動看看，小柴走到終點就代表錢夠讀到畢業"; return; }
-        if (!loans[n]) { back.textContent = " "; if (!await loanOf(n)) { if (m.loan === n) back.textContent = "暫時無法計算還款金額"; return; } }
-        if (m.loan !== n) return;
-        var l = loans[n]; back.textContent = (l.grace_months ? "前 3 年" + (l.student_grace_monthly ? "每月付利息 " + nt(l.student_grace_monthly) : "不用還") + "，之後" : "") + "每月還 " + nt(l.monthly) + "，共 " + l.amortize_months / 12 + " 年。能否核貸由銀行決定";
-      }
-      if (have === null) paint(); else { place(0); requestAnimationFrame(function () { requestAnimationFrame(function () { paint(); }); }); }
-    }, { wide: true, dock: true });
+      place(p.state === "before" ? Math.min(.94, p.inflow / (p.inflow + p.start_gap)) * at0 : p.state === "study" ? at0 + (1 - at0) * p.paid / c.cost.items.living.months : 1); road.className = "road " + p.state;
+      fillSources(stats, { self: Math.round((src.own_twd || 0) / 10000) + m.save * p.saving_months, family: Math.round((src.family_twd || 0) / 10000) + m.family, loan: m.loan, short: Math.max(0, Math.round(p.gap / 10000)), total: Math.round(p.net / 10000) }, openFunds);
+      if (p.state === "done" && last && last !== "done") { walker.classList.remove("cheer"); void walker.offsetWidth; walker.classList.add("cheer"); } last = p.state;
+      if (!full) return;
+      repay(); list.textContent = "";
+      var name = { deposit: "訂金", visa: "簽證與英國健保", travel: "機票等", tuition: "學費" + (p.pays[0].kind === "deposit" ? "餘額" : "") }, months = p.pays.filter(function (y) { return y.kind === "living"; });
+      p.pays.filter(function (y) { return y.kind !== "living"; }).forEach(function (y) { line(day(y.ym), name[y.kind], wan(y.amount), y.ok ? "" : "不夠"); });
+      line(day(months[0].ym) + " 起", "生活費，每月", wan(p.monthly), p.paid === months.length ? "" : p.paid ? "夠付 " + p.paid + " 個月" : "不夠"); line("隨時", "備用金", wan(p.reserve), p.state === "done" ? "" : "不夠");
+    }
+    function line(when, what, amount, bad) { var d = el("div", "line"), a = el("span", null, what); a.insertBefore(el("small", null, when), a.firstChild); d.appendChild(a); var v = el("b", null, amount); if (bad) v.appendChild(el("small", "bad", bad)); d.appendChild(v); list.appendChild(d); }
+    /** 貸款的每月還款：伺服器用松鼠同一個公式算，算過的記起來。 */
+    async function repay() {
+      var n = m.loan; if (!n) { back.textContent = "拉動看看，小柴走到終點就代表錢夠讀到畢業"; return; }
+      if (!loans[n]) { back.textContent = " "; if (!await loanOf(n)) { if (m.loan === n) back.textContent = "暫時無法計算還款金額"; return; } }
+      if (m.loan !== n) return;
+      var l = loans[n]; back.textContent = (l.grace_months ? "前 3 年" + (l.student_grace_monthly ? "每月付利息 " + nt(l.student_grace_monthly) : "不用還") + "，之後" : "") + "每月還 " + nt(l.monthly) + "，分 " + l.amortize_months / 12 + " 年。能否核貸由銀行決定";
+    }
+    place(0); requestAnimationFrame(function () { requestAnimationFrame(function () { paint(); }); });
+    return paint;
   }
+  function openPlan() { var c = target(); if (c && funds() !== null) openSheet("squirrel", "調整分配", function (box) { planView(box, c, true); }); }
   /**
    * 五個 agent 找方案：伺服器每做一步就送一行，畫面照順序演出來（每步間隔 .45 秒，讓人讀得完）；做了什麼就顯示什麼。
    * 同一所學校、同一個條件只找一次；切到別所再回來，接著看同一份。
@@ -589,44 +464,46 @@
     rows.forEach(function (x, n) { if (!go && !x[1]) return; var d = el(go && n < 2 ? "button" : "div", "src m-" + x[2]), name = el("span"); if (go && n < 2) { d.type = "button"; d.addEventListener("click", go); } name.appendChild(el("i", "sw")); name.appendChild(document.createTextNode(x[0])); d.appendChild(name); d.appendChild(el("b", null, Math.round(x[1]) + " 萬")); grid.appendChild(d); }); box.appendChild(grid);
   }
   function crewBox(c, m) {
-    var sec = el("section", "part crew"), title = el("h2", null, ""), team = el("div", "team"), log = el("div", "log"), done = el("div", "plans"), stamp = result.revision + "|" + wish, all = false, draft = wish;
+    var sec = el("section", "crew"), title = el("h3"), log = el("div", "log"), done = el("div", "plans"), stamp = result.revision + "|" + wish, all = false;
     if (carry && (carry.stamp !== stamp || (c.program_id !== carry.program_id && c.program_id !== carry.of))) { carry = null; before = null; }
-    var run = carry ? carry.run : crewRun(c); // 套用「換一所」的方案後，仍看得到原本那幾個做法
-    log.setAttribute("aria-live", "polite"); ["A", "B", "C", "D", "E"].forEach(function (k) { var f = face(CREW[k].kind); f.dataset.agent = k; team.appendChild(f); });
-    sec.appendChild(title); sec.appendChild(team); sec.appendChild(log); sec.appendChild(done);
+    var run = carry ? carry.run : crewRun(c); // 套用「換一所」的做法後，仍看得到原本那幾個
+    sec.run = run; sec.appendChild(title); sec.appendChild(log); sec.appendChild(done);
     function row(s, live) { var d = el("div", "step" + (live ? " live" : "")), t = el("p"); d.appendChild(face(CREW[s.agent].kind)); t.appendChild(el("b", null, CREW[s.agent].name)); t.appendChild(document.createTextNode(s.text)); d.appendChild(t); return d; }
     run.paint = function () {
       var seen = run.steps.slice(0, run.shown); if (!run.over && run.weighing) seen = seen.concat({ agent: "A", text: "正在比較剛才試過的做法" }); var now = seen[seen.length - 1];
-      title.textContent = !run.over ? wish ? "正在依你的條件重新規劃" : "正在幫你分配錢從哪裡來" : run.failed ? "這次沒有完成規劃" : !run.out.proposals.length ? "目前的資金足夠" : run.out.proposals.some(function (p) { return p.state === "done" || p.state === "thin" || p.state === "family"; }) ? "錢可以這樣分" : "目前最接近的做法";
-      sec.classList.toggle("busy", !run.over); Array.prototype.forEach.call(team.children, function (f) { f.classList.toggle("on", !run.over && f.dataset.agent === (now ? now.agent : "A")); });
+      title.textContent = !run.over ? wish ? "依你的條件重新分配中" : "大家正在分配錢從哪裡來" : run.failed ? "這次沒有完成規劃" : !run.out.proposals.length ? "目前的資金足夠" : run.out.proposals.some(function (p) { return p.state === "done" || p.state === "thin" || p.state === "family"; }) ? "錢可以這樣分" : "目前最接近的做法";
       log.textContent = ""; (run.over ? all ? seen : [] : seen.slice(-3)).forEach(function (s, i, a) { log.appendChild(row(s, !run.over && i === a.length - 1)); });
-      if (!run.over) { if (!now) log.appendChild(row({ agent: "A", text: "先看看錢可以從哪裡來" }, true)); return; }
-      var typed = done.querySelector(".wish-line input"); if (typed) draft = typed.value;
+      if (!run.over) { if (!now) log.appendChild(row({ agent: "A", text: "先看看錢可以從哪裡來" }, true)); team(now && now.agent !== "A" ? now.agent : null); if (now) act(now.agent === "A" ? "think" : "count"); atEnd(); return; }
       done.textContent = "";
-      if (run.failed) { done.appendChild(button("pick", "重新規劃", function () { showResult(); })); return; }
-      var o = run.out; done.appendChild(el("p", "finding", o.finding));
-      if (o.wish_missed) done.appendChild(el("p", "note", "這次沒能依你的條件重新規劃，以下是一般做法")); else if (o.fell_back && o.proposals.length) done.appendChild(el("p", "note", "AI 這次沒有完成，以下是用固定算法找到的做法"));
-      o.proposals.forEach(function (p) {
-        var on = p.program_id === c.program_id && m.loan === p.loan_wan && m.save === p.save_wan && (m.family || 0) === p.sources.family_more && (m.intake || result.r.intake || INTAKES[0][1]) === p.intake, b = el("button", "way" + (on ? " on" : "")), head = el("span", "way-head"); b.type = "button"; b.setAttribute("aria-pressed", String(on));
-        head.appendChild(face(CREW[p.lead].kind)); head.appendChild(el("b", null, p.title)); b.appendChild(head);
-        b.appendChild(el("span", "way-end " + p.state, p.result + (p.intake !== (result.r.intake || INTAKES[0][1]) ? "，" + month(p.intake) + "入學" : ""))); var from = el("span", "sources mini"); fillSources(from, { self: p.sources.self, family: p.sources.family + p.sources.family_more, loan: p.sources.loan, short: p.sources.short, total: p.sources.total }); b.appendChild(from); b.appendChild(el("span", "way-why", p.why)); if (p.repay) b.appendChild(el("span", "way-why", "貸款" + (p.repay.grace_years ? "前 " + p.repay.grace_years + " 年" + (p.repay.grace_monthly ? "每月付利息 " + nt(p.repay.grace_monthly) : "不用還") + "，之後" : "") + "每月還 " + nt(p.repay.monthly) + "，分 " + p.repay.years + " 年" + (p.insurance_known ? "" : "。試算未計入學校保險"))); b.appendChild(el("span", "way-go", on ? "已套用，再按一次取消" : "套用看看"));
-        b.addEventListener("click", function () {
-          if (on) { var back = before || { program_id: c.program_id, mix: { loan: 0, save: 0, family: 0 } }; before = null; mix(back.mix); focus = back.program_id; }
-          else { if (!before) before = { program_id: c.program_id, mix: { loan: m.loan, save: m.save, family: m.family, intake: m.intake } }; mix({ loan: p.loan_wan, save: p.save_wan, family: p.sources.family_more, intake: p.intake }); focus = p.program_id; carry = { program_id: p.program_id, run: run, of: carry ? carry.of : c.program_id, stamp: stamp }; }
-          showResult(); window.scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" });
-        });
-        done.appendChild(b);
-      });
-      if (o.risk) done.appendChild(row({ agent: "E", text: o.risk }, false));
-      done.appendChild(button("plain", all ? "收起過程" : "看看怎麼找出來的，共 " + run.steps.length + " 步", function () { all = !all; run.paint(); }));
-      if (modelReady) done.appendChild(asking());
+      if (run.failed) done.appendChild(button("pick", "重新規劃", function () { tellPlan({ quiet: true }); }));
+      else {
+        var o = run.out; done.appendChild(el("p", "finding", o.finding));
+        if (o.wish_missed) done.appendChild(el("p", "note", "這次沒能依你的條件重新規劃，以下是一般做法")); else if (o.fell_back && o.proposals.length) done.appendChild(el("p", "note", "AI 這次沒有完成，以下是用固定算法找到的做法"));
+        o.proposals.forEach(function (p) { done.appendChild(way(p, o)); });
+        if (o.risk) done.appendChild(row({ agent: "E", text: o.risk }, false));
+        done.appendChild(button("plain", all ? "收起過程" : "看看怎麼找出來的，共 " + run.steps.length + " 步", function () { all = !all; run.paint(); }));
+      }
+      sec.ready = true; if (sec.over) { var go = sec.over; sec.over = null; go(); }
     };
-    function asking() {
-      var f = el("form", "wish"), i = el("input"), go = button("btn small", "重新規劃", function () {}), tips = el("div", "quick"); go.type = "submit"; i.value = draft; i.maxLength = 100; i.placeholder = "你的條件，例如不想延後入學"; i.setAttribute("aria-label", "你的條件");
-      f.appendChild(el("h3", null, "有其他考量？")); ["不想貸款", "貸款最多 50 萬", "不想延後入學", "只想留在這所學校"].forEach(function (t) { tips.appendChild(button("pill", t, function () { if (i.value.indexOf(t) === -1) i.value = (i.value ? i.value + "，" : "") + t; i.focus(); })); });
-      f.appendChild(tips); var line = el("div", "wish-line"); line.appendChild(i); line.appendChild(go); f.appendChild(line);
-      f.addEventListener("submit", function (e) { e.preventDefault(); if (!i.value.trim() && !wish) { i.focus(); return; } wish = i.value.trim(); showResult(); setTimeout(function () { var n = document.querySelector(".crew"); if (n) n.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" }); }, 60); });
-      return f;
+    function way(p) {
+      var now = mix(), cur = target(), intake = result.r.intake || INTAKES[0][1], on = cur && p.program_id === cur.program_id && now.loan === p.loan_wan && now.save === p.save_wan && (now.family || 0) === p.sources.family_more && (now.intake || intake) === p.intake;
+      var b = el("button", "way" + (on ? " on" : "")), head = el("span", "way-head"); b.type = "button"; b.setAttribute("aria-pressed", String(!!on));
+      head.appendChild(face(CREW[p.lead].kind)); head.appendChild(el("b", null, p.title)); b.appendChild(head);
+      b.appendChild(el("span", "way-end " + p.state, p.result + (p.intake !== intake ? "，" + month(p.intake) + "入學" : ""))); var from = el("span", "sources mini"); fillSources(from, { self: p.sources.self, family: p.sources.family + p.sources.family_more, loan: p.sources.loan, short: p.sources.short, total: p.sources.total }); b.appendChild(from);
+      b.appendChild(el("span", "way-why", p.why)); if (p.repay) b.appendChild(el("span", "way-why", "貸款" + (p.repay.grace_years ? "前 " + p.repay.grace_years + " 年" + (p.repay.grace_monthly ? "每月付利息 " + nt(p.repay.grace_monthly) : "不用還") + "，之後" : "") + "每月還 " + nt(p.repay.monthly) + "，分 " + p.repay.years + " 年" + (p.insurance_known ? "" : "。試算未計入學校保險")));
+      b.appendChild(el("span", "way-go", on ? "已選這個，再按一次取消" : "選這個"));
+      b.addEventListener("click", function () {
+        if (busy) return; touched(); holdUntil = 0;
+        if (on) { var old = before || { program_id: c.program_id, mix: { loan: 0, save: 0, family: 0 } }; before = null; mix(old.mix); focus = old.program_id; mine("先不要選這個"); speak("好，先放回來，慢慢比較", { quick: true, move: "nod" }); }
+        else {
+          if (!before) before = { program_id: cur.program_id, mix: { loan: now.loan, save: now.save, family: now.family, intake: now.intake } };
+          mix({ loan: p.loan_wan, save: p.save_wan, family: p.sources.family_more, intake: p.intake }); focus = p.program_id; carry = { program_id: p.program_id, run: run, of: carry ? carry.of : c.program_id, stamp: stamp };
+          var ok = p.state === "done" || p.state === "thin" || p.state === "family"; mine("選「" + p.title + "」");
+          speak(p.sources.family_more ? "好，就照這樣分。下一步是跟家裡談，我幫你整理成一頁，直接拿給他們看" : ok ? "好，就照這樣分，這個做法可以讀到畢業" : "好，先照這個來。還差的部分，可以再看看獎學金", { quick: true, move: ok ? "celebrate" : "nod", mood: ok ? "happy" : "idle" });
+        }
+        told.key = [result.revision, focus, wish].join("|"); run.paint(); speaking = speaking.then(function () { drop(target()); }); speaking.then(nextChips);
+      });
+      return b;
     }
     run.paint(); sec.repaint = function () { if (run.over) run.paint(); }; return sec;
   }
@@ -654,7 +531,7 @@
       var fm = el("form", "fill"), t = field("托福總分", "0～120", now && now.type === "TOEFL" ? now.score : null), b = el("button", "pick", "套用托福成績"), tip = el("p", "note"); b.type = "submit"; t.input.inputMode = "numeric"; fm.noValidate = true; fm.appendChild(t.label); fm.appendChild(tip); fm.appendChild(b);
       fm.addEventListener("submit", function (e) { e.preventDefault(); var n = Number(t.input.value); if (!t.input.value.trim() || !Number.isInteger(n) || n < 0 || n > 120) { tip.textContent = "請填寫 0 到 120 的整數"; t.input.focus(); return; } adjust("language", openSchools)({ toefl: n }); }); box.appendChild(fm);
       box.appendChild(el("p", "tip", "多數學校以雅思公布門檻，托福分數需向學校確認"));
-      if (modelReady) box.appendChild(button("plain", "上傳雅思或托福成績單", function () { openUpload(); }));
+      if (modelReady) box.appendChild(button("plain", "上傳雅思或托福成績單", function () { closeSheet(true); pickFile(); }));
       if (now) box.appendChild(button("plain", "清除語言成績", function () { adjust("language", openSchools)("none"); }));
     });
   }
@@ -740,11 +617,6 @@
     });
   }
   function download(name, type, text) { var a = el("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-  async function remember(b) {
-    if (saved || busy) return;
-    var set = function (t, sub) { b.textContent = t; b.appendChild(el("small", null, sub)); };
-    try { var out = await post("/api/save", { plan_id: planId }); saved = true; mix(mix()); remembered(planId); set("已儲存計畫", "保存在這台電腦至 " + day(out.expires_at)); if (pet.live) pet.live.hop(); } catch (err) { set("儲存失敗", "請再試一次"); }
-  }
   function schoolButton(c, row) {
     var m = money(c), b = button(row ? "row" : "", "", function () { openSchool(c, !!row); });
     if (!row) b.appendChild(el("span", "tier " + label(c)[0], label(c)[1]));
@@ -757,8 +629,7 @@
   }
 
   // ---------- 抽屜：五隻動物就是五個入口 ----------
-  var DOCK = [["B", openSchools], ["C", openMoney], ["D", openPay], ["E", openCare], ["A", openTalk]];
-  DOCK.forEach(function (d) { var c = CREW[d[0]], b = button("", "", function () { d[1](); }); b.appendChild(face(c.kind)); b.appendChild(el("span", null, c.open)); $("dock").appendChild(b); });
+
 
   var sheet = $("sheet");
   function openSheet(kind, title, build) {
@@ -967,7 +838,6 @@
   }
   function openPeople() {
     openSheet("shiba", "官方諮詢管道", function (box) {
-      backTo(box, "問小柴", openTalk);
       var row = function (t, name, url) { var f = document.createDocumentFragment(); f.appendChild(document.createTextNode(t + "：")); f.appendChild(link(name, url)); return f; };
       box.appendChild(facts([row("公費獎學金", "教育部留學獎學金網站", "https://www.scholarship.moe.gov.tw/scholarship/index/index"), row("學生簽證", "英國政府網站", "https://www.gov.uk/student-visa"), "留學貸款：承辦留學貸款的銀行", "學費、保險與申請條件：學校招生單位"]));
       var c = chosen()[0]; if (c) box.appendChild(button("pick", "詢問" + c.school_name_zh, function () { openLetter(c); }, "英文信範本"));
@@ -985,16 +855,6 @@
   }
 
   // ---------- 文件：讀取 → 確認 → 採用 ----------
-  function filePicker(name, sub, go, slim) {
-    var drop = el("label", "drop" + (slim ? " slim" : "")), i = el("input"); i.type = "file"; i.multiple = true; i.accept = "image/*,application/pdf"; i.className = "sr";
-    drop.appendChild(el("b", null, name)); drop.appendChild(el("small", null, sub)); drop.appendChild(i);
-    var take = function (list) { list = Array.prototype.slice.call(list, 0, 4); if (list.length) go(list); };
-    i.addEventListener("change", function () { take(i.files); i.value = ""; });
-    drop.addEventListener("dragover", function (e) { e.preventDefault(); if (!drop.classList.contains("over")) { drop.classList.add("over"); if (pet.live) pet.live.set("happy"); } });
-    drop.addEventListener("dragleave", function () { drop.classList.remove("over"); if (pet.live) pet.live.set("idle"); });
-    drop.addEventListener("drop", function (e) { e.preventDefault(); drop.classList.remove("over"); if (pet.live) pet.live.set("idle"); take(e.dataTransfer.files); });
-    return drop;
-  }
   function base64(blob) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(String(f.result).split(",")[1] || ""); }; f.onerror = no; f.readAsDataURL(blob); }); }
   /** 照片先縮小再送：比較快，也順便拿掉照片裡的拍攝地點。 */
   async function shrink(file) {
@@ -1022,37 +882,6 @@
       if (plan === planId && !x.gone) tell(x);
     }));
     if (pet.live) pet.live.set("idle");
-  }
-
-  /** 結果頁隨時補上傳：讀完逐份確認，再一次更新。 */
-  var pending = []; // 結果頁上傳、還沒按「更新結果」的文件；關掉抽屜再開還在
-  function openUpload() {
-    openSheet("shiba", "上傳文件", function (box) {
-      var k = (known || {}).docs || {}, files = el("div", "tray"), tip = el("p", "note"), go = el("div", "go");
-      var have = [k.transcript ? "成績單" : null, k.language ? "語言成績" : null].concat((k.letters || []).map(function (x) { return (x.school || "學校") + "來信"; })).filter(Boolean);
-      if (have.length) box.appendChild(el("p", "tip", "已採用：" + have.join("、") + "。重新上傳會以新文件為準"));
-      var tell = function (x) { if (x.gone) return; if (pending.indexOf(x) === -1) pending.push(x); if (box.contains(files)) draw(); };
-      var remove = function (x) { if (pending.indexOf(x) !== -1) pending.splice(pending.indexOf(x), 1); discard(x); };
-      box.appendChild(filePicker("選擇檔案", "成績單、語言成績、錄取通知或學校回信，可多選", function (f) { tip.textContent = ""; readFiles(f, tell); })); box.appendChild(files); box.appendChild(tip); box.appendChild(go);
-      box.appendChild(fold("貼上信件內容", function (b) {
-        var fm = el("form", "fill"), a = el("textarea", "letter"), s = el("button", "pick", "讀取內容"); a.rows = 6; a.maxLength = 12000; a.placeholder = "貼上學校 email 內文"; a.setAttribute("aria-label", "信件內容"); s.type = "submit"; fm.appendChild(a); fm.appendChild(s);
-        fm.addEventListener("submit", function (e) { e.preventDefault(); if (a.value.trim()) { readFiles([{ text: a.value }], tell); a.value = ""; } else a.focus(); }); b.appendChild(fm);
-      }));
-      function check(x) { confirmLetter(x, openUpload, function (y) { remove(y); openUpload(); }); }
-      function draw() {
-        files.textContent = "";
-        pending.forEach(function (x) { var b = button("doc " + x.state, "", function () { check(x); }); b.appendChild(el("b", null, x.title)); b.appendChild(el("small", null, x.note)); b.disabled = !x.doc; files.appendChild(b); var off = button("doc-x", "移除", function () { remove(x); draw(); }); off.setAttribute("aria-label", "移除 " + x.title); files.appendChild(off); });
-        go.textContent = "";
-        if (pending.some(function (x) { return x.doc; }) && !pending.some(function (x) { return x.state === "reading"; })) go.appendChild(button("btn", "更新結果", send));
-      }
-      function send() {
-        var todo = pending.find(function (x) { return x.doc && x.state === "check"; });
-        if (todo) { check(todo); return; }
-        var docs = pending.filter(function (x) { return x.doc; }).map(function (x) { return { doc_id: x.doc.id, program_id: x.program_id, values: x.values || valuesOf(x.doc) }; });
-        closeSheet(true); turn({ type: "document", docs: docs });
-      }
-      draw();
-    });
   }
 
   /** 確認一份文件讀到的內容：可以改、可以清空；學校來信會附原文對照。 */
@@ -1092,7 +921,7 @@
     var c = target(); if (!c) return;
     var r = result.r, have = funds(), m = mix(), x = money(c), f = r.funds || {}; if (admitted(c)) delete m.intake;
     if (m.loan) await loanOf(m.loan);
-    closeSheet(true); showPet("shiba", "idle", "small");
+    closeSheet(true); showPet("shiba", "idle");
     var p = planFor(c, have || 0, m), net = Math.round(p.net / 10000), family = Math.round((f.family_twd || 0) / 10000) + m.family, self = Math.round((f.own_twd || 0) / 10000) + m.save * p.saving_months, short = have === null ? 0 : Math.max(0, Math.round(p.gap / 10000)), open = f.family_open !== false, ask = family + (open ? short : 0);
     var name = c.school_name_zh, intake = m.intake || r.intake || INTAKES[0][1], lead = have === null ? "一年總共要準備約 " + net + " 萬" : ask ? "一年總共要準備約 " + net + " 萬，希望家裡支援 " + ask + " 萬" : "一年總共要準備約 " + net + " 萬，" + (short ? "還差 " + short + " 萬" : "不需要家裡出錢");
     var tuition = p.pays.filter(function (y) { return y.kind === "tuition"; })[0], l = m.loan ? loans[m.loan] : null, sch = x.school, up = sch ? ((sch.status === "ok" ? sch.scenarios : (sch.reference || {}).scenarios) || []).find(function (y) { return y.id === "fx_up_10"; }) : null, more = up && x.gap !== null ? up.gap_twd - x.gap : 0;
@@ -1116,30 +945,304 @@
       var others = chosen().filter(function (y) { return y !== c && money(y).total && !y.language_class; }).slice(0, 2);
       if (others.length && !admitted(c)) a.appendChild(el("p", "tip", "其他考慮中的學校：" + others.map(function (y) { return y.school_name_zh + "約 " + wan(money(y).total); }).join("、")));
       a.appendChild(el("p", "tip", "生活費採英國簽證最低標準，實際可能更高" + (insured(c) || x.told ? "" : "；學校可能要求的保險未計入") + (intake !== "2027-09" ? "；以 2027 年學費估算" : "") + "。匯款前請核對學校官網公布的帳戶，留意假學校與假房東"));
-      a.appendChild(el("p", "tip", "學費依 " + (c.offer && c.offer.tuition_gbp !== undefined ? "學校來信" : c.school_name + " 官網（" + day(c.cost.items.tuition.updated_at) + "）") + "，生活費與簽證依 gov.uk（" + day(c.cost.items.living.updated_at) + "），1 英鎊＝" + c.budget.fx_rate + " 元。" + day(today()) + " 由留學柴物長試算，AI 輔助產生，僅供參考，決定前請向學校與銀行確認"));
+      a.appendChild(el("p", "tip", "學費依 " + (c.offer && c.offer.tuition_gbp !== undefined ? "學校來信" : c.school_name + " 官網（" + day(c.cost.items.tuition.updated_at) + "）") + "，生活費與簽證依 gov.uk（" + day(c.cost.items.living.updated_at) + "），1 英鎊＝" + c.budget.fx_rate + " 元。" + day(today()) + " 由留學柴務長試算，AI 輔助產生，僅供參考，決定前請向學校與銀行確認"));
       function table(list) { var t = el("table", "sum"), bd = el("tbody"); list.filter(Boolean).forEach(function (y) { var tr = el("tr"), th = el("th", null, y[0]); th.scope = "row"; tr.appendChild(th); tr.appendChild(el("td", null, y[1])); bd.appendChild(tr); }); t.appendChild(bd); a.appendChild(t); }
     }, { wide: true });
   }
 
 
-  // ---------- 問小柴 ----------
-  function openTalk() {
-    openSheet("shiba", "問小柴", function (box) {
-      var log = el("div", "talk"); talk.forEach(function (x) { log.appendChild(el("p", x.me ? "me" : "", x.t)); });
-      var chips = el("div", "chips"), fm = el("form", "ask"), i = el("input"), b = el("button", "btn", "送出");
-      i.type = "text"; i.maxLength = 500; i.autocomplete = "off"; i.placeholder = "輸入問題或想調整的條件"; i.setAttribute("aria-label", "輸入問題"); b.type = "submit";
-      function say(t, me) { talk.push({ t: t, me: me }); var p = el("p", (me ? "me " : "") + "step-in", t); log.appendChild(p); p.scrollIntoView({ block: "nearest", behavior: still.matches ? "auto" : "smooth" }); return p; }
-      function go(t) {
-        if (busy || !t) return;
-        say(t, true); i.value = ""; chips.remove(); b.disabled = true;
-        var w = el("p", "step-in wait", "思考中…"); log.appendChild(w);
-        turn({ type: "message", text: t }, function (msgs) { w.remove(); b.disabled = false; msgs.forEach(function (m) { if (m.text) say(plainly(m.text)); }); i.focus(); });
-      }
-      [funds() === null ? "哪些課程最符合我的背景？" : "哪一所的缺口最小？", "有哪些獎學金可以申請？", "改看商業分析的課程"].forEach(function (t) { chips.appendChild(button("pick", t, function () { go(t); })); });
-      box.appendChild(log); if (!modelReady) box.appendChild(el("p", "tip", "目前僅能調整條件，例如「預算改成 300 萬」")); else if (!talk.length) box.appendChild(chips);
-      fm.appendChild(i); fm.appendChild(b); fm.addEventListener("submit", function (e) { e.preventDefault(); go(i.value.trim()); }); box.appendChild(fm);
-      box.appendChild(button("plain", "官方諮詢管道", openPeople));
+  // ---------- 對話：小柴一次問一件事，答案都從聊天裡來 ----------
+  /** draft：聊到現在知道的；asking：正在問哪一題；docs：已確認、還沒送出的文件；later：還沒出計畫前學生問的問題。 */
+  var draft = {}, asking = null, docs = [], later = [], told = {}, speaking = Promise.resolve(), introduced = false, cardNode = null, repaintCard = null, petTimer = null;
+
+  function toChat() { document.body.classList.add("chatting"); $("scene").hidden = true; $("scene").textContent = ""; $("chat").hidden = false; $("composer").hidden = false; }
+  var holdUntil = 0; // 剛把做法捲到開頭：先別被拉到最底
+  function atEnd() { var l = $("chat"); if (Date.now() < holdUntil) return; l.scrollTo({ top: l.scrollHeight, behavior: still.matches ? "auto" : "smooth" }); }
+  function put(node) { $("chat").appendChild(node); requestAnimationFrame(atEnd); return node; }
+  function act(name, ms) { // 演完就回到原本的樣子
+    if (!pet.live) return; clearTimeout(petTimer);
+    if (name === "celebrate") cheerAll();
+    if (window.Critters3D.STATES.indexOf(name) !== -1) { pet.live.set(name); if (ms) petTimer = setTimeout(function () { if (pet.live && !busy) pet.live.set($("say").value.trim() ? "listen" : "idle"); }, ms); } else pet.live.play(name);
+  }
+  function mine(text) { var b = el("div", "msg me step-in"); b.appendChild(el("p", null, text)); put(b); }
+  /** 小柴說一段話：先停一下像在想，再一句一句出來，嘴巴跟著動。mood 是說完後的表情。 */
+  function speak(text, opts) {
+    opts = opts || {};
+    speaking = speaking.then(async function () {
+      var b = el("div", "msg shiba"), p = el("p"), dots = el("span", "dots"); dots.appendChild(el("i")); dots.appendChild(el("i")); dots.appendChild(el("i")); b.setAttribute("aria-busy", "true"); b.appendChild(dots); put(b);
+      await wait(still.matches ? 0 : opts.quick ? 160 : 420);
+      dots.remove(); b.appendChild(p); b.removeAttribute("aria-busy");
+      var parts = String(text).split(/(?<=[，。？：])/), at = 0; act("talk");
+      parts.forEach(function (t) { var s = el("span", "bit", t); s.style.setProperty("--d", at + "ms"); at += still.matches ? 0 : 90 + t.length * 22; p.appendChild(s); });
+      atEnd(); await wait(Math.min(at, 2600));
+      if (opts.move) act(opts.move); act(opts.mood || "idle", opts.mood && opts.mood !== "idle" ? 4200 : 0);
+      if (opts.after) opts.after();
+    }).catch(function (e) { console.error(e); });
+    return speaking;
+  }
+  /** 輸入框上面的快速回答。每一項：[顯示文字, 按下去做什麼]。 */
+  function chips(list) {
+    var box = $("chips"); box.textContent = "";
+    (list || []).filter(function (x) { return modelReady || (x[1] !== pickFile && !/已經錄取|獎學金/.test(x[0])); }).forEach(function (x, i) { var b = button("chip step-in", x[0], function () { if (busy) return; touched(); holdUntil = 0; x[1](x[0]); }); b.style.setProperty("--i", i); box.appendChild(b); });
+    requestAnimationFrame(atEnd);
+  }
+  function touched() { if (pet.live) pet.live.touch(); }
+
+  var ASK = {
+    background: { text: "先認識你一下：念哪間學校、什麼系？平均成績大概多少？一次說完就好", chips: function () { return [["上傳成績單", pickFile], ["我已經錄取了", function (t) { mine(t); speak("恭喜你。把錄取通知傳上來，我直接照上面的學費和期限算", { move: "celebrate", mood: "happy" }); chips([["上傳錄取通知", pickFile], ["手邊沒有檔案", function (x) { mine(x); speak("沒關係，用你的成績也能算。" + ASK.background.text); chips(ASK.background.chips().slice(0, 1)); }]]); }], ["看例子", function () { $("say").value = "政大資管，平均 82，想讀資料科學"; $("say").focus(); act("listen"); }]]; } },
+    school: { text: "你念哪間學校？", chips: function () { return [["上傳成績單", pickFile]]; } },
+    department: { text: "是什麼系呢？", chips: function () { return [["上傳成績單", pickFile]]; } },
+    grade: { text: "平均成績大概多少？百分制或 GPA 都可以", chips: function () { return [["上傳成績單", pickFile]].concat([75, 80, 85].map(function (n) { return ["大約 " + n + " 分", function (t) { answer(t, { grade_percent: n }); }]; })); } },
+    scale: { text: "你們學校的 GPA 滿分是 4.3 還是 4.0？", chips: function () { return ["4.3", "4.0"].map(function (s) { return [s, function (t) { answer(t, { gpa_scale: s }); }]; }); } },
+    fields: { text: "想往哪個方向念？", chips: function () { return FIELDS.map(function (f) { return [f[0], function (t) { answer(t, { fields: [f[1]] }); }]; }); } },
+    family: { text: "接著看錢。家裡大概能支援多少？還沒談過也沒關係", money: true, chips: function () { return [["還沒跟家裡談", { family_wan: 0, family_open: true }], ["大概 100 萬", { family_wan: 100, family_open: true }], ["大概 150 萬", { family_wan: 150, family_open: true }], ["最多 150 萬", { family_wan: 150, family_open: false }], ["不靠家裡", { family_wan: 0, family_open: false }]].map(function (x) { return [x[0], function (t) { answer(t, x[1]); }]; }); } },
+    self: { text: "那你自己呢？現在有多少存款、每個月能存多少？", money: true, chips: function () { return [["還是學生，沒什麼存款", { own_wan: 0, saving_wan: 0 }], ["學生，存款 10 萬", { own_wan: 10, saving_wan: 0 }], ["在工作，存款 30 萬，每月存 1 萬", { own_wan: 30, saving_wan: 1 }], ["在工作，存款 60 萬，每月存 2 萬", { own_wan: 60, saving_wan: 2 }]].map(function (x) { return [x[0], function (t) { answer(t, x[1]); }]; }); } },
+    own: { text: "現在自己手上大概有多少存款？", money: true, chips: function () { return [0, 10, 30, 60].map(function (n) { return [n ? n + " 萬" : "還沒有存款", function (t) { answer(t, { own_wan: n }); }]; }); } },
+    saving: { text: "開學前，每個月大概能存多少？", money: true, chips: function () { return [["還沒有收入", 0], ["1 萬", 1], ["2 萬", 2], ["3 萬以上", 3]].map(function (x) { return [x[0], function (t) { answer(t, { saving_wan: x[1] }); }]; }); } },
+  };
+  /** 還缺什麼就問什麼；回傳要問的題目，都齊了回傳 null。 */
+  function missing() {
+    var d = draft;
+    if (!result) {
+      if (docs.some(function (x) { return x.kind === "school"; }) && !d.university && !d.department) return null; // 只有錄取通知：先算那一所
+      var grade = d.grade_percent !== undefined || d.gpa !== undefined;
+      if (!d.university && !d.department && !grade) return "background"; if (!d.university) return "school"; if (!d.department) return "department"; if (!grade) return "grade";
+      if (d.grade_percent === undefined && !d.gpa_scale) return "scale";
+      if (!(d.fields || []).length) { var guess = window.Departments.fieldsFor(window.Departments.tagsOf(d.department)); if (guess.length) { d.fields = guess; d.guessed = true; } else return "fields"; }
+      return null;
+    }
+    if (d.family_wan === undefined) return "family"; if (d.own_wan === undefined && d.saving_wan === undefined) return "self"; if (d.own_wan === undefined) return "own"; if (d.saving_wan === undefined) return "saving";
+    return null;
+  }
+  function askNow(lead, opts) {
+    asking = missing(); var q = ASK[asking]; if (!q) return false;
+    $("agree").hidden = false; $("agree-text").textContent = q.money ? "回答金額即表示同意用來試算" : "傳送即表示同意";
+    speak((lead ? lead + "。" : "") + q.text, Object.assign({ quick: true, after: function () { if ($("say") && matchMedia("(pointer: fine)").matches) $("say").focus({ preventScroll: true }); } }, opts)); chips(q.chips()); return true;
+  }
+  /** 點快速回答：內容已經確定，不用經過 AI。 */
+  function answer(text, facts) { holdUntil = 0; mine(text); chips([]); act("nod"); take({ intent: "facts", facts: facts, reply: "", mood: "calm" }); }
+
+  /** 學生打字送出。 */
+  async function hear(text) {
+    if (busy || !text) return;
+    if (text.length > 280) { $("say").value = ""; grow(); addDocs([{ text: text }]); return; } // 整封信貼進來：當成文件讀
+    touched(); holdUntil = 0; mine(text); chips([]); $("say").value = ""; grow(); busy = true; act("think"); $("send").disabled = true;
+    var out = null;
+    try { await ensurePlan(); out = await post("/api/listen", { plan_id: planId, text: text, asking: asking }); } catch (e) { busy = false; $("send").disabled = false; if (e.status === 404) { expired(); return; } speak("連線不太穩，剛剛那句我沒聽到，再傳一次好嗎", { mood: "worry" }); $("say").value = text; return; }
+    busy = false; $("send").disabled = false; take(out, text);
+  }
+  function expired() { speak("這份規劃放太久已經清掉了，我們重新開始", { mood: "worry" }); chips([["重新開始", start]]); }
+
+  /** 聽懂之後：有新資料就更新，有限制就重新找做法，有問題就去查。 */
+  function take(out, text) {
+    var f = out.facts || {}, had = result ? funds() : null, k = Object.keys(f), mood = out.mood === "calm" ? "idle" : out.mood === "think" ? "idle" : out.mood;
+    k.forEach(function (x) { if (x === "fields") { draft.fields = f.fields; draft.guessed = false; } else draft[x] = f[x]; });
+    if (f.grade_percent !== undefined) { delete draft.gpa; delete draft.gpa_scale; }
+    var lead = out.reply || (k.length ? "記下來了" : "");
+    if (!result) {
+      if (out.question && text) { later.push(text); lead = out.intent === "change" ? "好，等學校出來我就照這個調整" : "這題我先記著，等計畫出來就查給你"; }
+      if (!k.length && !lead) lead = "我還不太確定你的意思";
+      if (askNow(lead, { mood: mood })) return;
+      speak(lead + (draft.guessed ? "。依你的科系，先看" + draft.fields.map(fieldName).join("和") + "，之後想換再跟我說" : "") + "。我請貓頭鷹去翻學校資料", { quick: true }); sendBackground(); return;
+    }
+    if (k.length) {
+      if (["university", "department", "grade_percent", "gpa", "gpa_scale", "fields"].some(function (x) { return f[x] !== undefined; }) && known && (f.fields || f.grade_percent !== undefined || f.gpa !== undefined)) { speak(lead + "，我重新比對一次", { quick: true, mood: mood }); sendBackground(); return; }
+      if (f.ielts !== undefined) { speak(lead + "，我用這個成績再比對一次", { quick: true }); turn({ type: "adjust", path: "language", value: f.ielts }); return; }
+      if (askNow(lead, { mood: mood })) return;
+      speak(lead + (had === null ? "。錢的部分都有了，我請大家一起算" : "，我重新算一次"), { quick: true, mood: mood }); sendFunds(); return;
+    }
+    if (out.intent === "wish" && funds() !== null) { chips([]); mix({ loan: 0, save: 0, family: 0 }); wish = [wish, out.wish].filter(Boolean).join("，").slice(0, 100); speak(lead || "了解，我請大家照這個條件重新找", { quick: true, move: "nod" }); carry = null; before = null; tellPlan({ quiet: true }); return; }
+    if (out.intent === "school" && out.school) { var c = result.r.candidates.find(function (x) { return x.program_id === out.school; }); if (c) { pickSchool(c, lead); return; } }
+    if (out.intent === "paper") { openPaper(); return; } if (out.intent === "save") { keepIt(); return; } if (out.intent === "schools") { openSchools(); nextChips(); return; } if (out.intent === "costs") { openMoney(); nextChips(); return; }
+    if (out.intent === "dates") { var ds = allDates(chosen()); if (ds.length) { openDates(ds); nextChips(); return; } }
+    if (out.intent === "out") { speak(lead, { quick: true, mood: "idle", move: "shake" }); if (out.out === "field") chips(ASK.fields.chips()); else if (out.out === "school") chips([["看看現在有的學校", openSchools], ["回到我的計畫", function () { drop(target()); nextChips(); }]]); else nextChips(); return; }
+    if (out.intent === "chat" || !text) { speak(lead || "這句我沒有聽懂，換個說法再跟我說一次", { quick: true, mood: mood }); nextChips(); return; }
+    if (out.intent === "change" && lead) speak(lead, { quick: true, move: "nod" });
+    lookUp(text);
+  }
+  function fieldName(t) { var f = FIELDS.find(function (x) { return x[1] === t; }); return f ? f[0] : t; }
+
+  /** 問題交給會查資料的小柴（可以用工具查學校、獎學金、重新試算）。 */
+  function lookUp(text) {
+    act("read"); chips([]); var w = put(el("div", "msg shiba")), d = el("span", "dots"); d.appendChild(el("i")); d.appendChild(el("i")); d.appendChild(el("i")); w.appendChild(d);
+    var gone = function () { w.remove(); };
+    turn({ type: "message", text: text }, function (msgs) { gone(); msgs.filter(function (m) { return m.text; }).forEach(function (m) { speak(m.shrug ? "這個我還調整不了。可以換的有英國的城市、預算、入學時間和申請領域，直接跟我說就好" : plainly(m.text), { quick: true }); }); speaking.then(nextChips); });
+    (function tidy() { if (!w.isConnected) return; if (!busy) { gone(); return; } setTimeout(tidy, 200); })();
+  }
+
+  function sendBackground() {
+    var d = draft, only = !d.university && !d.department, list = docs.map(function (x) { return x.send; }); introduced = false;
+    turn(only ? { type: "background", docs: list } : { type: "background", university: d.university, department: d.department, grade: { scale: d.grade_percent !== undefined ? "100" : d.gpa_scale, number: d.grade_percent !== undefined ? d.grade_percent : d.gpa, percentage: null }, field_tags: d.fields, docs: list });
+  }
+  function sendFunds() {
+    mix({ loan: 0, save: 0, family: 0 }); wish = ""; carry = null; before = null;
+    turn({ type: "funds", own: draft.own_wan * 10000, family: draft.family_wan * 10000, saving: Math.min(100, draft.saving_wan) * 10000, family_open: draft.family_open !== false, budget: (result && result.r.budget_twd) || null });
+  }
+
+  /** 伺服器算完（或從抽屜改了東西）都會到這裡：小柴把新的結果說出來。 */
+  function showResult() {
+    var r = result.r, all = r.candidates || [], c = all.length ? target() : null; toChat(); $("restart").hidden = false; document.body.classList.add("has-plan"); showPet("shiba");
+    fromServer(); asking = null; $("agree").hidden = true;
+    if (reopen) { var next = reopen; reopen = null; setTimeout(function () { if (result) next(); }, 450); }
+    if (result.note) { speak(plainly(result.note), { quick: true }); result.note = null; nextChips(); return; }
+    if (!c) { speak(r.only_letters && !all.length ? "這封來信拿掉了。跟我說你的學校、科系和成績，我改幫你找課程" : all.length ? "這些課程的學費學校都還沒公布，先換個方向或條件看看" : "照現在的條件找不到課程，放寬一點試試", { mood: "worry" }); chips([["調整條件", openFilters], ["換個方向", function () { draft.fields = []; speak(ASK.fields.text, { quick: true }); chips(ASK.fields.chips()); }]]); return; }
+    // 換了地區、領域或入學時間：從新條件裡最適合的重新看起，不停在原本那所
+    var asked = r.asked_for || {}, sig = JSON.stringify([asked.city, asked.fields, r.intake]), moved = told.sig !== undefined && told.sig !== sig; told.sig = sig;
+    if (moved) { focus = null; carry = null; before = null; c = target() || c; }
+    focus = c.program_id;
+    if (draft.ielts !== undefined && !(known || {}).language) { var v = draft.ielts; delete draft.ielts; turn({ type: "adjust", path: "language", value: v }); return; }
+    if (funds() === null) { introduce(c); return; }
+    var key = [result.revision, focus, wish].join("|"); if (told.key === key) { nextChips(); return; } told.key = key; if (moved) { mix({ loan: 0, save: 0, family: 0 }); tellMoved(asked); } tellPlan({});
+  }
+  /** 伺服器記得的資料帶回對話（重新整理、從抽屜改過之後）。 */
+  function fromServer() {
+    var k = known || {}, f = result.r.funds; if (k.university) draft.university = k.university; if (k.department) draft.department = k.department; if (k.field_tags) draft.fields = k.field_tags;
+    if (k.scale === "100") draft.grade_percent = k.number; else if (k.number) { draft.gpa = k.number; draft.gpa_scale = k.scale; }
+    if (f && typeof f.own_twd === "number") { draft.own_wan = Math.round(f.own_twd / 10000); draft.family_wan = Math.round((f.family_twd || 0) / 10000); draft.saving_wan = Math.round((f.saving_twd || 0) / 10000); draft.family_open = f.family_open !== false; }
+  }
+
+  /** 換條件之後：先說找到幾個，再列出來；地區內太少時講清楚。 */
+  function tellMoved(asked) {
+    var all = fits(result.r), near = all.filter(function (c) { return !c.outside; }), names = (asked.city_names || []), place = names.length ? (names.length > 2 ? "這個地區" : names.join("和")) : "", some = result.r.candidates.some(function (c) { return c.outside; });
+    var row = chosen().filter(function (y) { return money(y).total && !y.language_class && (!place || !some || !y.outside); });
+    if (place && !near.length) { speak(place + "目前沒有符合你條件的課程，我先列其他地方的給你參考", { mood: "worry", quick: true }); return; }
+    speak((place || "新條件") + "有 " + near.length + " 個課程符合" + (place && some ? "，比較少，其他地區的我放在選校清單後面" : ""), { quick: true, mood: "happy" });
+    speaking = speaking.then(function () { schoolRow(row); });
+  }
+  function schoolRow(list) { var row = el("div", "msg wide schools step-in"); list.forEach(function (y) { row.appendChild(schoolButton(y)); }); if (list.length) put(row); }
+
+  /** 第一個成果：學校和一年費用先出來，再問錢。 */
+  function introduce(c) {
+    var set = chosen().filter(function (y) { return money(y).total && !y.language_class; }), n = fits(result.r).length || result.r.candidates.length;
+    if (!introduced) {
+      introduced = true; var offer = result.r.candidates.filter(admitted)[0], totals = set.map(function (y) { return money(y).total; });
+      if (offer) speak("看到了，" + offer.school_name_zh + "的" + title(offer.program_name_zh) + "，一年大約 " + wan(money(offer).total - award(money(offer))), { move: "celebrate", mood: "happy" });
+      else speak("找到 " + n + " 個你可以申請的課程。" + (set.length > 1 ? "先看這 " + set.length + " 所，" : "") + "一年大約要準備 " + span(totals), { mood: "happy" });
+      speaking = speaking.then(function () { schoolRow(offer ? [offer] : set); });
+    }
+    speaking.then(function () { askNow(""); });
+  }
+
+  /** 計畫：一張會更新的卡片，加上五個 agent 找到的做法。 */
+  function tellPlan(opts) {
+    var c = target(); if (!c) return; focus = c.program_id; var m = mix(); if (admitted(c)) delete m.intake;
+    var p = planFor(c, funds(), m), open = (result.r.funds || {}).family_open !== false, more = Math.max(0, Math.ceil((p.gap - 5000) / 10000));
+    if (!opts.quiet) speak(p.state === "done" && !more ? "算好了，以你目前的資金，去" + c.school_name_zh + "可以讀到畢業" : "先看現在的狀況。去" + c.school_name_zh + "一共要準備 " + wan(p.net) + (more ? "，目前還差 " + more + " 萬" : ""), { quick: true, move: p.state === "done" ? "celebrate" : null, mood: p.state === "done" ? "happy" : open ? "idle" : "worry" });
+    speaking = speaking.then(function () { drop(c); if (opts.ways !== false) return ways(c); });
+    speaking.then(function () { nextChips(); });
+  }
+  /** 計畫卡只有一張：有變化就移到最新的位置。 */
+  function drop(c) {
+    if (cardNode) cardNode.remove(); cardNode = el("section", "msg wide plan step-in"); var re = planView(cardNode, c, false); repaintCard = function () { if (cardNode && cardNode.isConnected) re(); }; put(cardNode);
+  }
+  async function ways(c) {
+    Array.prototype.forEach.call(document.querySelectorAll(".crew"), function (n) { n.classList.add("old"); n.querySelectorAll("button").forEach(function (b) { b.disabled = true; }); });
+    act("count"); var box = put(crewBox(c, mix())); box.classList.add("msg", "wide");
+    await new Promise(function (go) { box.over = go; if (box.ready) go(); });
+    team(null); var good = box.run.out && box.run.out.proposals.some(function (p) { return p.state === "done" || p.state === "thin" || p.state === "family"; });
+    act(box.run.failed ? "worry" : good ? "happy" : "worry", 3600); if (!box.run.failed) act(good ? "hop" : "nod");
+    holdUntil = Date.now() + 2200; setTimeout(function () { box.scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" }); }, 60);
+    if (later.length) { var q = later.shift(); setTimeout(function () { speak("對了，你剛剛提到「" + q + "」", { quick: true, after: function () { lookUp(q); } }); }, 2400); }
+  }
+  function pickSchool(c, lead) {
+    if (!money(c).total || c.language_class) { openSchool(c); nextChips(); return; }
+    focus = c.program_id; carry = null; before = null; told.key = [result.revision, focus, wish].join("|");
+    if (funds() === null) { openSchool(c); askNow(""); return; }
+    mix({ loan: 0, save: 0, family: 0 }); speak(lead || "好，改看" + c.school_name_zh, { quick: true }); tellPlan({});
+  }
+  async function keepIt() {
+    if (saved) { speak("已經儲存好了，關掉再回來也找得到", { quick: true }); nextChips(); return; }
+    try { var out = await post("/api/save", { plan_id: planId }); saved = true; mix(mix()); remembered(planId); speak("存好了，會留在這台電腦到 " + day(out.expires_at) + "，想刪除隨時可以在烏龜那裡刪", { quick: true, move: "bow", mood: "happy" }); } catch (e) { speak("剛剛沒有存成功，再試一次好嗎", { mood: "worry" }); }
+    nextChips();
+  }
+  /** 有計畫之後，下一步可以做什麼。 */
+  function nextChips() {
+    if (!result) return; if (missing()) { askNow(""); return; }
+    var say = function (t) { return [t, function (x) { mine(x); if (/[？?]/.test(x)) lookUp(x); else { act("nod"); take({ intent: "wish", facts: {}, wish: x, reply: "", mood: "calm" }); } }]; }, f = result.r.funds || {}, l = [["給家裡看的一頁", function () { openPaper(); }]];
+    if (!/貸款/.test(wish)) l.push(say("我不想貸款"), say("貸款最多 50 萬")); if (f.saving_twd && !/延後/.test(wish)) l.push(say("不想延後入學"));
+    if (wish) l.push(["清除條件", function (t) { mine(t); wish = ""; carry = null; before = null; mix({ loan: 0, save: 0, family: 0 }); chips([]); speak("好，條件都拿掉，重新找一次", { quick: true }); tellPlan({ quiet: true }); }]);
+    l.push(["換一所學校", openSchools]); if (!(known || {}).language) l.push(["補雅思成績", openLanguage]); l.push(say("有哪些獎學金可以申請？")); if (!saved) l.push(["儲存計畫", keepIt]); chips(l);
+  }
+
+  // ---------- 文件：直接丟進對話 ----------
+  function pickFile() { $("file").click(); }
+  function addDocs(list) {
+    touched(); toChat(); chips([]); var group = [], asked = false;
+    readFiles(list, function (x) {
+      if (group.indexOf(x) === -1) { if (x.state !== "reading") return; group.push(x); x.node = put(el("div", "msg me file step-in")); }
+      x.node.textContent = ""; x.node.classList.toggle("failed", x.state === "failed"); x.node.appendChild(el("b", null, x.title)); x.node.appendChild(el("small", null, x.note));
+      if (x.state === "reading") act("read");
+      if (asked || group.some(function (y) { return y.state === "reading"; })) return; asked = true; nextDoc(group.slice());
     });
+  }
+  /** 一份一份確認：讀到什麼說什麼，學生點頭才採用。 */
+  function nextDoc(list) {
+    var x = list.shift(); if (!x) { useDocs(); return; }
+    if (x.state === "failed") { speak(x.title + "讀不出來，" + x.note + "。換個檔案，或直接打字跟我說", { mood: "worry" }); if (list.length) nextDoc(list); else speaking.then(function () { if (docs.length) useDocs(); else if (!askNow("")) nextChips(); }); return; }
+    var go = function () { docs.push({ kind: x.doc.kind, send: { doc_id: x.doc.id, program_id: x.program_id, values: x.values || valuesOf(x.doc) } }); fill(x); nextDoc(list); }, off = function () { discard(x); x.node.classList.add("failed"); nextDoc(list); };
+    if (x.doc.kind === "school") { speak("收到學校來信，裡面的學費和期限很重要，請你核對一下", { quick: true }); speaking.then(function () { confirmLetter(x, go, off); }); chips([["核對來信內容", function () { confirmLetter(x, go, off); }], ["不用這封", off]]); return; }
+    speak((x.doc.kind === "transcript" ? "成績單讀好了：" : "語言成績讀好了：") + x.note + "。這樣對嗎？", { quick: true, move: "nod" });
+    chips([["對，用這個", function (t) { mine(t); go(); }], ["我要修改", function () { confirmLetter(x, go, off); }], ["不用這份", off]]);
+  }
+  function fill(x) {
+    var v = x.values || valuesOf(x.doc); if (x.doc.kind !== "transcript") return;
+    if (v.university) draft.university = v.university; if (v.department) draft.department = v.department;
+    if (v.percentage_avg) { draft.grade_percent = Number(v.percentage_avg); delete draft.gpa; } else if (v.gpa) { draft.gpa = Number(v.gpa); draft.gpa_scale = v.gpa_scale || draft.gpa_scale; delete draft.grade_percent; }
+  }
+  function useDocs() {
+    if (result) { if (!docs.length) { nextChips(); return; } var list = docs.map(function (x) { return x.send; }); docs = []; introduced = false; told = {}; focus = null; speak("我用新文件重新算一次", { quick: true }); turn({ type: "document", docs: list }); return; }
+    if (askNow(docs.length ? "收好了" : "")) return; if (!docs.length) return;
+    speak("資料齊了，我請貓頭鷹去翻學校資料", { quick: true }); sendBackground();
+  }
+
+  // ---------- 四隻夥伴：平常在旁邊，輪到誰做事誰就動起來；點牠們看細節 ----------
+  var mates = {};
+  [["B", openSchools], ["C", openMoney], ["D", openPay], ["E", openCare]].forEach(function (d) {
+    var c = CREW[d[0]], b = button("mate", "", function () { var x = mates[d[0]]; if (x.live) x.live.play("hello"); if (result) d[1](); else if (d[0] === "E") openPrivacy(); else speak({ B: "貓頭鷹負責查學校，知道你的成績後就會開工", C: "松鼠負責算錢，等等會把每一筆都列給你看", D: "信鴿負責付款，什麼時候付、怎麼匯都問牠" }[d[0]], { quick: true }); }), f = face(c.kind); b.appendChild(f); b.appendChild(el("span", null, c.open)); b.dataset.agent = d[0]; $("dock").appendChild(b); mates[d[0]] = { node: b, live: null, face: f };
+  });
+  /** 換成會動的：頁面穩定後一隻一隻來，平常各自有小習慣。 */
+  function wakeMates() {
+    if (!window.Critters3D) return; var list = Object.keys(mates);
+    (function next(n) { var x = mates[list[n]]; if (!x) return; setTimeout(function () { if (!x.live) { var k = CREW[list[n]].kind; x.live = window.Critters3D.mount(x.face, k, { size: 80, yaw: k === "squirrel" ? -.3 : k === "pigeon" ? -.22 : .2, alive: true }); if (x.live) x.live.play("hello", 120); } next(n + 1); }, 260); })(0);
+  }
+  /** 輪到誰，誰就做自己的工作；其他的看著牠。 */
+  function team(agent) {
+    var order = Object.keys(mates), at = order.indexOf(agent);
+    order.forEach(function (k, n) { var x = mates[k], on = k === agent; x.node.classList.toggle("on", on); if (!x.live) return; x.live.set(on ? "work" : "idle"); x.live.turn(at === -1 || on ? null : at > n ? .45 : -.45, 0); });
+    if (pet.live && at !== -1) pet.live.turn(at < 2 ? -.4 : .4, -.05); else if (pet.live) pet.live.turn(null, 0);
+  }
+  /** 好消息：大家跟著開心，一隻接一隻。 */
+  function cheerAll() { Object.keys(mates).forEach(function (k, n) { var x = mates[k]; if (!x.live) return; setTimeout(function () { x.live.set("happy"); setTimeout(function () { if (!x.node.classList.contains("on")) x.live.set("idle"); }, 2600); }, 140 + n * 110); }); }
+
+  /** 算學校的時候：夥伴依序動一下。 */
+  function startRelay() {
+    var order = ["B", "C", "D", "E"], now = -1; act("think");
+    function show(a) { var n = order.indexOf(a); if (n > now) { now = n; team(a); } }
+    show("B");
+    return { to: show, finish: async function (ran, live) { if (!still.matches) { var rest = order.filter(function (a) { return ran.indexOf(a) !== -1 && order.indexOf(a) > now; }); await wait(320); for (var k = 0; k < rest.length; k++) { if (!live()) break; show(rest[k]); await wait(320); } } team(null); } };
+  }
+
+  // ---------- 輸入框 ----------
+  function grow() { var t = $("say"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; }
+  $("say").addEventListener("input", function () { grow(); touched(); if (!busy && pet.live) pet.live.set(this.value.trim() ? "listen" : "idle"); });
+  $("say").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); hear(this.value.trim()); } }); // 注音選字按 Enter 不會送出
+  $("composer").addEventListener("submit", function (e) { e.preventDefault(); hear($("say").value.trim()); });
+  $("attach").addEventListener("click", pickFile); $("agree-link").addEventListener("click", openPrivacy);
+  $("file").addEventListener("change", function () { var l = Array.prototype.slice.call(this.files, 0, 4); this.value = ""; if (l.length) addDocs(l); });
+  var dragging = 0;
+  document.addEventListener("dragenter", function (e) { if (!modelReady || $("chat").hidden || !e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, "Files") === -1) return; dragging++; document.body.classList.add("dropping"); act("want"); });
+  document.addEventListener("dragover", function (e) { if (document.body.classList.contains("dropping")) e.preventDefault(); });
+  document.addEventListener("dragleave", function () { if (dragging && !--dragging) { document.body.classList.remove("dropping"); act("idle"); } });
+  document.addEventListener("drop", function (e) { if (!document.body.classList.contains("dropping")) return; e.preventDefault(); dragging = 0; document.body.classList.remove("dropping"); act("hop"); var l = Array.prototype.slice.call(e.dataTransfer.files, 0, 4); if (l.length) addDocs(l); });
+  // 摸摸頭：在牠身上來回滑會瞇眼；點一下會反應
+  var strokes = 0, strokeAt = 0;
+  $("pet").addEventListener("pointermove", function (e) { var n = Date.now(); if (n - strokeAt > 400) strokes = 0; strokeAt = n; strokes += Math.abs(e.movementX) + Math.abs(e.movementY); if (strokes > 260 && !busy) { strokes = 0; act("enjoy", 1600); } });
+  $("pet").addEventListener("pointerdown", function () { if (!pet.live || busy) return; touched(); act(["hop", "wave", "coin", "twitch"][Math.floor(Math.random() * 4)]); });
+
+  function greet() {
+    toChat(); showPet("shiba"); act("wave"); asking = "background"; $("agree").hidden = false; $("agree-text").textContent = "傳送即表示同意";
+    speak("嗨，我是小柴。想去英國念碩士，錢要從哪裡來，我陪你一步一步算清楚", { quick: true }); askNow("");
+    if (remembered()) { var old = remembered(); speaking.then(function () { if (result || !$("chips").firstChild) return; $("chips").insertBefore(button("chip on", "繼續上次的規劃", function () { resume(old); }), $("chips").firstChild); }); }
   }
 
   // ---------- 啟動 ----------
@@ -1151,12 +1254,13 @@
     });
   });
   (async function boot() {
-    if (here()) { showPet("shiba", "idle", "perch"); resume(here(), true); } else start();
+    toChat(); showPet("shiba");
     try {
       var out = await fetch("/api/options").then(function (x) { return x.json(); });
+      modelReady = out.model_available; $("attach").hidden = !modelReady; // AI 連不上時不放上傳
       schools = out.universities || []; schools.forEach(function (n) { var o = el("option"); o.value = n; $("schools").appendChild(o); });
-      if (modelReady !== out.model_available) { modelReady = out.model_available; if (!modelReady && !result && !busy && !$("scene").querySelector(".home input[value]")) home(); } // AI 連不上時不放上傳
     } catch (e) { /* 沒有學校名單也能自己打 */ }
+    if (here()) resume(here(), true); else start();
   })();
-  if (window.Critters3D) setTimeout(window.Critters3D.warm, 900);
+  if (window.Critters3D) setTimeout(function () { window.Critters3D.warm(); setTimeout(wakeMates, 500); }, 900);
 })();
