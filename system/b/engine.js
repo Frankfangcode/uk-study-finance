@@ -31,6 +31,7 @@ function loadData(overrides) {
     programs: readJson("programs.json", []),
     gradeTiers: readJson("grade_tiers.json", []),
     scholarships: readJson("scholarships.json", []),
+    schoolMoney: readJson("school_money.json", []),
     costParams: readJson("cost_params.json", {}),
     universities: readJson("tw_universities.json", []),
   };
@@ -238,6 +239,20 @@ function visaFunds(program, cost, data) {
   return { tuition_gbp: it.tuition.amount, living_monthly_gbp: it.living.monthly, living_months: months, total_gbp: it.tuition.amount + it.living.monthly * months, hold_days: rule.hold_days, apply_within_days: rule.apply_within_days, taiwan_note: rule.taiwan_note, source_url: rule.source_url, updated_at: rule.updated_at };
 }
 
+/** 按學費比例給的獎學金換成這個課程的英鎊；只寫「最高幾成」、沒寫最低的，金額當作不知道。 */
+function inPounds(a, program) {
+  const t = (program.tuition || {}).amount; if (!a || (a.amount === null && a.max)) return null; if (!a.max_pct) return a;
+  return a.pct && t ? { amount: Math.round(t * a.pct / 100), max: Math.round(t * a.max_pct / 100), currency: "GBP" } : null;
+}
+/** 下一個還沒過的截止日。 */
+function nextRound(s, today) { const x = (s.rounds || []).find(function (y) { return !today || daysBetween(today, y.closes) >= 0; }); return x ? x.closes : null; }
+/** 學校的付款規定（訂金、退費、分期）。查到的是往年的就標 last_year，畫面只能說「去年可以」。 */
+function payRules(program, data, intake) {
+  const x = (data.schoolMoney || []).find(function (s) { return s.school_id === program.school_id; }); if (!x) return null;
+  const year = Number(String(intake || program.intake || "2027").slice(0, 4)), mark = function (o) { return o ? Object.assign({}, o, { last_year: !!(o.entry_year && Number(o.entry_year) < year) }) : null; };
+  return { deposit: mark(x.deposit), instalments: mark(x.instalments), coverage: x.coverage || null, tips: x.tips || [], checked_at: x.checked_at };
+}
+
 /** match_scholarships：規則比對學位、國籍、身分、工作時數、入學許可時點、無條件錄取。 */
 function matchScholarships(projection, program, data, today) {
   const academic = projection.academic || {};
@@ -246,6 +261,7 @@ function matchScholarships(projection, program, data, today) {
   return (data.scholarships || []).filter(function (s) {
     if (s.school_id && s.school_id !== program.school_id) return false;
     if (s.program_ids && s.program_ids.length && s.program_ids.indexOf(program.program_id) === -1) return false;
+    if ((s.exclude_program_ids || []).indexOf(program.program_id) !== -1) return false;
     return true;
   }).map(function (s) {
     const reasons = [];
@@ -263,16 +279,24 @@ function matchScholarships(projection, program, data, today) {
     }
     if (rule.requires_graduated && !academic.graduation_date) pend("需已取得學士學位");
     if (rule.requires_unconditional_offer) pend("需取得無條件錄取（unconditional offer）");
+    // 有成績門檻的：確定沒到就不符合；看不出來（例如只有 GPA）標 unsure，自動減免先不算進錢裡
+    let unsure = false;
+    if (s.min_class) { const g = convertGrade(academic, program.school_id, s.min_class, data); if (g.meets === false) fail("成績要達 " + s.min_class + " 等級（這所學校是 " + g.threshold + (g.gpa_rule ? "" : " 分") + "）"); else if (g.status !== "ok" && g.status !== "gpa_min_met") unsure = g.status === "need_percentage" ? "要有百分制平均才看得出來" : "看不出你的成績算不算達到"; }
+    if (s.min_pct) { const u = normalizeUniversity(academic.university, data.universities), need = u && /^國立/.test(u.name_zh) ? s.min_pct.national : s.min_pct.other; if (academic.percentage_avg === null || academic.percentage_avg === undefined) unsure = "要有百分制平均才看得出來"; else if (academic.percentage_avg < need) fail("平均要 " + need + " 分以上"); }
     if (rule.conditions_note) pend(rule.conditions_note);
     if (rule.special_status_only) pend("限特殊身分類別，需要你另外同意提供身分資料才能判定");
     if (s.closed && s.closed.text) fail("今年的申請已截止（" + s.closed.text + "）", s.closed.next_round || "下一輪開放後");
+    else if ((s.rounds || []).length && today && s.rounds.every(function (x) { return daysBetween(today, x.closes) < 0; })) fail("這一年度的申請都已截止", "下一年度公布後");
     else if (s.deadline && today && daysBetween(today, s.deadline) < 0) fail("今年的申請已截止（" + s.deadline + "）", "下一年度簡章公布後");
+    const old = !!(s.entry_year && intakeYear && Number(s.entry_year) < intakeYear); // 查到的是往年的規定：只能當參考，不能算進錢裡
+    if (old) pend("這是 " + s.entry_year + " 年入學的規定，" + intakeYear + " 年還沒公布");
     if (s.intake_years && intakeYear && s.intake_years.indexOf(intakeYear) === -1) fail("這個年度的獎學金適用 " + s.intake_years.join("、") + " 年入學，你預計 " + intakeYear + " 年入學", "對應年度的簡章");
     return {
-      id: s.id, name: s.name, provider: s.provider || null, verdict: verdict,
+      id: s.id, name: s.name, provider: s.provider || null, verdict: verdict, max_pct: (s.amount || {}).max_pct || null, max_gbp: (s.amount || {}).max || null,
       verdict_label: verdict === "eligible" ? "可能符合" : verdict === "pending" ? "待確認" : "不符合",
-      reasons: reasons, amount: s.amount || null, deadline: s.deadline || null, counts_as_funds: false,
-      auto: /no separate application|no application required|automatically/i.test(s.note || ""), // 官網寫明不用另外申請
+      reasons: reasons, amount: inPounds(s.amount, program), deadline: s.deadline || nextRound(s, today), counts_as_funds: false,
+      school: !!s.school_id, last_year: old, unsure: unsure, rounds: s.rounds || [], needs_offer: s.needs_offer, need_zh: s.need_zh || "", min_class: s.min_class || null, places: s.places || null, stack_with: s.stack_with || [], trigger: s.trigger || null,
+      auto: s.how ? s.how === "auto" : /no separate application|no application required|automatically/i.test(s.note || ""), // 官網寫明不用另外申請
       source_url: s.source_url, updated_at: s.updated_at,
     };
   });
@@ -350,6 +374,7 @@ module.exports = {
   budgetCheck: budgetCheck,
   matchScholarships: matchScholarships,
   timeline: timeline,
+  payRules: payRules,
   checkSources: checkSources,
   toCostJson: toCostJson,
 };

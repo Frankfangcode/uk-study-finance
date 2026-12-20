@@ -1,58 +1,1020 @@
 [
  {
+  "id": "exeter-excellence-pgt-2027",
+  "school_id": "exeter",
+  "name": "Exeter 卓越碩士獎學金（2027/28）",
+  "provider": "Exeter Excellence Scholarship (PGT) 2027/28",
+  "amount": {
+   "amount": 15000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 150,
+  "rounds": [
+   {
+    "opens": "2026-09-28",
+    "closes": "2027-01-28",
+    "result_by": "2027-02-25"
+   },
+   {
+    "opens": "2027-02-01",
+    "closes": "2027-04-29",
+    "result_by": "2027-05-27"
+   },
+   {
+    "opens": "2027-05-04",
+    "closes": "2027-06-17",
+    "result_by": "2027-07-15"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "看學業成績（要達 2:1 等級）和 300 字以內的申請短文"
+  },
+  "deadline": null,
+  "source_url": "https://www.exeter.ac.uk/v8media/universityofexeter/funding/documents/Important-Information-TsCs-Exeter-Excellence-PGT-2027_28.pdf",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "£15,000 first-year International Postgraduate taught tuition fees discount.",
+   "eligibility": "already hold an offer (conditional or unconditional) to study an eligible Postgraduate taught (Masters) programme",
+   "how": "To apply, you must complete and submit an online application form, via the Funding Database entry,",
+   "deadline": "Round One - for September 2027 entry Opens: Monday 28 September 2026 Closes: Thursday 28 January 2027",
+   "stack": "You cannot normally receive more than one scholarship (tuition fee discount) from the University of Exeter."
+  },
+  "min_class": "2:1"
+ },
+ {
   "id": "exeter-taiwan-pgt-2027",
   "school_id": "exeter",
-  "name": "Exeter 台灣學生碩士獎學金（2027 年 9 月入學）",
-  "provider": "University of Exeter",
+  "name": "Exeter 台灣學生碩士獎學金（2027/28）",
+  "provider": "University of Exeter Postgraduate Taught Scholarship 2027/28 for Taiwan",
   "amount": {
    "amount": 5000,
    "currency": "GBP"
   },
-  "eligibility": {},
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "eligibility": {
+   "conditions_note": "台灣護照、自費，付訂金並入學"
+  },
   "deadline": null,
-  "note": "no separate application is required; the scholarship is automatically applied to eligible student offers；a limited number of programmes may be excluded",
-  "source_url": "https://www.exeter.ac.uk/international-students/taiwan/",
-  "updated_at": "2026-12-18"
+  "note": "和卓越獎學金只能擇一",
+  "source_url": "https://www.exeter.ac.uk/study/funding/award/?id=5973",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The University of Exeter is offering scholarships worth £5,000 to international students from Taiwan enrolling on an eligible Postgraduate Taught programme",
+   "eligibility": "are a citizen/passport holder of Taiwan and therefore classed as an International student for fees purposes;",
+   "how": "This scholarship will be allocated automatically to eligible applicants applying for entry in the 2027/28 academic year.",
+   "deadline": "The University will continue to allocate these awards to eligible applicants for September 2027 entry until the deadline shown below.",
+   "stack": "This award cannot be combined with any other University of Exeter scholarship."
+  }
  },
  {
-  "id": "lancaster-regional-2027",
-  "school_id": "lancaster",
-  "name": "Lancaster 國際區域碩士獎學金（2027 入學）",
-  "provider": "Lancaster University",
+  "id": "leeds-excellence-2027",
+  "school_id": "leeds",
+  "name": "Leeds 國際卓越碩士獎學金（2027）",
+  "provider": "Masters International Excellence Scholarship 2027",
+  "amount": {
+   "amount": 3000,
+   "currency": "GBP",
+   "max": 16000
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-02-28",
+    "result_by": "2027-04-02"
+   },
+   {
+    "opens": null,
+    "closes": "2027-05-16",
+    "result_by": "2027-06-11"
+   }
+  ],
+  "stack_with": [
+   "leeds-regional-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "成績達 2:1 等級，寫 100 字申請動機；分 3 千、6 千、1 萬 6 千英鎊三種"
+  },
+  "deadline": null,
+  "source_url": "https://www.leeds.ac.uk/scholarship/12/masters-international-excellence-scholarships-2027",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "We offer a substantial number of scholarships worth £3,000, £6,000 or £16,000 to support eligible international students.",
+   "eligibility": "have a conditional or unconditional offer for an eligible full-time taught Masters course starting in September 2027",
+   "how": "To be considered for this scholarship, you will need to complete an application form by the stated deadline.",
+   "deadline": "You will be notified if your scholarship application has been successful by 2 April 2027.",
+   "stack": "This scholarship can be combined with our Masters International Regional Scholarship or external funding as long as this does not exceed 100% of your tuition fees."
+  },
+  "min_class": "2:1"
+ },
+ {
+  "id": "leeds-regional-2027",
+  "school_id": "leeds",
+  "name": "Leeds 國際區域碩士獎學金（2027）",
+  "provider": "Masters International Regional Scholarship 2027",
+  "amount": {
+   "amount": 6000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "leeds-excellence-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "台灣護照、自費或部分資助"
+  },
+  "deadline": null,
+  "source_url": "https://www.leeds.ac.uk/scholarship/14/masters-international-regional-scholarships",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "An automatic £6,000 fee reduction scholarship is available for international Masters students from an eligible country or region.",
+   "eligibility": "Be a passport holder from one of the following countries/regions: Egypt, India, Japan, Mexico, Peru, South Korea, Taiwan, Thailand, Turkey, United States of America or Vietnam.",
+   "how": "You do not need to apply for the scholarship. If you meet the eligibility and award criteria, you will automatically receive the scholarship.",
+   "deadline": "When you are offered a place on one of our courses, you will be notified of your scholarship award shortly after you receive a course offer.",
+   "stack": "This scholarship can be combined with our Masters International Excellence Scholarship or external funding as long as this does not exceed 100% of your tuition fees."
+  }
+ },
+ {
+  "id": "glasgow-leadership-2027",
+  "school_id": "glasgow",
+  "name": "Glasgow 全球領導獎學金（2027/28）",
+  "provider": "Global Leadership Scholarship 2027/28",
   "amount": {
    "amount": 10000,
    "currency": "GBP"
   },
-  "intake_years": [
-   2027
-  ],
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 350,
   "eligibility": {
-   "degrees": [
-    "master"
-   ],
-   "conditions_note": "需要大學平均達 1st 或 2:1 等級、接受 2027 入學 offer、全日制在校課程；外部補助達學費一半以上就不能領"
+   "conditions_note": "成績要達英國一等榮譽等級；滾動審核，名額滿就停"
   },
   "deadline": null,
-  "note": "There is no separate application process；cannot be combined with any other scholarships awarded by Lancaster University",
+  "note": "截止日學校預計 8 月底前公布，越早申請越好",
+  "source_url": "https://www.gla.ac.uk/scholarships/globalleadershipscholarship/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Value £10,000 Tuition Fee Waiver How to apply This Scholarship is now open.",
+   "eligibility": "demonstrate academic excellence and achieve grades equivalent to UK 1st Class Honours",
+   "how": "Click on the Apply button to register on the Scholarship Portal and then submit your application.",
+   "deadline": "Closing date will be confirmed in due course, usually in late August.",
+   "stack": "UofG discounts and scholarships cannot be combined with one another or any external partnership discounts (with the exception of Alumni Discount)."
+  },
+  "need_zh": "成績要達英國一等榮譽等級",
+  "min_class": "2:1"
+ },
+ {
+  "id": "edinburgh-business-2026",
+  "school_id": "edinburgh",
+  "name": "Edinburgh 商學院獎學金（2026/27）",
+  "provider": "Business School Dean's Excellence Scholarship (2026/27 terms)",
+  "amount": null,
+  "entry_year": 2026,
+  "how": "apply",
+  "needs_offer": true,
+  "eligibility": {
+   "conditions_note": "只限商學院課程"
+  },
+  "deadline": null,
+  "source_url": "https://www.business-school.ed.ac.uk/msc/business-analytics/scholarships-funding/school",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Several awards to the value of £7,500 and a small number of awards of £10,000",
+   "eligibility": "programme is based on merit and is available to applicants holding an offer for a taught Masters commencing in September 2026 at the Business School.",
+   "how": "applications are expected to open in March 2027",
+   "deadline": "the application deadlines for these awards have now lapsed."
+  },
+  "program_ids": [
+   "none"
+  ]
+ },
+ {
+  "id": "manchester-futures-tw-2027",
+  "school_id": "manchester",
+  "name": "Manchester 全球未來獎學金，台灣碩士（2027）",
+  "provider": "Global Futures Scholarship 2027 (Taiwan, master's)",
+  "amount": {
+   "amount": 12000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-05-04",
+    "result_by": "2027-06-01"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "在台灣居住滿三年、學士在台灣完成；截止前要達到英文條件，2027/7/30 前取得無條件錄取"
+  },
+  "deadline": null,
+  "source_url": "https://documents.manchester.ac.uk/display.aspx?DocID=79918",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Award Value: £12,000 for high performing students from Taiwan.",
+   "eligibility": "Applicants will only be considered for these awards if they are a permanent resident in Taiwan.",
+   "how": "Applicants must apply for the scholarship via an online form by 4 May 2027 and will be considered based on academic merit",
+   "deadline": "We will notify all successful applicants by 1 June 2027.",
+   "stack": "The scholarship cannot be used in conjunction with any other internal full tuition awards"
+  }
+ },
+ {
+  "id": "lancaster-regional-2027",
+  "school_id": "lancaster",
+  "name": "Lancaster 國際區域碩士獎學金（2027）",
+  "provider": "Postgraduate International Regional Scholarship",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "eligibility": {
+   "conditions_note": "大學平均達 2:1 以上、台灣國籍或永久住址；外部補助達學費一半就不能領"
+  },
+  "deadline": null,
+  "note": "能不能和提早接受、校長獎學金一起拿，學校兩個頁面寫法相反，這裡照不能一起拿算",
   "source_url": "https://www.lancaster.ac.uk/study/fees-and-funding/scholarships-and-bursaries/postgraduate-international-regional-scholarship/",
-  "updated_at": "2026-12-18"
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The award will be worth £10,000 and will be awarded as a tuition fee reduction.",
+   "eligibility": "have an average grade to date at a 1st, or 2:1 level in your undergraduate studies",
+   "how": "There is no separate application process for this scholarship. Eligible students will be identified automatically through their application.",
+   "deadline": "The scholarship will be awarded when you meet the conditions of your offer, or when you accept your unconditional offer.",
+   "stack": "it cannot be combined with any other scholarships awarded by Lancaster University."
+  },
+  "min_class": "2:1"
+ },
+ {
+  "id": "lancaster-early-2027",
+  "school_id": "lancaster",
+  "name": "Lancaster 提早接受錄取獎學金（2027）",
+  "provider": "Postgraduate International Early Acceptance Scholarship",
+  "amount": {
+   "amount": 2000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "lancaster-chancellor-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "2027/4/7 前接受錄取"
+  },
+  "deadline": null,
+  "source_url": "https://www.lancaster.ac.uk/study/fees-and-funding/scholarships-and-bursaries/postgraduate-international-early-acceptance-scholarship/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Eligible students will receive a £2,000 scholarship if you accept your place at Lancaster before 23:59 BST on 7 April 2027.",
+   "eligibility": "accept your offer by 23:59 BST on Wednesday 7 April 2027",
+   "how": "There is no separate application process for this scholarship. Eligible students will be identified automatically through their application.",
+   "deadline": "The scholarship will be awarded when you accept your offer.",
+   "stack": "This award can be combined with other Lancaster scholarships, including the Alumni Loyalty Scholarship"
+  },
+  "trigger": {
+   "do": "accept",
+   "by": "2027-04-07"
+  }
+ },
+ {
+  "id": "lancaster-chancellor-2027",
+  "school_id": "lancaster",
+  "name": "Lancaster 校長獎學金（2027）",
+  "provider": "Chancellor's Scholarship",
+  "amount": {
+   "amount": 3000,
+   "currency": "GBP",
+   "max": 10000
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 27,
+  "rounds": [
+   {
+    "opens": "2027-01-13",
+    "closes": "2027-04-29",
+    "result_by": "2027-05-27"
+   }
+  ],
+  "stack_with": [
+   "lancaster-early-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "三個主題選一個，寫 300 字以內短文；1 萬、5 千、3 千英鎊三種"
+  },
+  "deadline": null,
+  "source_url": "https://www.lancaster.ac.uk/study/fees-and-funding/scholarships-and-bursaries/chancellors-scholarship/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "There are 27 scholarships, worth between £3,000 and £10,000, awarded as a fee reduction.",
+   "eligibility": "Applicants in receipt of external funding will only be eligible for this scholarship where the external funding covers less than 50% of the tuition fee.",
+   "how": "A dedicated link to the application form will be published on this date at which point",
+   "deadline": "Applicants will be informed of the outcome of their application by Thursday 27 May 2027.",
+   "stack": "This award can be combined with other Lancaster scholarships, including the"
+  }
+ },
+ {
+  "id": "nottingham-intl-pgt-2027",
+  "school_id": "nottingham",
+  "name": "Nottingham 國際碩士獎學金（2027）",
+  "provider": "International Postgraduate Masters Scholarship",
+  "amount": {
+   "amount": 3000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "eligibility": {
+   "conditions_note": "自費，沒有其他校內獎學金或外部贊助"
+  },
+  "deadline": null,
+  "source_url": "https://www.nottingham.ac.uk/studywithus/international-applicants/scholarships-funding-finance/international-postgraduate-scholarships.aspx",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "we are offering scholarships worth £3,000 to students starting their studies with us in 2027.",
+   "eligibility": "be studying towards one of the following awards: MA, MSc, MArch, MBA, LLM, MPA, MPH or MMedSci",
+   "how": "This will be automatically awarded and will be deducted from your master's tuition fee.",
+   "stack": "be self-funded, and not in receipt of any other University award or sponsorship by an external organisation"
+  }
+ },
+ {
+  "id": "durham-inspiring-2027",
+  "school_id": "durham",
+  "name": "Durham 卓越啟發碩士獎學金（2027）",
+  "provider": "Durham Inspiring Excellence Postgraduate Scholarship",
+  "amount": {
+   "amount": 5000,
+   "currency": "GBP",
+   "max": 10000
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": false,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2026-12-07",
+    "result_by": "2026-12-18"
+   },
+   {
+    "opens": null,
+    "closes": "2027-01-31",
+    "result_by": null
+   },
+   {
+    "opens": null,
+    "closes": "2027-03-15",
+    "result_by": "2027-03-29"
+   },
+   {
+    "opens": null,
+    "closes": "2027-05-01",
+    "result_by": "2027-05-15"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "自費、沒有其他獎學金；分 5 千和 1 萬英鎊兩種"
+  },
+  "deadline": null,
+  "source_url": "https://www.durham.ac.uk/study/scholarships/international/durham-inspiring-excellence-scholarships/postgraduate/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Each scholarship is a competitive partial scholarship award worth up to £10,000 in tuition fee discounts",
+   "eligibility": "Be self-funded and not in receipt of any other scholarship, funding award, or sponsorship from Durham University or any external organisation.",
+   "how": "However, you are not required to hold an academic offer at the time of your scholarship application.",
+   "deadline": "Selected applicants will be notified by email on 18 December 2026, 29 March 2027, or 15 May 2027",
+   "stack": "This scholarship cannot be held in conjunction with any other scholarships, funding or awards."
+  }
+ },
+ {
+  "id": "york-intl-masters-2027",
+  "school_id": "york",
+  "name": "York 國際碩士獎學金（2027）",
+  "provider": "York International Masters Scholarship",
+  "amount": {
+   "amount": 8000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "york-achievement-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "台灣學生一律 8 千英鎊；2027/8/31 前有錄取或已申請"
+  },
+  "deadline": null,
+  "source_url": "https://www.york.ac.uk/study/postgraduate-taught/funding/international/york-international-masters-scholarship/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Hong Kong, Indonesia, Japan, Jordan, Pakistan, Malaysia, Mexico, Nepal, Norway, Peru, Singapore, South Korea, Sri Lanka, Taiwan, The Philippines, Vietnam or Macao (Special Administrative Region of China) are eligible for a scholarship of £8,000.",
+   "eligibility": "be paying fees at the overseas fee rate (any fee assessments must be completed by 31 August 2027)",
+   "how": "All eligible postgraduate taught students will receive this scholarship automatically. You will not need to formally apply for the scholarship.",
+   "deadline": "have a conditional or unconditional offer to study at the University of York or have applied by 31 August 2027",
+   "stack": "York International Masters Scholarships may be combined with other University of York scholarships as long as this does not exceed 100% of your tuition fees."
+  }
+ },
+ {
+  "id": "york-achievement-2027",
+  "school_id": "york",
+  "name": "York 國際碩士成就獎學金（2027）",
+  "provider": "International Masters Achievement Scholarship",
+  "amount": null,
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "york-intl-masters-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "由學校挑選，最高 1 萬英鎊；頁面寫即將開始頒發"
+  },
+  "deadline": null,
+  "source_url": "https://www.york.ac.uk/study/postgraduate-taught/funding/international/international-masters-achievement-scholarship/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "eligibility": "be paying fees at the overseas fee rate (any fee assessments must be completed by 28 August 2027)",
+   "how": "A panel of senior staff from the University will select the successful scholarship awardees.",
+   "deadline": "have a conditional or unconditional offer to study at the University of York by 28 August 2027",
+   "stack": "International Masters Achievement scholarships may be combined with other University of York scholarships as long as this does not exceed 100% of your tuition fees."
+  }
+ },
+ {
+  "id": "bath-global-excellence-2027",
+  "school_id": "bath",
+  "name": "Bath 全球卓越獎學金（2027）",
+  "provider": "Bath Global Excellence Scholarship",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 250,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-02-04",
+    "result_by": "2027-02-27"
+   },
+   {
+    "opens": null,
+    "closes": "2027-04-08",
+    "result_by": "2027-05-08"
+   },
+   {
+    "opens": null,
+    "closes": "2027-06-11",
+    "result_by": "2027-07-09"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "看成績與潛力，回答三個問題；商業分析屬管理學院，不適用"
+  },
+  "deadline": null,
+  "source_url": "https://www.bath.ac.uk/campaigns/bath-global-excellence-scholarship/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The University of Bath is delighted to offer up to 250 Bath Global Excellence Scholarships worth £10,000 for high achieving students joining",
+   "eligibility": "Awarded on the basis of academic excellence and potential, the scholarship aims to reward students with strong academic credentials",
+   "how": "To apply, you must hold an offer from the University of Bath for a full-time taught master's course starting in September 2027.",
+   "deadline": "Apply by 4 February for a decision by 27 February 2027."
+  },
+  "exclude_program_ids": [
+   "bath-msc-ba"
+  ]
+ },
+ {
+  "id": "bath-som-dream-2027",
+  "school_id": "bath",
+  "name": "Bath 管理學院 Dream Big 獎學金（2027）",
+  "provider": "School of Management Dream Big Fly High Scholarship",
+  "amount": {
+   "amount": 15000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 10,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-02-04",
+    "result_by": "2027-02-27"
+   },
+   {
+    "opens": null,
+    "closes": "2027-04-08",
+    "result_by": "2027-05-08"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "只限管理學院課程，從申請系統提出"
+  },
+  "deadline": null,
+  "source_url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Scholarship worth £15,000"
+  },
+  "program_ids": [
+   "bath-msc-ba"
+  ]
+ },
+ {
+  "id": "bath-som-academic-2027",
+  "school_id": "bath",
+  "name": "Bath 管理學院學業卓越獎學金（2027）",
+  "provider": "School of Management Scholarship for Academic Excellence",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 20,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-02-04",
+    "result_by": "2027-02-27"
+   },
+   {
+    "opens": null,
+    "closes": "2027-04-08",
+    "result_by": "2027-05-08"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "只限管理學院課程，從申請系統提出"
+  },
+  "deadline": null,
+  "source_url": "https://www.bath.ac.uk/corporate-information/school-of-management-msc-funding-and-scholarships/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Scholarships worth £10,000 each towards successful applicant’s tuition fees. Up to 20 scholarships available for September 2027 start",
+   "eligibility": "received an offer to study one of our eligible Taught Postgraduate Master’s courses in the School of Management for the relevant entry year",
+   "how": "Offer holders can apply for scholarships through Application Tracker .",
+   "deadline": "apply by 4 February 2027 for a decision by 27 February 2027"
+  },
+  "program_ids": [
+   "bath-msc-ba"
+  ]
+ },
+ {
+  "id": "liverpool-excellence-2027",
+  "school_id": "liverpool",
+  "name": "Liverpool 碩士卓越獎學金（2027/28）",
+  "provider": "Liverpool Excellence Scholarship for Postgraduates",
+  "amount": {
+   "amount": 7000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "liverpool-early-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "台灣的國立或知名大學 GPA 3.0／4.0 或 70 分，其他學校 75 分；自費，期限內接受錄取並付訂金"
+  },
+  "deadline": null,
+  "source_url": "https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/masters/liverpool-excellence-scholarship-postgraduate/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "If you're an international student, you could be eligible for a tuition fee discount of £7,000.",
+   "eligibility": "Pay tuition fees for the course yourself at the international rate",
+   "how": "No application is necessary. The scholarship will be awarded to all eligible students who meet the criteria.",
+   "deadline": "Accept your offer of a place and pay your deposit by the advertised deadlines.",
+   "stack": "This award can be stacked with the Early Deposit Payment Award if the terms of the award are met."
+  },
+  "min_pct": {
+   "national": 70,
+   "other": 75
+  },
+  "need_zh": "平均要 75 分以上（國立大學 70 分）"
+ },
+ {
+  "id": "liverpool-early-2027",
+  "school_id": "liverpool",
+  "name": "Liverpool 提早付訂金減免（2027/28）",
+  "provider": "Early Deposit Payment Award",
+  "amount": {
+   "amount": 2000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "liverpool-excellence-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "2027/6/11 前付訂金"
+  },
+  "deadline": null,
+  "source_url": "https://www.liverpool.ac.uk/study/fees-and-funding/scholarships-and-bursaries/masters/early-deposit-payment-award/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "you could receive a £2,000 tuition fee discount if you pay your deposit by 11 June 2027",
+   "eligibility": "your tuition fees are being paid on your behalf by a sponsor",
+   "how": "If your payment is received by the deadline, the discount will be automatically applied.",
+   "deadline": "your deposit payment must reach us by 11 June 2027",
+   "stack": "This award can be stacked with the Early Deposit Payment Award if the terms of the award are met."
+  },
+  "trigger": {
+   "do": "deposit",
+   "by": "2027-06-11"
+  }
+ },
+ {
+  "id": "newcastle-vcis-2027",
+  "school_id": "newcastle",
+  "name": "Newcastle 副校長國際獎學金（2027）",
+  "provider": "Vice-Chancellor's International Scholarship (postgraduate)",
+  "amount": {
+   "amount": 8000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "eligibility": {
+   "conditions_note": "由學校挑選，自費，過去三年主要住在台灣；2027/7/31 前付訂金（依 2026/27 規章，2027 版還沒公布）"
+  },
+  "deadline": null,
+  "source_url": "https://www.ncl.ac.uk/study/global-scholarships/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The value of the award is £8,000 and will be credited to the student’s tuition fee account.",
+   "eligibility": "Singapore, South Africa, South Korea, Sri Lanka, Switzerland, Taiwan, Thailand, Turkey*, UAE",
+   "how": "Eligible applicants will be considered automatically for awards.",
+   "deadline": "Applicants must accept their degree offer and pay their tuition fee deposit in full by 31 July 2027",
+   "stack": "then they would receive the Higher of the awards with the lower value award reallocated to another applicant"
+  }
+ },
+ {
+  "id": "newcastle-vces-2027",
+  "school_id": "newcastle",
+  "name": "Newcastle 副校長卓越獎學金（2027）",
+  "provider": "Vice-Chancellor's Excellence Scholarship (postgraduate taught)",
+  "amount": {
+   "max_pct": 50
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-06-08",
+    "result_by": null
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "最高學費五成，實際比例學校沒寫；成績達 2:1 等級，只能申請一次"
+  },
+  "deadline": null,
+  "source_url": "https://www.ncl.ac.uk/study/global-scholarships/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The value of the scholarships will be up to 50% of the tuition fees",
+   "eligibility": "applicants must have or expect to receive the equivalent of an upper second class UK honours degree or above",
+   "how": "An applicant can only apply and be considered for a scholarship after they have been offered a place",
+   "deadline": "Application closing date: 8th June 2027",
+   "stack": "Successful applicants cannot be in receipt of a VCES award AND an award from any of the following scholarship schemes"
+  },
+  "min_class": "2:1"
+ },
+ {
+  "id": "newcastle-sparck-2026",
+  "school_id": "newcastle",
+  "name": "Newcastle Spärck AI 獎學金（2026/27）",
+  "provider": "Spärck AI Scholarship",
+  "amount": null,
+  "entry_year": 2026,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 10,
+  "eligibility": {
+   "conditions_note": "全額學費加生活津貼，限資料科學與 AI 課程；有 AI 能力與領導潛力"
+  },
+  "deadline": null,
+  "source_url": "https://www.ncl.ac.uk/mediav8/postgraduate/files/funding/central/Sp%C3%A4rck-AI-Scholarship-Regulations-2026-27.pdf",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The living allowance is currently £20,780",
+   "eligibility": "hold an offer of admission for a full-time eligible postgraduate taught programme at Newcastle University",
+   "how": "Eligible applicants must submit a scholarship application by the stated deadline.",
+   "deadline": "The scholarship application deadline is 17 April 2026.",
+   "stack": "not be in receipt of another Newcastle University scholarship or award that covers full tuition fees"
+  },
+  "program_ids": [
+   "ncl-msc-ds",
+   "ncl-msc-ads"
+  ]
  },
  {
   "id": "st-andrews-st-leonards-2027",
   "school_id": "st-andrews",
-  "name": "St Leonard's 國際碩士獎學金（2027 入學）",
-  "provider": "University of St Andrews",
-  "amount": null,
-  "intake_years": [
-   2027
+  "name": "St Leonard's 國際碩士獎學金（2027）",
+  "provider": "St Leonard's Masters Scholarship (International students)",
+  "amount": {
+   "pct": 25,
+   "max_pct": 100
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": false,
+  "rounds": [
+   {
+    "opens": "2026-08-17",
+    "closes": "2027-02-03",
+    "result_by": "2027-03-22"
+   }
   ],
   "eligibility": {
-   "conditions_note": "三種：全額學費加 £18,000 生活津貼、學費減 75%、學費減 25% 或 50%；要符合財務需求、第一等成績、領導表現等至少一項，送出課程申請後另外申請"
+   "conditions_note": "學費減 25% 到全額；要符合財務需求、一等成績、領導表現等至少一項"
   },
-  "deadline": "2027-02-03",
-  "note": "Application period closes: Wednesday 3 February 2027；cannot be combined with other tuition scholarships",
+  "deadline": null,
   "source_url": "https://www.st-andrews.ac.uk/study/scholarships/scholarships-catalogue/postgraduate-scholarships/st-leonards-masters-scholarship-international/",
-  "updated_at": "2026-12-18"
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "75% Tuition fee reduction Employability allowance of up to £2,000 Excellence 25% or 50% Tuition fee reduction",
+   "eligibility": "You don't need to meet all criteria to apply, but you must meet at least one.",
+   "how": "Apply after you have submitted your application for a place at St Andrews. You do not need to wait until you have received an offer",
+   "deadline": "Application period closes Wednesday 3 February 2027",
+   "stack": "cannot be held in conjunction with any additional tuition fee scholarships or discounts, with the exception of the Graduate Discount"
+  }
+ },
+ {
+  "id": "sheffield-intl-pgt-2027",
+  "school_id": "sheffield",
+  "name": "Sheffield 國際碩士獎學金（2027）",
+  "provider": "International Postgraduate Scholarship 2027 (selected regions)",
+  "amount": {
+   "amount": 7000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "eligibility": {
+   "conditions_note": "台灣學生、自費；2027/7/6 下午 4 點（英國時間）前接受錄取"
+  },
+  "deadline": null,
+  "source_url": "https://www.sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "we are offering scholarships worth £7,000 to international students from selected regions. This scholarship is awarded automatically",
+   "eligibility": "India, Indonesia, Japan, Kenya, Nigeria, South Korea, Taiwan, Thailand, Türkiye, Vietnam and USA. To be eligible, you must be a national or permanent resident of",
+   "how": "This scholarship is awarded automatically to eligible offer holders, with no additional application required.",
+   "deadline": "You must accept your offer from the University before 4pm (UK time) on Tuesday 6 July 2027.",
+   "stack": "The scholarship cannot be awarded in conjunction with any other scholarship or discount offered by the University unless explicitly stated."
+  },
+  "trigger": {
+   "do": "accept",
+   "by": "2027-07-06",
+   "must": true
+  }
+ },
+ {
+  "id": "southampton-feps-2027",
+  "school_id": "southampton",
+  "name": "Southampton 工程與物理科學院院長獎學金（2027）",
+  "provider": "Dean of Faculty of Engineering and Physical Sciences Global Talent Award",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 2,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-04-30",
+    "result_by": null
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "台灣永久居民、自費，成績要超過入學門檻，寫 250 字以內自述；資訊系只有 2 名"
+  },
+  "deadline": null,
+  "source_url": "https://www.southampton.ac.uk/study/fees-funding/scholarships/engineering-physical-science-global",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Up to 5 scholarships are available to international students starting an eligible full-time, on-campus postgraduate taught programme in one of the following schools:",
+   "eligibility": "have a conditional or unconditional offer to study an eligible Faculty of Engineering and Physical Sciences programme",
+   "how": "As part of your scholarship application you will be required to submit a supporting statement of up to 250 words explaining",
+   "deadline": "£10,000 reduction in your tuition fee Deadline 30 April 2027, 5pm UK time Eligibility",
+   "stack": "If you're awarded more than one University of Southampton scholarship, you'll automatically receive the highest-value award."
+  },
+  "program_ids": [
+   "soton-msc-ds"
+  ]
+ },
+ {
+  "id": "southampton-fss-2027",
+  "school_id": "southampton",
+  "name": "Southampton 社會科學院院長獎學金（2027）",
+  "provider": "Dean of Faculty of Social Sciences Global Talent Award",
+  "amount": {
+   "amount": 10000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "places": 1,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-04-30",
+    "result_by": null
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "台灣永久居民、自費，成績要超過入學門檻；數學系只有 1 名"
+  },
+  "deadline": null,
+  "source_url": "https://www.southampton.ac.uk/study/fees-funding/scholarships/social-science-deans-global",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Up to 4 scholarships are available for international students starting a full-time, on-campus, postgraduate taught programme in one of the following schools:",
+   "eligibility": "have a conditional or unconditional offer to study an eligible Faculty of Social Sciences postgraduate taught programme",
+   "deadline": "£10,000 reduction in your tuition fee Deadline 30 April 2027, 5pm UK time Eligibility"
+  },
+  "program_ids": [
+   "soton-msc-dda"
+  ]
+ },
+ {
+  "id": "bristol-think-big-2027",
+  "school_id": "bristol",
+  "name": "Bristol Think Big 碩士獎學金（2027）",
+  "provider": "Think Big Postgraduate Scholarships (central)",
+  "amount": {
+   "amount": 3000,
+   "currency": "GBP",
+   "max": 26000
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": false,
+  "rounds": [
+   {
+    "opens": "2026-10-27",
+    "closes": "2027-03-19",
+    "result_by": "2027-05-31"
+   }
+  ],
+  "eligibility": {
+   "conditions_note": "回答三題，分 3 千到 2 萬 6 千英鎊四種；2027/4/8 前要拿到錄取"
+  },
+  "deadline": null,
+  "source_url": "https://www.bristol.ac.uk/international/fees-finance/scholarships/",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "Think Big postgraduate scholarships are valued at £3,000, £6,500, £13,000 and £26,000 for your first year of study.",
+   "eligibility": "any one-year postgraduate taught or master’s by research programme delivered in person.",
+   "how": "You do not need to have received an offer to study before submitting an international scholarship application.",
+   "deadline": "Applications close at 1 pm (UK time) on Friday 19 March 2027.",
+   "stack": "You cannot combine Think Big scholarships with other University funded tuition fee discounts. We will apply the award or discount of higher value only."
+  }
+ },
+ {
+  "id": "birmingham-high-fliers-early-2027",
+  "school_id": "birmingham",
+  "name": "Birmingham High Fliers 獎學金（3 月底前付訂金）",
+  "provider": "Postgraduate High Fliers Scholarship (September 2027)",
+  "amount": {
+   "amount": 7500,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "birmingham-chancellors-tw-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "住在台灣、自費，2027/3/31 前付訂金；商學院課程是否適用要再確認"
+  },
+  "deadline": null,
+  "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-high-fliers-scholarship",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The Postgraduate High Fliers Scholarship is offering between £5,000 - £7,500 tuition fee discount to international students who choose to study their Masters degree",
+   "eligibility": "Pakistan, Peru, Senegal, South Africa, South Korea, Sri Lanka, Taiwan, Tanzania, Thailand, Trinidad & Tobago",
+   "how": "No separate application is required for the Postgraduate High Fliers Scholarship. Simply secure an offer of admission for an eligible taught Master's degree",
+   "deadline": "31 March 2027, 23:59 UK time for the £7,500 award. 31 May 2027, 23:59 UK time for the £5,000 award.",
+   "stack": "the student will be disqualified from receiving the Postgraduate High Fliers Scholarship. If the scholarship has already been awarded, it will be withdrawn."
+  },
+  "trigger": {
+   "do": "deposit",
+   "by": "2027-03-31",
+   "must": true
+  }
+ },
+ {
+  "id": "birmingham-high-fliers-2027",
+  "school_id": "birmingham",
+  "name": "Birmingham High Fliers 獎學金（5 月底前付訂金）",
+  "provider": "Postgraduate High Fliers Scholarship (September 2027)",
+  "amount": {
+   "amount": 5000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "auto",
+  "needs_offer": true,
+  "stack_with": [
+   "birmingham-chancellors-tw-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "住在台灣、自費，2027/5/31 前付訂金；商學院課程是否適用要再確認"
+  },
+  "deadline": null,
+  "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/postgraduate-high-fliers-scholarship",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The Postgraduate High Fliers Scholarship is offering between £5,000 - £7,500 tuition fee discount to international students who choose to study their Masters degree",
+   "eligibility": "Pakistan, Peru, Senegal, South Africa, South Korea, Sri Lanka, Taiwan, Tanzania, Thailand, Trinidad & Tobago",
+   "how": "No separate application is required for the Postgraduate High Fliers Scholarship. Simply secure an offer of admission for an eligible taught Master's degree",
+   "deadline": "31 March 2027, 23:59 UK time for the £7,500 award. 31 May 2027, 23:59 UK time for the £5,000 award.",
+   "stack": "the student will be disqualified from receiving the Postgraduate High Fliers Scholarship. If the scholarship has already been awarded, it will be withdrawn."
+  },
+  "trigger": {
+   "do": "deposit",
+   "by": "2027-05-31",
+   "must": true
+  }
+ },
+ {
+  "id": "birmingham-chancellors-tw-2027",
+  "school_id": "birmingham",
+  "name": "Birmingham 台日韓校長獎學金（2027）",
+  "provider": "Postgraduate Chancellor's Scholarships for Taiwan, Japan & South Korea",
+  "amount": {
+   "amount": null,
+   "max": 10000,
+   "currency": "GBP"
+  },
+  "entry_year": 2027,
+  "how": "apply",
+  "needs_offer": true,
+  "rounds": [
+   {
+    "opens": null,
+    "closes": "2027-05-31",
+    "result_by": "2027-06-07"
+   }
+  ],
+  "stack_with": [
+   "birmingham-high-fliers-early-2027",
+   "birmingham-high-fliers-2027"
+  ],
+  "eligibility": {
+   "conditions_note": "住在台灣，要先接受錄取，透過學校指定的代辦申請，看成績加面試；商學院課程不適用"
+  },
+  "deadline": null,
+  "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/taiwan-japan-and-south-korea-postgraduate-chancellors-scholarships",
+  "updated_at": "2026-12-20",
+  "quotes": {
+   "amount": "The scholarship is for awards of up to £10,000 towards tuition fees (first year only) of a full-time postgraduate master’s programme starting September 2027.",
+   "eligibility": "Open to all nationalities but must be living in (domiciled) Japan, South Korea or Taiwan.",
+   "how": "To apply for this scholarship, students need to apply to the University through our local representative and accept the offer.",
+   "deadline": "The closing date for consideration is 31 May 2027 . We will announce the interview shortlist on 1 June 2027",
+   "stack": "Please note that this scholarship cannot be combined with any partial or full external scholarship, including government scholarships."
+  },
+  "exclude_program_ids": [
+   "bham-msc-ba"
+  ]
  },
  {
   "id": "moe-gssa-116",
@@ -104,73 +1066,6 @@
   "eligibility_sources": [
    "https://www.chevening.org/resource-hub/guidance/eligibility/",
    "https://www.chevening.org/scholarships/application-timeline/"
-  ]
- },
- {
-  "id": "sheffield-intl-pgt-2027",
-  "school_id": "sheffield",
-  "name": "Sheffield 國際碩士獎學金 2027（含台灣）",
-  "provider": "University of Sheffield",
-  "amount": {
-   "amount": 7000,
-   "currency": "GBP",
-   "note": "£7,000 tuition fee reduction"
-  },
-  "eligibility": {
-   "conditions_note": "須自費且學費身分為 overseas，不能與外部贊助同時領；自動發放，但要在 2027-07-06 下午 4 點（英國時間）前接受錄取"
-  },
-  "deadline": "2027-07-06",
-  "intake_years": [
-   2027
-  ],
-  "note": "Allocation: Automatic (no application required)；限全日制實體授課碩士；deadline 是接受錄取的期限",
-  "source_url": "https://sheffield.ac.uk/international/fees-and-funding/scholarships/postgraduate/2027",
-  "updated_at": "2026-12-18"
- },
- {
-  "id": "newcastle-vcis-2027",
-  "school_id": "newcastle",
-  "name": "Newcastle 副校長國際獎學金（2027 入學）",
-  "provider": "Newcastle University",
-  "amount": {
-   "amount": 8000,
-   "currency": "GBP",
-   "note": "£8,000 tuition fee awards"
-  },
-  "eligibility": {
-   "conditions_note": "官網總覽沒列適用國家，台灣是否適用待確認（台灣頁有列此獎學金名稱）；申請學程後自動考慮，須在 2027-07-31 前接受錄取並付清訂金"
-  },
-  "deadline": "2027-07-31",
-  "intake_years": [
-   2027
-  ],
-  "note": "Automatically considered for a scholarship once you have applied for a course",
-  "source_url": "https://www.ncl.ac.uk/study/global-scholarships/",
-  "updated_at": "2026-12-18"
- },
- {
-  "id": "birmingham-chancellors-tw-2027",
-  "school_id": "birmingham",
-  "name": "Birmingham 台日韓研究生校長獎學金（2027 入學）",
-  "provider": "University of Birmingham",
-  "amount": {
-   "amount": 10000,
-   "currency": "GBP",
-   "note": "Scholarships of up to £10000，只抵第一年學費"
-  },
-  "eligibility": {
-   "conditions_note": "須住在（domiciled）台灣、日本或南韓，經學校的當地代表申請並接受錄取，依成績與面試評選（2027-06-01 公布面試名單）；商學院學程不適用；不能和政府等外部獎學金同時領"
-  },
-  "deadline": "2027-05-31",
-  "intake_years": [
-   2027
-  ],
-  "note": "Postgraduate Chancellor's Scholarships for Taiwan, Japan & South Korea；Students applying to our Business School programmes are not eligible；closing date 31 May 2027",
-  "source_url": "https://www.birmingham.ac.uk/study/scholarships-funding/taiwan-japan-and-south-korea-postgraduate-chancellors-scholarships",
-  "updated_at": "2026-12-18",
-  "program_ids": [
-   "bham-msc-ds",
-   "bham-msc-cs"
   ]
  }
 ]

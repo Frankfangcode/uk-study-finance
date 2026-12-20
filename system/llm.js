@@ -80,7 +80,7 @@ function createModel(opts) {
     async text(req) {
       const response = await create({ system: req.system, messages: req.messages, output_config: { effort: req.effort || "medium" } }, req.small);
       guardStop(response);
-      return textOf(response).trim();
+      return textOf(response).replace(/\[\[[A-Z_ ]+\]\]/g, "").trim(); // 模型偶爾會吐出 [[RESPONSE_START]] 這種記號
     },
     async loop(req) {
       const messages = req.messages.slice();

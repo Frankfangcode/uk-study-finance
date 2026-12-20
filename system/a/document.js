@@ -13,25 +13,57 @@ const Rules = require("../../shared/doc-rules.js");
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_TEXT = 12000;
-const CORE_MIN = 3;   // 專業科目至少要有幾科才算平均
+const CORE_MIN = 3; // 專業科目至少要有幾科才算平均
 const COURSES_MIN = 5; // 沒寫總平均時，至少要讀到幾科才敢用各科成績算
 
-const FIELDS = Rules.FIELDS, cleanValue = Rules.cleanValue;
+const FIELDS = Rules.FIELDS,
+  cleanValue = Rules.cleanValue;
 const KINDS = ["transcript", "language", "school", "other"];
 const TITLES = { transcript: "成績單", language: "語言成績單", school: "學校來信" };
 
 const SCHEMA = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["kind", "offer", "facts", "courses", "school_name", "program_name"],
   properties: {
     kind: { type: "string", enum: KINDS },
     offer: { type: "string", enum: ["conditional", "unconditional", "none"] },
     school_name: { type: "string" },
     program_name: { type: "string" },
-    facts: { type: "array", items: { type: "object", additionalProperties: false, required: ["key", "value", "quote"], properties: {
-      key: { type: "string", enum: Object.keys(FIELDS).filter(function (k) { return !FIELDS[k].computed && k !== "offer"; }).concat(["no_insurance_needed"]) }, value: { type: "string" }, quote: { type: "string" } } } },
-    courses: { type: "array", items: { type: "object", additionalProperties: false, required: ["name", "credits", "score", "core"], properties: {
-      name: { type: "string" }, credits: { type: "number" }, score: { type: "number" }, core: { type: "boolean" } } } },
+    facts: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["key", "value", "quote"],
+        properties: {
+          key: {
+            type: "string",
+            enum: Object.keys(FIELDS)
+              .filter(function (k) {
+                return !FIELDS[k].computed && k !== "offer";
+              })
+              .concat(["no_insurance_needed"]),
+          },
+          value: { type: "string" },
+          quote: { type: "string" },
+        },
+      },
+    },
+    courses: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "credits", "score", "core"],
+        properties: {
+          name: { type: "string" },
+          credits: { type: "number" },
+          score: { type: "number" },
+          core: { type: "boolean" },
+        },
+      },
+    },
   },
 };
 
@@ -51,9 +83,16 @@ function tidy(values) {
   const v = Object.assign({}, values);
   if (v.gpa !== undefined && (!v.gpa_scale || v.gpa > Number(v.gpa_scale))) delete v.gpa;
   if (v.gpa === undefined) delete v.gpa_scale;
-  if (v.percentage_avg !== undefined) { delete v.gpa; delete v.gpa_scale; }
+  if (v.percentage_avg !== undefined) {
+    delete v.gpa;
+    delete v.gpa_scale;
+  }
   if (Rules.badScore(v)) delete v.overall;
-  if (v.overall === undefined || !v.test_type) { delete v.overall; delete v.test_type; delete v.test_date; }
+  if (v.overall === undefined || !v.test_type) {
+    delete v.overall;
+    delete v.test_type;
+    delete v.test_date;
+  }
   if (v.scholarship_gbp === undefined) delete v.scholarship_name;
   if (v.deposit_gbp === undefined && !v.deposit_deadline) delete v.deposit_deadline;
   return v;
@@ -61,9 +100,32 @@ function tidy(values) {
 
 /** 加權平均：學分大於 0 的科目。 */
 function weighted(courses) {
-  const list = (courses || []).filter(function (c) { return c && typeof c.credits === "number" && c.credits > 0 && c.credits <= 12 && typeof c.score === "number" && c.score >= 0 && c.score <= 100; });
-  const credits = list.reduce(function (s, c) { return s + c.credits; }, 0);
-  return { count: list.length, avg: credits ? Math.round(list.reduce(function (s, c) { return s + c.credits * c.score; }, 0) / credits * 100) / 100 : null };
+  const list = (courses || []).filter(function (c) {
+    return (
+      c &&
+      typeof c.credits === "number" &&
+      c.credits > 0 &&
+      c.credits <= 12 &&
+      typeof c.score === "number" &&
+      c.score >= 0 &&
+      c.score <= 100
+    );
+  });
+  const credits = list.reduce(function (s, c) {
+    return s + c.credits;
+  }, 0);
+  return {
+    count: list.length,
+    avg: credits
+      ? Math.round(
+          (list.reduce(function (s, c) {
+            return s + c.credits * c.score;
+          }, 0) /
+            credits) *
+            100
+        ) / 100
+      : null,
+  };
 }
 
 /**
@@ -71,14 +133,25 @@ function weighted(courses) {
  * 圖片和 PDF 沒有文字可以比，把引文顯示在欄位旁邊，讓學生對照。
  */
 function inText(spec, value, quote, text) {
-  const squash = function (t) { return String(t).replace(/[\s,，]/g, ""); };
+  const squash = function (t) {
+    return String(t).replace(/[\s,，]/g, "");
+  };
   const q = squash(quote);
   if (!q || squash(text).indexOf(q) === -1) return false;
   if (spec.type === "number") {
-    const whole = new RegExp("(^|[^\\d.])" + String(value).replace(".", "\\.") + "(?:\\.0+)?(?![\\d])"), plain = function (t) { return String(t).replace(/(\d)[,，](?=\d{3})/g, "$1"); };
+    const whole = new RegExp("(^|[^\\d.])" + String(value).replace(".", "\\.") + "(?:\\.0+)?(?![\\d])"),
+      plain = function (t) {
+        return String(t).replace(/(\d)[,，](?=\d{3})/g, "$1");
+      };
     return whole.test(plain(quote)) && whole.test(plain(text)); // 引文只截半個數字（12,500 截成 2500）也不算
   }
-  if (spec.type === "date") return q.indexOf(value.slice(0, 4)) !== -1 && new RegExp("(^|[^\\d])0?" + Number(value.slice(8)) + "(?!\\d)").test(String(quote).replace(value.slice(0, 4), " "));
+  if (spec.type === "date")
+    return (
+      q.indexOf(value.slice(0, 4)) !== -1 &&
+      new RegExp("(^|[^\\d])0?" + Number(value.slice(8)) + "(?!\\d)").test(
+        String(quote).replace(value.slice(0, 4), " ")
+      )
+    );
   return true;
 }
 
@@ -87,11 +160,21 @@ function toProposal(out, text) {
   const kind = KINDS.indexOf(out && out.kind) === -1 ? "other" : out.kind;
   if (kind === "other") return { kind: "other", fields: [], notes: [] };
   let values = {};
-  const notes = [], quotes = {};
+  const notes = [],
+    quotes = {};
   (out.facts || []).forEach(function (f) {
     if (f.key === "no_insurance_needed") {
       const quote = String(f.quote || "").trim();
-      if (kind === "school" && /^yes$/i.test(String(f.value).trim()) && quote && (text === null || text.indexOf(quote) !== -1) && values.insurance_gbp === undefined) { values.insurance_gbp = 0; quotes.insurance_gbp = quote.slice(0, 160); }
+      if (
+        kind === "school" &&
+        /^yes$/i.test(String(f.value).trim()) &&
+        quote &&
+        (text === null || text.indexOf(quote) !== -1) &&
+        values.insurance_gbp === undefined
+      ) {
+        values.insurance_gbp = 0;
+        quotes.insurance_gbp = quote.slice(0, 160);
+      }
       return;
     }
     const spec = Object.prototype.hasOwnProperty.call(FIELDS, f.key) ? FIELDS[f.key] : null;
@@ -99,31 +182,72 @@ function toProposal(out, text) {
     const v = cleanValue(f.key, f.value);
     if (v === null || (text !== null && !inText(spec, v, f.quote, text))) return;
     values[f.key] = v;
-    quotes[f.key] = String(f.quote || "").trim().slice(0, 160);
+    quotes[f.key] = String(f.quote || "")
+      .trim()
+      .slice(0, 160);
   });
   if (kind === "school") values.offer = cleanValue("offer", out.offer) || "none";
   if (kind === "transcript") {
-    const all = weighted(out.courses), core = weighted((out.courses || []).filter(function (c) { return c && c.core === true; }));
-    if (values.percentage_avg === undefined && values.gpa === undefined && all.count >= COURSES_MIN && cleanValue("percentage_avg", all.avg) !== null) {
+    const all = weighted(out.courses),
+      core = weighted(
+        (out.courses || []).filter(function (c) {
+          return c && c.core === true;
+        })
+      );
+    if (
+      values.percentage_avg === undefined &&
+      values.gpa === undefined &&
+      all.count >= COURSES_MIN &&
+      cleanValue("percentage_avg", all.avg) !== null
+    ) {
       values.percentage_avg = all.avg;
       notes.push("成績單未載明總平均，此數值由程式依讀取到的 " + all.count + " 科與學分計算");
     }
-    if (values.percentage_avg !== undefined && core.count >= CORE_MIN && cleanValue("core_course_avg", core.avg) !== null) {
+    if (
+      values.percentage_avg !== undefined &&
+      core.count >= CORE_MIN &&
+      cleanValue("core_course_avg", core.avg) !== null
+    ) {
       values.core_course_avg = core.avg;
       notes.push("共讀取 " + core.count + " 科程式、數學、統計科目，平均由程式依學分計算");
     }
   }
   values = tidy(values);
-  const fields = Object.keys(FIELDS).filter(function (k) { return values[k] !== undefined; }).map(function (k) { return { key: k, label: FIELDS[k].label, value: values[k], type: FIELDS[k].type, quote: kind === "school" && quotes[k] ? quotes[k] : null }; });
-  return { kind: kind, title: TITLES[kind], fields: fields, notes: notes, school_name: String(out.school_name || "").slice(0, 120), program_name: String(out.program_name || "").slice(0, 160) };
+  const fields = Object.keys(FIELDS)
+    .filter(function (k) {
+      return values[k] !== undefined;
+    })
+    .map(function (k) {
+      return {
+        key: k,
+        label: FIELDS[k].label,
+        value: values[k],
+        type: FIELDS[k].type,
+        quote: kind === "school" && quotes[k] ? quotes[k] : null,
+      };
+    });
+  return {
+    kind: kind,
+    title: TITLES[kind],
+    fields: fields,
+    notes: notes,
+    school_name: String(out.school_name || "").slice(0, 120),
+    program_name: String(out.program_name || "").slice(0, 160),
+  };
 }
 
 /** 看檔頭決定型別，不信任瀏覽器說的。 */
 function sniff(buf) {
   if (buf.length > 4 && buf.slice(0, 5).toString("latin1") === "%PDF-") return "application/pdf";
   if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
-  if (buf.length > 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (buf.length > 12 && buf.slice(0, 4).toString("latin1") === "RIFF" && buf.slice(8, 12).toString("latin1") === "WEBP") return "image/webp";
+  if (buf.length > 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return "image/png";
+  if (
+    buf.length > 12 &&
+    buf.slice(0, 4).toString("latin1") === "RIFF" &&
+    buf.slice(8, 12).toString("latin1") === "WEBP"
+  )
+    return "image/webp";
   return null;
 }
 
@@ -132,22 +256,42 @@ class DocumentError extends Error {}
 /** input：{ text } 或 { data }（base64）。回傳提案；讀不出東西丟 DocumentError（訊息直接給學生看）。 */
 async function read(input, model) {
   if (!model) throw new DocumentError("目前無法讀取文件，請直接填寫");
-  let content, text = null;
+  let content,
+    text = null;
   if (typeof input.text === "string" && input.text.trim()) {
     text = input.text.slice(0, MAX_TEXT);
     content = [{ type: "text", text: "<document>\n" + text.replace(/<\/?document>/gi, " ") + "\n</document>" }];
   } else {
-    if (typeof input.data !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(input.data)) throw new DocumentError("未收到檔案，請重新選擇");
+    if (typeof input.data !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(input.data))
+      throw new DocumentError("未收到檔案，請重新選擇");
     const buf = Buffer.from(input.data, "base64");
     if (buf.length > MAX_BYTES) throw new DocumentError("檔案超過 8 MB");
     const type = sniff(buf);
     if (!type) throw new DocumentError("僅支援 JPG、PNG 與 PDF");
-    content = [{ type: type === "application/pdf" ? "document" : "image", source: { type: "base64", media_type: type, data: input.data } }, { type: "text", text: "請照規則抄這份文件。" }];
+    content = [
+      {
+        type: type === "application/pdf" ? "document" : "image",
+        source: { type: "base64", media_type: type, data: input.data },
+      },
+      { type: "text", text: "請照規則抄這份文件。" },
+    ];
   }
-  const out = await model.json({ small: true, effort: "low", timeout: 60000, system: SYSTEM, messages: [{ role: "user", content: content }], schema: SCHEMA });
+  const out = await model.json({
+    small: true,
+    effort: "low",
+    timeout: 60000,
+    system: SYSTEM,
+    messages: [{ role: "user", content: content }],
+    schema: SCHEMA,
+  });
   const p = toProposal(out, text);
   if (p.kind === "other") throw new DocumentError("無法辨識為成績單、語言成績或學校來信");
-  if (!p.fields.some(function (f) { return f.key !== "offer" || f.value !== "none"; })) throw new DocumentError("內容不清晰，請重新拍攝或掃描");
+  if (
+    !p.fields.some(function (f) {
+      return f.key !== "offer" || f.value !== "none";
+    })
+  )
+    throw new DocumentError("內容不清晰，請重新拍攝或掃描");
   return p;
 }
 
@@ -168,9 +312,11 @@ function toPatch(kind, v) {
   if (kind === "transcript") {
     if (v.university) patch.academic.university = v.university;
     if (v.department) Extract.deepMerge(patch, Extract.ruleExtract(v.department, "academic.department").patch);
-    if (v.percentage_avg !== undefined) Object.assign(patch.academic, { grade_scale: "100", percentage_avg: v.percentage_avg });
+    if (v.percentage_avg !== undefined)
+      Object.assign(patch.academic, { grade_scale: "100", percentage_avg: v.percentage_avg });
     else if (v.gpa !== undefined) Object.assign(patch.academic, { grade_scale: v.gpa_scale, gpa: v.gpa });
-    if (v.core_course_avg !== undefined && v.percentage_avg !== undefined) patch.academic.core_course_avg = v.core_course_avg;
+    if (v.core_course_avg !== undefined && v.percentage_avg !== undefined)
+      patch.academic.core_course_avg = v.core_course_avg;
   } else if (kind === "language" && v.overall !== undefined) {
     patch.academic.language_test = { type: v.test_type, score: v.overall, is_expected: false };
     if (v.test_date) patch.academic.language_test.test_date = v.test_date;
@@ -182,19 +328,70 @@ function toPatch(kind, v) {
  * 信上寫的學校和學程對到資料裡的哪一個；對不準就回 null，讓學生自己選。
  * 校名去掉 the、of、university 之後要完全相同：Sheffield Hallam 不是 Sheffield，Nottingham Trent 不是 Nottingham。
  */
-const ALIAS = { ucl: "university college london", kcl: "king's college london", "king's": "king's college london", lse: "london school of economics" };
-function nameWords(t, drop) { return String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[’']/g, "").replace(/[^a-z ]/g, " ").split(/\s+/).filter(function (w) { return w && drop.indexOf(w) === -1; }).sort(); }
+const ALIAS = {
+  ucl: "university college london",
+  kcl: "king's college london",
+  "king's": "king's college london",
+  lse: "london school of economics",
+};
+function nameWords(t, drop) {
+  return String(t || "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[’']/g, "")
+    .replace(/[^a-z ]/g, " ")
+    .split(/\s+/)
+    .filter(function (w) {
+      return w && drop.indexOf(w) === -1;
+    })
+    .sort();
+}
 function matchProgram(proposal, programs) {
-  const raw = String(proposal.school_name || "").trim().toLowerCase().replace(/’/g, "'"), drop = ["the", "of", "university"];
-  const school = nameWords(Object.prototype.hasOwnProperty.call(ALIAS, raw) ? ALIAS[raw] : raw.replace(/\(.*?\)/g, " "), drop).join(" ");
+  const raw = String(proposal.school_name || "")
+      .trim()
+      .toLowerCase()
+      .replace(/’/g, "'"),
+    drop = ["the", "of", "university"];
+  const school = nameWords(
+    Object.prototype.hasOwnProperty.call(ALIAS, raw) ? ALIAS[raw] : raw.replace(/\(.*?\)/g, " "),
+    drop
+  ).join(" ");
   if (!school) return null;
-  const same = (programs || []).filter(function (c) { return nameWords(c.school_name, drop).join(" ") === school; });
+  const same = (programs || []).filter(function (c) {
+    return nameWords(c.school_name, drop).join(" ") === school;
+  });
   if (!same.length) return null;
-  const words = function (t) { return nameWords(t, ["msc", "ma", "and", "in", "with", "of", "the"]); }, program = words(proposal.program_name);
-  const score = function (c) { const w = words(c.program_name); return w.filter(function (x) { return program.indexOf(x) !== -1; }).length / Math.max(w.length, program.length, 1); };
-  const ranked = same.slice().sort(function (a, b) { return score(b) - score(a); }), best = ranked[0];
+  const words = function (t) {
+      return nameWords(t, ["msc", "ma", "and", "in", "with", "of", "the"]);
+    },
+    program = words(proposal.program_name);
+  const score = function (c) {
+    const w = words(c.program_name);
+    return (
+      w.filter(function (x) {
+        return program.indexOf(x) !== -1;
+      }).length / Math.max(w.length, program.length, 1)
+    );
+  };
+  const ranked = same.slice().sort(function (a, b) {
+      return score(b) - score(a);
+    }),
+    best = ranked[0];
   // 課程名稱要夠像，而且不能有兩個一樣像
   return score(best) >= 0.5 && !(ranked[1] && score(ranked[1]) === score(best)) ? best.program_id : null;
 }
 
-module.exports = { read: read, toProposal: toProposal, confirmed: confirmed, toPatch: toPatch, matchProgram: matchProgram, weighted: weighted, problems: Rules.problems, cleanValue: cleanValue, sniff: sniff, DocumentError: DocumentError, FIELDS: FIELDS, MAX_BYTES: MAX_BYTES };
+module.exports = {
+  read: read,
+  toProposal: toProposal,
+  confirmed: confirmed,
+  toPatch: toPatch,
+  matchProgram: matchProgram,
+  weighted: weighted,
+  problems: Rules.problems,
+  cleanValue: cleanValue,
+  sniff: sniff,
+  DocumentError: DocumentError,
+  FIELDS: FIELDS,
+  MAX_BYTES: MAX_BYTES,
+};

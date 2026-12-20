@@ -279,7 +279,7 @@ check("伺服器：怪網址、空內容、跨站請求不會讓它當掉，也�
     assert.strictEqual((await call("/api/crew", { plan_id: "p-none" })).status, 404);
     assert.strictEqual((await call("/api/crew", { program_id: "exe-msc-ads" })).status, 409);
     assert.strictEqual((await call("/api/listen", { text: "政大資管" })).status, 409, "同意之前不聽"); assert.strictEqual((await call("/api/listen", { text: " " })).status, 400);
-    for (const input of [{ type: "consent", level: 1, choice: "grant_form" }, { type: "background", university: "國立政治大學", department: "資管系", grade: { scale: "100", number: 82 }, field_tags: ["data science"] }, { type: "funds", own: 300000, family: 1000000, budget: null }]) await call("/api/turn", { input: input });
+    for (const input of [{ type: "consent", level: 1, choice: "grant_form" }, { type: "background", university: "國立政治大學", department: "資管系", grade: { scale: "100", number: 82 }, field_tags: ["data science"] }, { type: "funds", own: 300000, support: 1000000, budget: null }]) await call("/api/turn", { input: input });
     r = await call("/api/crew", { program_id: "exe-msc-ads", wish: "x".repeat(500) });
     const lines = r.body.trim().split("\n").map(function (x) { return JSON.parse(x); }), last = lines[lines.length - 1].done;
     assert.ok(/ndjson/.test(r.headers["content-type"]) && last && last.proposals.length, r.body.slice(0, 200));

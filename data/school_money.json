@@ -1,0 +1,881 @@
+[
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "glasgow",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "錄取信會寫明截止日；晚繳可能因名額失效；高競爭課程不給延期",
+   "refund": "no",
+   "refund_zh": "14 天內申請全額退；之後只限校方無法提供課程、近親過世、嚴重疾病、沒達成錄取條件、非本人因素的簽證／ATAS 被拒，會扣 25% 手續費；個人財務困難、獎學金沒拿到、延期都不退；須在開學後 30 天內申請；延期可延 2 次，訂金留著",
+   "cooling_off_days": 14,
+   "source_url": "https://www.gla.ac.uk/postgraduate/taught/datasciencemsc/",
+   "quotes": {
+    "amount": "International and EU applicants are required to pay a deposit of £2000 to secure a place on this programme.",
+    "refund": "If a refund request is received within 14 days of the deposit being received a full refund will be issued under the"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [],
+   "note_zh": "直接扣款需英國銀行帳戶；手動分期可刷卡；已付訂金先扣掉再算每期；連續兩期沒繳會取消方案；每期比例頁面未寫；頁面未標年度",
+   "source_url": "https://www.gla.ac.uk/myglasgow/students/payingyourfees/selffundedpaymentmethods/",
+   "quotes": {
+    "plan": "We offer a maximum of eight instalments for tuition and bench fee direct debits, which will normally be collected around the 15th of each month, starting in October"
+   },
+   "max_parts": 8
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "edinburgh",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "some",
+   "amount_gbp": 1500,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "看錄取信；商學院課程錄取後 28 天內；不同課程不同",
+   "refund": "no",
+   "refund_zh": "付款 14 天內可退；之後只限校方無法提供課程、沒達成條件並有證據、簽證／ATAS 被拒（詐欺、資金不足、文件錯誤除外）、特殊狀況；退款後申請會被撤回；延期訂金轉下一年",
+   "cooling_off_days": 14,
+   "source_url": "https://study.ed.ac.uk/postgraduate/fees-funding/tuition-fees/deposits",
+   "quotes": {
+    "amount": "Deposits can vary, but for full-time degree programmes they are normally charged at: £1,500 for a full masters programme £2,500 for a Business School taught programmes",
+    "due": "Your offer letter shows the deadline for paying your deposit.",
+    "refund": "you request a refund of your deposit within 14 days of us receiving the payment"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "第一期（2026/27 為 2026/10/3）",
+     "date": "2026-10-03"
+    },
+    {
+     "pct": 25,
+     "when_zh": "第二期（2026/27 為 2026/12/3）",
+     "date": "2026-12-03"
+    },
+    {
+     "pct": 25,
+     "when_zh": "第三期（2026/27 為 2027/2/3）",
+     "date": "2027-02-03"
+    }
+   ],
+   "note_zh": "用信用卡或簽帳卡自動扣款，不需英國帳戶；2027/28 日期尚未公布，用 2026/27 的；學費減免、訂金先扣掉再算",
+   "source_url": "https://uoe-finance.ed.ac.uk/students/fees/self-funded/instalment",
+   "quotes": {
+    "plan": "For most students registering before 21st September 2026 and paying by instalment for the forthcoming academic year, payments will be taken on three set dates"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "manchester",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2500,
+   "entry_year": null,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "錄取轉為無條件後才付，時間由系所通知；發 CAS 前須付齊",
+   "refund": "no",
+   "refund_zh": "只有簽證被拒（非詐欺）可退，向負責的系所申請；延期可轉用；全額學費獎學金可自動免訂金，部分獎學金仍須付",
+   "cooling_off_days": null,
+   "source_url": "https://www.manchester.ac.uk/study/masters/fees-and-funding/international-student-fees/tuition-fee-deposits/",
+   "quotes": {
+    "amount": "The minimum deposit is £2,500. You can pay up to the full tuition fee for your programme if you wish.",
+    "due": "You can only pay your tuition fee deposit once your offer is unconditional.",
+    "refund": "You may be eligible for a refund if your visa application is refused"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 33.33,
+     "when_zh": "註冊時",
+     "date": null
+    },
+    {
+     "pct": 33.33,
+     "when_zh": "第二期（2026 年 9 月入學研究生為 2027/2/5）",
+     "date": "2027-02-05"
+    },
+    {
+     "pct": 33.33,
+     "when_zh": "第三期（2026 年 9 月入學研究生為 2027/5/12）",
+     "date": "2027-05-12"
+    }
+   ],
+   "note_zh": "2027/28 日期尚未公布，用 2026/27 的；直接扣款需英國帳戶，也可刷卡或匯款；頁面也寫付款會加到 CAS",
+   "source_url": "https://www.studentsupport.manchester.ac.uk/finances/tuition-fees/payments/self-financing-students/direct-debits/",
+   "quotes": {
+    "plan": "you must pay at least one third of your fees online at the point of registration either by card or bank transfer with the remaining tuition fees being payable in two instalments by set dates"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "leeds",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "接受無條件錄取、學術與英文條件都達成後才付；收到校方通知信後，最晚開學前 4 週；沒有固定日期",
+   "refund": "no",
+   "refund_zh": "付款後 14 天內可退；或有認可的贊助者全額付學費；其他理由一律不退；退款後錄取即撤銷不能恢復；9 月入學退款申請截止 2027/11/14",
+   "cooling_off_days": 14,
+   "source_url": "https://www.leeds.ac.uk/masters-fees/doc/tuition-fee-deposits-masters-applicants",
+   "quotes": {
+    "amount": "you will need to pay a tuition fee deposit of £2,000 to receive a Confirmation of Acceptance for Studies (CAS).",
+    "due": "you must pay the deposit or provide acceptable exemption evidence by four weeks before the course start date.",
+    "refund": "If you request a refund within 14 days of the payment being received by the University of Leeds."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "註冊前或當天",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "2 月（直接扣款或手動繳）",
+     "date": null
+    }
+   ],
+   "note_zh": "沒有英國銀行帳戶也可分期：第一期用其他方式付，第二期用線上刷卡或 Flywire 匯款；分期由校方裁量，前期逾期可能被取消；頁面寫「目前學年」，未標 2027",
+   "source_url": "https://students.leeds.ac.uk/tuition-fees/doc/tuition-fee-payment-schedule",
+   "quotes": {
+    "plan": "The tuition fees are payable in two instalments: 50% before or on the day of registration. 50% in February by direct debit or manual payment."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "sheffield",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": null,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "沒有統一日期：錄取信有寫才要繳，多數課程是在無條件錄取信上要求；有給期限而逾期，學校可能撤銷申請。沒繳訂金不發 CAS。金額頁面未標年度（新生頁），2027 的退款規定另頁有寫",
+   "refund": "no",
+   "refund_zh": "2027 入學：接受錄取或繳訂金後 14 天內可無理由申請退款；另有簽證被拒、學校停課或大幅改課、本人或家屬重病或喪親、條件式錄取沒達標、ATAS 被拒等情形可退，需附證明。退款申請最晚 2027-11-01；退款後申請會被撤銷",
+   "cooling_off_days": 14,
+   "source_url": "https://sheffield.ac.uk/fees/fee-deposits",
+   "quotes": {
+    "amount": "Self-financed students are required to pay a deposit of £2,000, except for some programmes of study in dentistry where the deposit is £5,000.",
+    "due": "You'll only need to pay the deposit when we ask you in an offer letter. For most courses, this will be the Unconditional offer letter.",
+    "refund": "If you request a refund within 14 days of accepting an offer or paying the deposit (we won't require evidence for this reason)."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "10 月（註冊時）",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "2 月",
+     "date": null
+    }
+   ],
+   "note_zh": "需自付至少 £1,000 且修滿整個學年；要先繳訂金才會出現分期選項（£2,000 訂金會從第一期扣）。沒有英國銀行帳戶用 Flywire 或 Convera，有的話只能用 Direct Debit。頁面寫「例如」，沒有列固定日期",
+   "source_url": "https://sheffield.ac.uk/new-students/tuition-fees/pay-your-fees-important-reading",
+   "quotes": {
+    "plan": "you can pay in two instalments - for example, 50% in October and 50% in February."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "southampton",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": null,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "接受錄取後繳，日期寫在錄取信；需要更多時間可在申請系統申請延期，逾期未繳錄取可能被撤銷。適用大多數全職碩士，要看課程頁「Fees, Costs and Funding」。全額獎學金／贊助可免。申請頁、付款頁未標年度",
+   "refund": "no",
+   "refund_zh": "依 2023 年 8 月版退款政策：接受錄取後 14 天內可取消；不可抗力導致無法開課或入學；學校停開或大幅改課；沒達到學術條件或英文條件；因學校的失誤被拒簽（一般被拒簽不在清單）。申請最晚當年 9 月 30 日，21 天內回覆",
+   "cooling_off_days": 14,
+   "source_url": "https://cdn.southampton.ac.uk/study/postgraduate-taught/apply",
+   "quotes": {
+    "amount": "Overseas students on most full-time postgraduate courses need to pay £2,000 of their tuition fee in advance as a deposit.",
+    "due": "Your deposit needs to be paid after you accept your offer and your offer letter will tell you when the deposit needs to be paid",
+    "refund": "If you are refused a visa by UKVI because of a University of Southampton error."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 34,
+     "when_zh": "開學前（2026 年度日期：9 月 21 日）",
+     "date": null
+    },
+    {
+     "pct": 33,
+     "when_zh": "2026 年度日期：1 月 4 日",
+     "date": null
+    },
+    {
+     "pct": 33,
+     "when_zh": "2026 年度日期：4 月 12 日",
+     "date": null
+    }
+   ],
+   "note_zh": "自費者可選 3 期；2027 年度日期還沒公布，日期欄留空，括號內是 2026 入學的日期。贊助單位不能分期",
+   "source_url": "https://www.southampton.ac.uk/courses/fees/pay.page",
+   "quotes": {
+    "plan": "34% of your fees Monday 21 September 2026 33% of your fees by Monday 04 January 2027 33% of your fees by Monday 12 April 2027"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "bristol",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "some",
+   "amount_gbp": 2000,
+   "entry_year": 2026,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "日期寫在錄取信，沒有 2027 統一日期。多數 £2,000；學校政策寫「特定國家或地區」可能要求提高到 £15,000，頁面沒寫是哪些地區，台灣是否適用要看錄取信。有外部贊助證明可免。政策文件是 2026 入學版，費用頁未標年度",
+   "refund": "no",
+   "refund_zh": "不可轉讓、原則不退，例外：14 天內取消、簽證被拒（非詐欺或自己的錯）、學校停課、學術條件沒達標（英文沒過不算）、資助在繳費後被撤回（需正式文件）、特殊情況。核准退款會扣 £200 行政費；申請截止當年 11 月 16 日下午 5 點；可延一年（要在 12 月 15 日前確認延期）",
+   "cooling_off_days": 14,
+   "source_url": "https://www.bristol.ac.uk/study/postgraduate/fees-and-funding/",
+   "quotes": {
+    "amount": "International applicants who are made an offer for a taught postgraduate programme will be required to pay a deposit to secure their place.",
+    "due": "If a deposit is required, it will be clearly stated in the offer letter along with any applicable deadlines and instructions for payment.",
+    "refund": "Refunds will be made to students who have been refused a student visa, provided the reason for refusal is not"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "開學前（2026 年度日期：10 月 12 日）",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "2026 年度日期：1 月 25 日",
+     "date": null
+    }
+   ],
+   "note_zh": "國際碩士生可一次付清或分 2 期；有英國銀行帳戶可設 Direct Debit，否則手動付款。2027 年度日期未公布，括號內為 2026 入學日期；註冊時須在到期日前至少付 50%",
+   "source_url": "https://www.bristol.ac.uk/students/support/finances/pay-your-fees/when-to-pay/",
+   "quotes": {
+    "plan": "Postgraduate students: International You can pay your fees in full or in two instalments using your financial statement"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "warwick",
+  "checked_at": "2026-12-20",
+  "deposit": null,
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2027,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "第一學期第一天",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "第二學期第一天",
+     "date": null
+    }
+   ],
+   "note_zh": "全職碩士可一次付清或選唯一的分期方案；條款寫 2027/28 學費應在 2027-10-04 繳清，與 WMG 頁寫的 2027-09-27 開學日不同，學期日期要看學校公布。逾期 21 天收 £20 行政費；條款頁是 2027 入學版",
+   "source_url": "https://warwick.ac.uk/study/postgraduate/apply/pgadmissions/offerholders/terms_and_conditions/",
+   "quotes": {
+    "plan": "50% of tuition fees due on the first day of term 1 · 50% of tuition fees due on the first day of term 2"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "birmingham",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 3000,
+   "entry_year": 2026,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "日期寫在申請者入口網站，沒有統一日期；逾期錄取可能被撤銷，可申請延期。沒繳不發 CAS。有獎學金或財力保證證明可免。High Fliers 獎學金另要求 3/31 或 5/31 前繳。政策頁的退款期限是 2026-10-31，為 2026 入學版，2027 版未見",
+   "refund": "no",
+   "refund_zh": "原則不退，例外：接受後 14 天內取消；簽證被拒（非詐欺）；學校停課；因本人無法控制的原因無法赴英（需證明）；資格被學校認定不合格（若以低於門檻成績被收則不退）；延期可保留一年。完成線上註冊與居留權檢查後完全不退。退款申請 2026 入學版截止 2026-10-31",
+   "cooling_off_days": 14,
+   "source_url": "https://www.birmingham.ac.uk/university/colleges/professional/external/admissions/deposit-refund-policy-pgt",
+   "quotes": {
+    "amount": "International students issued an offer to study a Postgraduate taught programme are required to pay a tuition fee deposit of £3,000 to secure your place.",
+    "due": "Deposit payments must be received by the deadline date specified in the applicant portal. Failure to pay the deposit by the required date may result in your offer being withdrawn.",
+    "refund": "Refunds will be made if you have been refused a student visa, provided the reason for refusal is not due to a fraudulent application."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [],
+   "note_zh": "只能 Direct Debit，需要英國銀行帳戶；學校頁面沒列比例與固定日期，總額超過約 £9,500 要加收不退的利息（頁面寫約 1.1%，該頁較舊，未驗證現行數字）；註冊後才會拿到付款時間表",
+   "source_url": "https://www.birmingham.ac.uk/study/postgraduate/apply/offer-holder-hub/fees-and-funding",
+   "quotes": {
+    "plan": "You can choose to spread the cost of your tuition over monthly or termly instalments by Direct Debit only."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "nottingham",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 4500,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [
+    {
+     "offer_from": null,
+     "offer_to": null,
+     "due": "2027-09-17"
+    }
+   ],
+   "due_zh": "簽證用 CAS 訂金 £4,500，錄取轉無條件並正式接受後才付；9 月 27 日開學的最晚期限 2027-09-17；想拿 MSc 早鳥包要在 2027-04-30 前接受並付訂金。商學院另外要先付 £2,000 課程訂金（頁面未標年度，且仍寫舊簽證名稱 Tier 4，要再確認）",
+   "refund": "no",
+   "refund_zh": "14 天內申請、簽證被拒、沒達到錄取條件（要有努力證明）、課程被取消可退，退款扣 £100 行政費；經濟困難或情況改變不退；延期入學訂金會保留",
+   "cooling_off_days": 14,
+   "source_url": "https://www.nottingham.ac.uk/fabs/finance/frequentlyaskedquestions/cas-deposits.aspx",
+   "quotes": {
+    "amount": "For a taught masters programme the CAS deposit is £4,500.",
+    "due": "Your deposit is an advance payment of tuition fees and will be deducted from the fees charged to you after you register for your course.",
+    "refund": "Your refund request is made within 14 calendar days of the initial payment date."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2027,
+   "plan": [],
+   "note_zh": "學費分期繳，期限登入 NottinghamHub 才看得到；頁面沒寫期數與比例",
+   "source_url": "https://www.nottingham.ac.uk/pgstudy/already-applied/accepted.aspx",
+   "quotes": {
+    "plan": "Tuition fees are paid in instalments. Payment deadlines for your instalments are displayed in the"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "durham",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": 2026,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "全職授課型碩士的海外生要付 £2,000；錄取轉無條件後 4 週內付，最晚 7 月 31 日；2027 入學的版本頁面沒有，這是 2026 年版資料。錄取信會寫明金額和期限（通常 6 週內）",
+   "refund": "no",
+   "refund_zh": "付款後 14 天冷靜期內、且沒送簽證申請，可全額退；之後除非簽證被拒，否則不退；退款要在 10 月 31 日前申請並扣 £200 行政費（2026/27 錄取政策）；招生手冊則寫只有非常特殊情況才退，兩份寫法不完全一致。註冊上課後訂金抵學費",
+   "cooling_off_days": 14,
+   "source_url": "https://www.durham.ac.uk/media/durham-university/study/study---postgraduate/pdfs/6586---DU-Marketing---PG-Offer-Guide-2026_SCREEN_Spreads.pdf",
+   "quotes": {
+    "amount": "If you are a PGT overseas full-time applicant you will be required to pay a tuition fee deposit of £2000.",
+    "due": "All deposits must be paid by 31 July. However if you achieve your conditions and go unconditional within 4 weeks of the deadline",
+    "refund": "Tuition fee deposits can only be refunded in very exceptional circumstances. Please see our full deposit policy for further information."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [],
+   "note_zh": "分三期，日期是 2026/27 年度表；直接扣款要有英國銀行帳戶且 11/15 前設定，沒有的話可用 Flywire 等一次付。各期比例官網這頁沒寫，不確定是否平分",
+   "source_url": "https://www.durham.ac.uk/study/postgraduate/tuition-fees-and-charges/how-to-pay-your-invoice/",
+   "quotes": {
+    "plan": "the collection dates are extended to 1st December, 1st February and 1st June or the next working day"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": true,
+   "note": "已逐筆看過官網的碩士獎學金清單，其他的限特定國籍、科系或校友"
+  },
+  "tips": [
+   {
+    "text": "認識艾希特大學校友的話，可以請對方推薦，首年學費減 20%；能不能和其他獎學金一起拿要問學校",
+    "pct": 20,
+    "source_url": "https://www.exeter.ac.uk/study/funding/alumni-discounts/",
+    "quote": "refer friends and family to receive 20% off their first year postgraduate tuition fees when they enrol"
+   }
+  ],
+  "school_id": "exeter",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2500,
+   "entry_year": 2027,
+   "counts_toward_tuition": null,
+   "due_rules": [
+    {
+     "offer_from": "2026-09-30",
+     "offer_to": "2027-01-31",
+     "due": "2027-04-01"
+    },
+    {
+     "offer_from": "2027-02-01",
+     "offer_to": "2027-05-31",
+     "due": "2027-07-01"
+    }
+   ],
+   "due_zh": "9 月底到 2027/1/31 的錄取：2027/4/1 前；2/1 到 5/31 的錄取：2027/7/1 前；6 月錄取 4 週內，8 月錄取 2 週內",
+   "refund": "no",
+   "refund_zh": "付款後 14 天冷靜期可全額退；之後原則不退，例外：簽證被拒、校方因預審不發 CAS、英文或學術條件沒達成、特殊狀況（校方裁量）；須在開學日後 30 天內書面申請。延期入學訂金轉到下一期",
+   "cooling_off_days": 14,
+   "source_url": "https://www.exeter.ac.uk/masters-degrees/fees/tuition-fee-deposit/",
+   "quotes": {
+    "amount": "International applicants (excluding Ghana) £2,500",
+    "due": "Offers made between the end of September 2026 and 31 January 2027 will have a deposit deadline of 1 April 2027.",
+    "refund": "After the 14-day cooling off period the University of Exeter policy on deposit refunds is that deposits are non-refundable except in cases where:"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "第一學期（2026/27 年度為 2026/11/9）",
+     "date": "2026-11-09"
+    },
+    {
+     "pct": 50,
+     "when_zh": "第二學期（2026/27 年度為 2027/1/18）",
+     "date": "2027-01-18"
+    }
+   ],
+   "note_zh": "以 2026/27 九月入學的日期為例，2027/28 日期尚未公布；超過 2 期可用循環刷卡計畫（RCP）；獎學金先從年費扣掉，餘額再分期",
+   "source_url": "https://www.exeter.ac.uk/students/finance/studentfees/",
+   "quotes": {
+    "plan": "Tuition fees can be paid in more than 2 instalments by setting up a Recurrent Card Payment (RCP) plan."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "york",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 3000,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [
+    {
+     "offer_from": null,
+     "offer_to": null,
+     "due": "2027-09-01"
+    }
+   ],
+   "due_zh": "需要學生簽證的 PGT 申請者付 £3,000（住在迦納者 £12,000）；接受有條件錄取後即可付，截止 2027-09-01 23:59（英國時間）；有認可獎學金或贊助可申請免付",
+   "refund": "conditional",
+   "refund_zh": "有條件錄取：任何理由都可退（錄取會被撤回）；無條件錄取：原則不退，但付款 14 天內申請、簽證或 ATAS 被拒、課程取消、特殊情況可退；退款申請最晚 2027-10-22；延期則訂金保留",
+   "cooling_off_days": 14,
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/fees/pay/fee-deposits/",
+   "quotes": {
+    "amount": "The standard tuition fee deposit for 2027/28 entry is £3,000.",
+    "due": "The deadline to pay your deposit for 2027/28 entry is 11.59pm BST on 1 September 2027.",
+    "refund": "If your offer is still conditional, you can request a deposit refund for any reason providing you agree to your application being withdrawn."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "10 月",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "1 月",
+     "date": null
+    }
+   ],
+   "note_zh": "國際生 9／10 月入學分兩期各 50%，自動適用不用申請；有遲繳紀錄可能被拒；頁面沒標年度與確切日期",
+   "source_url": "https://www.york.ac.uk/study/postgraduate-taught/fees/pay/",
+   "quotes": {
+    "plan": "You can pay in instalments, depending on the amount, duration of your studies, and whether you have a history of late payments."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "bath",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2500,
+   "entry_year": null,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "工程設計／人文社科／理學院全職碩士 £2,500；管理學院碩士（商業分析）£2,000；收到錄取信後 4 週內付，接受錄取時一併付；有認可資助或獎學金可申請免付或延期。頁面沒標年度",
+   "refund": "no",
+   "refund_zh": "原則不退；付款 14 天內可退、沒達到錄取條件（要證明有努力）、非自身因素拿不到簽證、課程被取消可退；特殊情況由校方裁量；註冊時從學費扣除",
+   "cooling_off_days": 14,
+   "source_url": "https://www.bath.ac.uk/legal-information/deposits-for-taught-postgraduate-courses/",
+   "quotes": {
+    "amount": "£2,500 deposit for Faculty of Engineering & Design, Faculty of Humanities & Social Sciences, and Faculty of Science full-time courses",
+    "due": "You must pay your deposit no more than four weeks after you receive your offer letter.",
+    "refund": "have not been able to secure a visa due to circumstances beyond your control, such as visa processing delays"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [],
+   "note_zh": "自費生可分兩期；比例與日期頁面沒寫；有遲繳紀錄可能被拒",
+   "source_url": "https://www.bath.ac.uk/legal-information/terms-and-conditions-for-tuition-fee-payment/",
+   "quotes": {
+    "plan": "Tuition fees are payable annually upon registration; the University allows self-funding students to pay in two instalments"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "lancaster",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "some",
+   "amount_gbp": null,
+   "entry_year": null,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "部分課程要，金額和期限寫在錄取信（頁面沒寫金額）；一般要在接受錄取時用申請入口付",
+   "refund": "no",
+   "refund_zh": "原則不退；付款後 14 天內申請可退；簽證被拒、沒達到錄取學業條件（要有努力證明）、重大特殊情況可退；最晚開學後 30 天內提出；退回原付款帳戶",
+   "cooling_off_days": 14,
+   "source_url": "https://www.lancaster.ac.uk/study/fees-and-funding/deposits-payments-and-refunds/",
+   "quotes": {
+    "amount": "Any deposit that you pay will be credited to your fee account at Lancaster University and will be deducted from the total fee payable at registration.",
+    "due": "We will let you know in the offer letter if a deposit is required and you will be given a deadline date when this is due to be paid.",
+    "refund": "If you request a refund within 14 days of it being paid, we will refund your deposit in line with the United Kingdom"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "第一學期第一天（10 月）",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "第二學期第一天（1 月）",
+     "date": null
+    }
+   ],
+   "note_zh": "自費生可分兩期，各半；頁面沒標年度，確切日期要登入付款入口才看得到",
+   "source_url": "https://www.lancaster.ac.uk/welcome/campus-learners/pay-your-fees/",
+   "quotes": {
+    "plan": "In two equal instalments due on the first day of term 1 (October) and the first day of term 2 (January)."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "kcl",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "依錄取日期往後算：1 月前錄取給 2 個月；1/1 至 3/31 錄取給 1 個月；4/1 至 7/15 給 2 週；7/16 至 8/17 給 1 週；8/18 起給 3 天",
+   "refund": "no",
+   "refund_zh": "頁面寫不可退，但學校條款第 6.3 條列有例外（細節在錄取信，頁面未列）；14 天內取消會全額退還；若確認拿到全額學費獎學金可退；因英國學生貸款資格不符而不退的規定，對台灣生不適用",
+   "cooling_off_days": 14,
+   "source_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses/data-science-msc/fees",
+   "quotes": {
+    "amount": "The Home deposit is £500. The International deposit is £2000.",
+    "due": "If you receive an offer between 1 January and 31 March, payment is due within one month of receiving the offer.",
+    "refund": "If you cancel your acceptance within the 14 day Cancellation Period, we will reimburse any tuition fee payment including any deposit received"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "10 月 31 日前（訂金從第一期扣除）",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "1 月 31 日前",
+     "date": null
+    }
+   ],
+   "note_zh": "海外與研究所學生帳單約 10 月第二週開出，分兩期；頁面未標年度；一般分期計畫不另提供",
+   "source_url": "https://www.kcl.ac.uk/student-fees/when-to-pay-my-fees",
+   "quotes": {
+    "plan": "The first instalment of 50% is due by 31 October with the deposit automatically deducted from the 1st instalment"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "liverpool",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 2000,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [
+    {
+     "offer_from": null,
+     "offer_to": null,
+     "due": "2027-09-06"
+    }
+   ],
+   "due_zh": "2027 年 9 月入學統一 2027-09-06 前；想拿提早繳訂金獎要在 2027-06-11 前；金額為「通常最低 2 千」，2026/27 政策 PDF 寫「最高 5 千」，兩者不同，以錄取信為準",
+   "refund": "no",
+   "refund_zh": "原則不退，例外：付款後 14 天內取消、簽證被拒、ATAS 被拒、課程取消、無法達成錄取條件（需證據）等；2027 入學的退款政策另有 PDF（未讀）",
+   "cooling_off_days": 14,
+   "source_url": "https://www.liverpool.ac.uk/international/scholarships-and-fees/tuition-fees/deposit/",
+   "quotes": {
+    "amount": "you'll usually need to pay a minimum deposit of £2,000",
+    "due": "The deadline for paying your deposit for all master's courses starting in September 2027 is Monday 6 September 2027.",
+    "refund": "The deposit is non-refundable other than in certain circumstances."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 60,
+     "when_zh": "收到帳單時（訂金從這期扣除）",
+     "date": null
+    },
+    {
+     "pct": 40,
+     "when_zh": "2027-02-01（2026 九月入學）",
+     "date": "2027-02-01"
+    }
+   ],
+   "note_zh": "頁面只有 2026/27 日期；2027/28 日期未公布；應付金額少於 500 英鎊須一次付清",
+   "source_url": "https://www.liverpool.ac.uk/feespayment/tuition/self-funding/paying-in-instalments/",
+   "quotes": {
+    "plan": "For Overseas Undergraduate and Postgraduate Taught students, instalments are in 60%/40% payments."
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "st-andrews",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 4000,
+   "entry_year": null,
+   "counts_toward_tuition": true,
+   "due_rules": [],
+   "due_zh": "依錄取信上寫的日期，頁面沒給固定日；沒付就視為放棄錄取；頁面未標年度，只標示目前的錄取後流程",
+   "refund": "no",
+   "refund_zh": "只有幾種情況可退：不符錄取條件或學術條件、有醫療理由與證明、英國學生簽證被拒、課程當時已額滿、14 天法定冷靜期內取消；須在課程開始日起 30 天內填表申請",
+   "cooling_off_days": 14,
+   "source_url": "https://www.st-andrews.ac.uk/study/postgraduate/apply/after/",
+   "quotes": {
+    "amount": "you are required to pay a pre-payment fee of £4,000 GBP against the balance of your tuition fee",
+    "due": "your offer letter will clearly state the date by which your offer is required to be accepted and the pre-payment is required to be paid",
+    "refund": "Pre-payments will only be refunded under the following circumstances"
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": 2026,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "學年開始前",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "第一期後六個月",
+     "date": null
+    }
+   ],
+   "note_zh": "頁面只有 2026-27 日期；另有 3 期信用卡計畫（33%／33%／34%，2026-10-08、2027-01-07、2027-04-07，配合英國貸款發放日）與 12 期月繳；必須先付清或設好分期才能註冊；訂金須一次付清、不能分期",
+   "source_url": "https://www.st-andrews.ac.uk/guides/payment-deadlines/",
+   "quotes": {
+    "plan": "50% before the start of your academic year 50% six months after your first instalment"
+   }
+  }
+ },
+ {
+  "coverage": {
+   "full": false,
+   "note": "只查了全校和商學院的獎學金，系所自己的沒有逐一查"
+  },
+  "tips": [],
+  "school_id": "newcastle",
+  "checked_at": "2026-12-20",
+  "deposit": {
+   "required": "yes",
+   "amount_gbp": 3000,
+   "entry_year": 2027,
+   "counts_toward_tuition": true,
+   "due_rules": [
+    {
+     "offer_from": null,
+     "offer_to": null,
+     "due": "2027-07-30"
+    }
+   ],
+   "due_zh": "台灣屬一般國際生：3 千英鎊，2027-07-30 前（或交贊助證明）；孟加拉、斯里蘭卡、巴基斯坦與非洲為 5 千；需 ATAS 的課程期限延到 2027-08-13",
+   "refund": "no",
+   "refund_zh": "通常不可退，會在註冊時抵學費；特定情況可退，條件與期限見另一份退款政策（未讀）",
+   "cooling_off_days": null,
+   "source_url": "https://www.ncl.ac.uk/postgraduate/applications-offers/offer-guide/",
+   "quotes": {
+    "amount": "You are required to pay a deposit of £3,000 or submit an official letter of sponsorship by 30 July 2027.",
+    "due": "You are required to pay a deposit of £3,000 or submit an official letter of sponsorship by 30 July 2027.",
+    "refund": "Usually your deposit is non-refundable and we'll deduct it from your tuition fees."
+   }
+  },
+  "instalments": {
+   "allowed": "yes",
+   "entry_year": null,
+   "plan": [
+    {
+     "pct": 50,
+     "when_zh": "註冊時",
+     "date": null
+    },
+    {
+     "pct": 50,
+     "when_zh": "一月最後一個工作日",
+     "date": null
+    }
+   ],
+   "note_zh": "全額在註冊週內付清可享 2% 折扣；逾期每期可能加收 25 英鎊；頁面未標年度，只寫國際學費生的分期方式",
+   "source_url": "https://www.ncl.ac.uk/tuition-fees/how-to-pay/instalments/",
+   "quotes": {
+    "plan": "50% of the tuition fee balance paid as a condition of registration and 50% due on the last working day in January"
+   }
+  }
+ }
+]

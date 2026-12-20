@@ -22,7 +22,7 @@ const QUESTIONS = [
   { path: "goal.intake", tier: "required", label: "預計入學", ask: "入學時間" },
   { path: "finance.budget_cap_twd", tier: "required", label: "預算上限", ask: "預算上限" },
   { path: "finance.own_funds_twd", tier: "calc", label: "自備款", ask: "自備資金" },
-  { path: "finance.family_support_twd", tier: "calc", label: "家庭支援", ask: "家庭支援" },
+  { path: "finance.family_support_twd", tier: "calc", label: "其他支援", ask: "其他支援（例如家人、公司補助）" },
   // 下面兩題只有算貸款時才用得到；要先知道學校保險才會算貸款，所以到那時候才問（when: "loan"）
   { path: "finance.family_income_band", tier: "calc", when: "loan", label: "家庭年收入級距", ask: "家庭年收入" },
   { path: "finance.expected_monthly_income_twd", tier: "calc", when: "loan", label: "畢業後預期月收入", ask: "畢業後預期月薪" },

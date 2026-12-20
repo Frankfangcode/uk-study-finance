@@ -100,6 +100,8 @@ function candidateFrom(program, result, projection, ctx) {
     notes: result.notes,
     scholarships: scholarships,
     timeline: E.timeline(program, scholarships, ctx.data),
+    deadline: program.deadline ? { date: program.deadline.date || null, source_url: program.deadline.source_url || null } : null,
+    pay_rules: E.payRules(program, ctx.data, (projection.goal || {}).intake),
     reason: null,
     reason_by: null,
   };

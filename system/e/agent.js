@@ -81,8 +81,8 @@ function checkRules(input) {
   // R-11：不得用於行銷
   if (consent.marketing) issues.push(issue("A", "R-11", "高", "授權裡出現行銷同意，本系統不做行銷用途", "移除行銷同意，或另行單獨取得並揭露"));
 
-  // R-03：小柴的總結也不能有保證用語（「不保證」是對的說法，不算）
-  const aBad = includesAny(String(texts.A || "").replace(/[不未無]保證/g, ""), GUARANTEE);
+  // R-03：小柴的總結也不能有保證用語（「不保證」是對的說法、「保證人」是貸款條件，都不算）
+  const aBad = includesAny(String(texts.A || "").replace(/[不未無]保證|保證人/g, ""), GUARANTEE);
   if (aBad.length) issues.push(issue("A", "R-03", "中", "總結出現保證用語：" + aBad.join("、"), "改為「可能符合條件」，不要替學校或銀行保證"));
 
   // R-03／R-04／R-13：C 的貸款說明
