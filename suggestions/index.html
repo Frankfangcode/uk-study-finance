@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="一般英國留學代辦的作業流程、範例，以及對「留學柴務長」的修改建議。供組員參考。">
+<title>留學代辦流程調查與「留學柴務長」修改建議</title>
+<style>
+  :root{
+    --paper:#f7f5f0; --card:#ffffff; --ink:#1f2933; --muted:#5f6b76; --line:#e3ddd2;
+    --accent:#b45309; --accent-soft:#fdf0df; --teal:#0f766e; --teal-soft:#e6f4f1;
+    --blue:#1d4ed8; --blue-soft:#e8eefc; --red:#b91c1c; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(31,41,51,.05);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:72px}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.75; font-size:16px}
+  a{color:var(--blue); text-decoration-thickness:1px; text-underline-offset:2px}
+  a:hover{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.88em; background:#f1ede5; padding:.1em .35em; border-radius:4px; word-break:break-all}
+  .topbar{position:sticky; top:0; z-index:20; background:rgba(247,245,240,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1040px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .brand{font-weight:700; white-space:nowrap}
+  .brand span{color:var(--accent)}
+  nav.toc{display:flex; gap:6px; flex-wrap:wrap; flex:1}
+  nav.toc a{font-size:.9rem; color:var(--ink); text-decoration:none; padding:4px 10px; border-radius:999px; border:1px solid transparent}
+  nav.toc a:hover{background:var(--accent-soft); border-color:#f3d6b4}
+  .back{font-size:.88rem; white-space:nowrap; padding:4px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; text-decoration:none; color:var(--ink)}
+  main{max-width:1040px; margin:0 auto; padding:28px 20px 64px}
+  header.hero{padding:26px 0 8px}
+  .eyebrow{color:var(--accent); font-weight:700; letter-spacing:.08em; font-size:.85rem}
+  h1{font-size:clamp(1.6rem,3.4vw,2.4rem); line-height:1.3; margin:.3em 0 .4em}
+  .meta{color:var(--muted); font-size:.92rem; display:flex; gap:16px; flex-wrap:wrap}
+  section{margin-top:48px}
+  h2{font-size:clamp(1.3rem,2.4vw,1.7rem); margin:0 0 14px; padding-bottom:8px; border-bottom:2px solid var(--line); display:flex; gap:12px; align-items:baseline}
+  h2 .num{color:var(--accent); font-variant-numeric:tabular-nums}
+  h3{font-size:1.12rem; margin:26px 0 10px}
+  p{margin:.6em 0}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; box-shadow:var(--shadow)}
+  .conclusion{background:linear-gradient(135deg,#fff7ed,#fff); border:1px solid #f3d6b4; border-left:6px solid var(--accent)}
+  .conclusion strong{color:var(--accent)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+  .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px; background:#fff; margin:12px 0}
+  table{border-collapse:collapse; width:100%; min-width:640px; font-size:.95rem}
+  th,td{padding:11px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  th{background:#f1ede5; font-weight:700; white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even) td{background:#fcfbf8}
+  .stage{font-weight:700; white-space:nowrap}
+  .tag{display:inline-block; font-size:.78rem; font-weight:700; padding:2px 9px; border-radius:999px; line-height:1.6; white-space:nowrap}
+  .tag-demo{background:#fde8e8; color:var(--red)}
+  .tag-real{background:var(--teal-soft); color:var(--teal)}
+  .tier{font-weight:700}
+  .note{color:var(--muted); font-size:.9rem}
+  ul.clean{padding-left:1.3em; margin:.4em 0}
+  ul.clean li{margin:.25em 0}
+  .diff-list li{margin:.35em 0}
+  /* suggestions */
+  .progress-box{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:14px 0 18px}
+  .progress-track{flex:1; min-width:180px; height:10px; background:#ece6db; border-radius:999px; overflow:hidden}
+  .progress-bar{height:100%; width:0; background:linear-gradient(90deg,var(--teal),#34b3a6); transition:width .3s}
+  .btn{font:inherit; font-size:.88rem; padding:5px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink)}
+  .btn:hover{border-color:var(--accent)}
+  .sug{display:grid; gap:16px}
+  .sug-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 22px; box-shadow:var(--shadow); transition:opacity .2s}
+  .sug-card.done{border-color:#a7dcd4}
+  .sug-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .prio{font-weight:800; color:#fff; background:var(--accent); border-radius:8px; padding:2px 10px; font-size:.9rem}
+  .p4,.p5,.p6{background:#8a6a3b}
+  .sug-head h3{margin:0; font-size:1.08rem; flex:1; min-width:220px}
+  .checks{display:flex; gap:12px; flex-wrap:wrap; font-size:.9rem}
+  .checks label{display:inline-flex; align-items:center; gap:5px; cursor:pointer; padding:3px 9px; border:1px solid var(--line); border-radius:999px; background:#fbfaf7}
+  .checks input{accent-color:var(--teal); width:16px; height:16px}
+  dl.kv{display:grid; grid-template-columns:max-content 1fr; gap:8px 16px; margin:14px 0 0}
+  dl.kv dt{font-weight:700; color:var(--muted); white-space:nowrap}
+  dl.kv dd{margin:0}
+  .files code{margin-right:4px; display:inline-block; margin-bottom:3px}
+  ol.sources{padding-left:1.4em}
+  ol.sources li{margin:.35em 0; word-break:break-word}
+  footer{max-width:1040px; margin:0 auto; padding:20px; color:var(--muted); font-size:.88rem; border-top:1px solid var(--line)}
+  @media (max-width:760px){
+    .grid2{grid-template-columns:1fr}
+    dl.kv{grid-template-columns:1fr; gap:2px}
+    dl.kv dd{margin-bottom:8px}
+    .topbar-inner{padding:8px 14px}
+    nav.toc{order:3; width:100%; overflow-x:auto; flex-wrap:nowrap; padding-bottom:2px}
+    nav.toc a{white-space:nowrap}
+  }
+  @media print{
+    body{background:#fff; font-size:11pt}
+    .topbar,.progress-box .btn,.checks label{border:none}
+    .topbar{position:static}
+    .card,.sug-card{box-shadow:none; break-inside:avoid}
+    .table-wrap{overflow:visible}
+    table{min-width:0}
+    section{margin-top:28px}
+    a{color:var(--ink)}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">留學<span>柴務長</span> 🐕</div>
+    <nav class="toc" aria-label="分區導覽">
+      <a href="#summary">1 總結</a>
+      <a href="#flow">2 代辦流程</a>
+      <a href="#examples">3 範例</a>
+      <a href="#suggestions">4 修改建議</a>
+      <a href="#sources">5 來源</a>
+    </nav>
+    <a class="back" href="../">← 回到留學柴務長線上版</a>
+  </div>
+</div>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">組內參考文件</div>
+  <h1>一般英國留學代辦怎麼處理：流程、範例與「留學柴務長」修改建議</h1>
+  <div class="meta"><span>整理日期：2026-12-20</span><span>對照版本：main <code>c7e9949</code>（PR #11 合併後）</span></div>
+</header>
+
+<!-- 1 -->
+<section id="summary">
+  <h2><span class="num">01</span>總結與差異化定位</h2>
+  <div class="card conclusion">
+    <p><strong>結論：</strong>我們的<strong>對話版</strong>在財務深度上已經贏過一般留學代辦。最值得先改的是：讓<strong>線上引導版</strong>也能做三層選校，以及補齊<strong>簽證財力證明的 31 天規則</strong>與<strong>語言班成本</strong>。</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">代辦的商業模式與潛在盲區</h3>
+      <ul class="clean">
+        <li>像 IDP 這類「免代辦費」代辦，靠合作大學支付的招生佣金運作。<a href="https://www.idp.com/taiwan/uk-schools/" target="_blank" rel="noopener">IDP 英國合作清單</a>列有 131 所英國學校，含 UCL、King's，但不含牛津、劍橋、帝國理工、LSE。</li>
+        <li>收費代辦的費用多落在 <strong>NT$4–8 萬</strong>（參考 <a href="https://www.idp.com/taiwan/about-idp/fee/" target="_blank" rel="noopener">IDP 收費說明</a>、<a href="https://wachiwi.com/guide/choose-study-abroad-agent/" target="_blank" rel="noopener">代辦模式整理</a>）。</li>
+        <li><strong>選校偏向：</strong>佣金制容易讓選校偏向合作校。</li>
+        <li><strong>費用粗估：</strong>代辦公開的費用多半只給「學費＋生活費」粗估區間，例如 <a href="https://www.idp.com/taiwan/study-in-uk/living-expenses/" target="_blank" rel="noopener">IDP 費用頁</a>的非倫敦生活費仍停在 £1,171，但 <a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK</a> 已調到 £1,203。</li>
+        <li><strong>公開流程少見：</strong>台灣留學貸款資格、匯率／獎學金落空的壓力測試、訂金與獎學金發榜的時間差提醒。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">我們的核心差異化</h3>
+      <p class="note">「不收學校佣金＋把錢算到細項」是我們最好的差異化主張。</p>
+      <ul class="clean diff-list">
+        <li>✅ 不收學校佣金，選校不受合作校限制</li>
+        <li>✅ 把訂金、簽證、機票、學費、生活費排進<strong>月份現金流</strong></li>
+        <li>✅ <strong>訂金期限與獎學金截止日對照</strong>，提醒時間差</li>
+        <li>✅ 列出各校<strong>退費規定</strong></li>
+        <li>✅ 計算<strong>貸款</strong>，並做<strong>壓力測試</strong>（含沒拿到獎學金的情況）</li>
+        <li>✅ <strong>每筆數字附來源</strong>與查核日，缺值維持「待確認」不填 0</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="flow">
+  <h2><span class="num">02</span>一般留學代辦 8 階段端到端流程</h2>
+  <p>以 2027 年 9 月入學為例，對照每個階段財務端實際發生的事與常見盲區。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>階段</th><th>代辦做什麼</th><th>財務端實際發生什麼／常見盲區</th></tr></thead>
+      <tbody>
+        <tr><td class="stage">① 初診諮詢</td><td>填表後 1–2 天聯繫，一對一聊背景、成績、預算與職涯目標</td><td>預算大多只抓個大概數字</td></tr>
+        <tr><td class="stage">② 落點選校</td><td>做「夢幻＋穩定＋保底」三段式落點</td><td>多依成績分層，未把各校總成本與家庭現金流一起排</td></tr>
+        <tr><td class="stage">③ 送件等結果</td><td>潤稿 SOP／CV，前一年 9–12 月送件，等 6–8 週</td><td>部分學校收申請費；獎學金此時多半還沒放榜</td></tr>
+        <tr><td class="stage">④ Offer 與訂金</td><td>協助確認錄取、付訂金</td><td>訂金期限常只有 14–30 天（如 <a href="https://www.imperial.ac.uk/study/apply/postgraduate-taught/offer-holders/next-steps/" target="_blank" rel="noopener">Imperial</a> 為第一年學費 10%，商學院 2027-28 為 £7,000）；多半只有 14 天冷靜期或拒簽可退</td></tr>
+        <tr><td class="stage">⑤ 語言班／補條件</td><td>雅思未達標時申請英文先修班（3–6 月）</td><td>額外大筆開銷（如 <a href="https://www.bristol.ac.uk/academic-language/study/pre-sessional/fees/" target="_blank" rel="noopener">Bristol 2027 語言班</a> 10 週 £6,140、6 週 £3,750，一次付清），另加住宿與生活費</td></tr>
+        <tr><td class="stage">⑥ 換 CAS</td><td>條件齊備後向學校請領 CAS</td><td>須先付清訂金並等入帳（如 <a href="https://www.lboro.ac.uk/study/pg-offer/applying-cas-student-visa/" target="_blank" rel="noopener">Loughborough</a> 訂金 £2,500 入帳最多 4 天，之後 5 個工作天發 CAS）</td></tr>
+        <tr><td class="stage">⑦ 簽證與財力</td><td>簽證輔導（最快開課前 6 個月送件）</td><td><a href="https://www.gov.uk/student-visa/apply" target="_blank" rel="noopener">簽證費 £558</a>＋<a href="https://www.gov.uk/healthcare-immigration-application/how-much-pay" target="_blank" rel="noopener">學生 IHS £776／年</a>；財力須備妥 1 年學費＋最多 9 個月生活費（倫敦 £1,570／月、其他 £1,203／月），<strong>連續存滿 28 天，且 28 天結束日要在送件前 31 天內</strong>。台灣雖在免附名單上，仍可能被抽查補件</td></tr>
+        <tr><td class="stage">⑧ 行前準備</td><td>住宿、保險、開戶與行前說明會</td><td>學費匯款、換匯節奏與英國開戶文件多為一般性提醒</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="examples">
+  <h2><span class="num">03</span>兩個具體範例</h2>
+
+  <h3>範例一：初診評估與三層選校＋預算對照表</h3>
+  <div class="card">
+    <p><span class="tag tag-demo">示範用虛構個案，非真實個案</span></p>
+    <p>假設個案：國立大學資管系、均分 82、存款 30 萬、家人支援 80 萬、目標資料科學碩士、2027 年 9 月入學。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>層級</th><th>示範學校</th><th>分層依據</th><th>預算與資金判斷（示範）</th></tr></thead>
+      <tbody>
+        <tr><td class="tier">夢幻</td><td>A 校</td><td>成績剛過門檻</td><td>缺口大，需靠獎學金或教育部留學貸款</td></tr>
+        <tr><td class="tier">穩定<br><span class="note">（我們叫「適中」）</span></td><td>B 校</td><td>高於門檻 3–8 分</td><td>搭配貸款可負擔，需看訂金是否早於獎學金發榜</td></tr>
+        <tr><td class="tier">保底</td><td>C 校</td><td>高於門檻 8 分以上</td><td>自備款＋家庭支援即可覆蓋，不用貸款</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <p><span class="tag tag-real">真實規定</span> <a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=FL028967" target="_blank" rel="noopener">教育部留學貸款辦法</a>重點：</p>
+    <ul class="clean">
+      <li>碩士貸款上限 <strong>120 萬</strong></li>
+      <li>修業期限 15 個月內的碩士可<strong>一次撥貸</strong></li>
+      <li>家戶年收 <strong>200 萬以下</strong></li>
+      <li>需 <strong>1 名配偶外保證人</strong></li>
+      <li>還款期 <strong>12 年，含 3 年寬限期</strong></li>
+    </ul>
+  </div>
+
+  <h3>範例二：從拿 Offer 到出發的付款與財力證明時程（2027 年 9 月入學）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>時間點</th><th>要付的錢／要準備的證明</th><th>常見踩雷</th></tr></thead>
+      <tbody>
+        <tr><td>2027 年 1–5 月</td><td>陸續收 Offer（送件後約 6–8 週）</td><td>以為拿到 Offer 就代表錢夠</td></tr>
+        <tr><td>拿 Offer 後 14–30 天</td><td>回覆並付訂金（依錄取信）</td><td>獎學金還沒結果就要先付訂金，事後難退</td></tr>
+        <tr><td>3–6 月</td><td>確認學校、搶宿舍、視需要報語言班</td><td>漏算語言班學費與那幾週的住宿生活費</td></tr>
+        <tr><td>最快開課前 5–6 個月</td><td>訂金入帳＋條件完成後拿 CAS</td><td>沒留銀行入帳與學校核發 CAS 的工作天數</td></tr>
+        <tr><td>簽證送件前 28 天以上</td><td>帳戶備妥 1 年學費＋9 個月生活費（連續 28 天、結束日在送件前 31 天內）</td><td>臨時轉錢進去、餘額證明看不出存滿 28 天、以為台灣免附就沒準備</td></tr>
+        <tr><td>最快開課前 6 個月</td><td>辦簽證（£558＋IHS £776／年）</td><td>太晚辦卡到機票與開學</td></tr>
+        <tr><td>6–8 月</td><td>繳學費餘額、分批換匯、買機票、準備開戶文件</td><td>一次換匯吃匯差、未核對官方帳戶遇到詐騙</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="suggestions">
+  <h2><span class="num">04</span>對「留學柴務長」的 6 項修改建議（按優先度）</h2>
+  <p>勾選狀態只存在你自己的瀏覽器（<code>localStorage</code>），不會同步給其他組員，也不會送到任何伺服器。</p>
+  <div class="progress-box">
+    <span id="progressText">討論進度：0 / 6</span>
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progressTrack"><div class="progress-bar" id="progressBar"></div></div>
+    <button type="button" class="btn" id="resetBtn">清除勾選</button>
+  </div>
+
+  <div class="sug" id="sugList">
+    <article class="sug-card" data-id="p1">
+      <div class="sug-head"><span class="prio">P1</span><h3>讓線上引導版也接上三層選校與 20 校資料</h3>
+        <div class="checks"><label><input type="checkbox" data-kind="discussed"> 已討論</label><label><input type="checkbox" data-kind="scheduled"> 已排程</label></div></div>
+      <dl class="kv">
+        <dt>對應檔案</dt><dd class="files"><code>modules/b/programmes.js</code><code>data/programs.json</code><code>system/b</code></dd>
+        <dt>目前現況</dt><dd>GitHub Pages 上的引導版（<code>modules/b/programmes.js</code>）只有格拉斯哥與愛丁堡 2 個學程；20 校／47 學程與三層分級只在對話版。</dd>
+        <dt>建議改法</dt><dd>把 <code>data/programs.json</code> 和 <code>system/b</code> 接進引導版，讓引導版也能做夢幻／適中／保底三層選校。</dd>
+        <dt>為什麼有價值</dt><dd>線上版是組員與評審最容易直接打開的版本，接上後就能在線上「落點＋預算一次看」。</dd>
+      </dl>
+    </article>
+
+    <article class="sug-card" data-id="p2">
+      <div class="sug-head"><span class="prio">P2</span><h3>補齊簽證財力證明的「31 天規則」與倒推日期</h3>
+        <div class="checks"><label><input type="checkbox" data-kind="discussed"> 已討論</label><label><input type="checkbox" data-kind="scheduled"> 已排程</label></div></div>
+      <dl class="kv">
+        <dt>對應檔案</dt><dd class="files"><code>data/cost_params.json</code><code>advisor/paper.js</code></dd>
+        <dt>目前現況</dt><dd><code>data/cost_params.json</code> 已有 <code>apply_within_days: 31</code>，但 <code>advisor/paper.js</code> 只寫了連續 28 天與台灣可能被抽查。</dd>
+        <dt>建議改法</dt><dd>直接顯示 31 天規則，並依預計送件日倒推「最晚哪天前錢要到位」，提醒只有對帳單（而非單日餘額證明）才能證明存款連續存放。</dd>
+        <dt>為什麼有價值</dt><dd>財力證明是簽證最容易出錯的地方，具體日期比規則文字更容易讓學生照做。</dd>
+      </dl>
+    </article>
+
+    <article class="sug-card" data-id="p3">
+      <div class="sug-head"><span class="prio">P3</span><h3>付款時間軸加上 CAS、住宿訂金與 28 天準備期</h3>
+        <div class="checks"><label><input type="checkbox" data-kind="discussed"> 已討論</label><label><input type="checkbox" data-kind="scheduled"> 已排程</label></div></div>
+      <dl class="kv">
+        <dt>對應檔案</dt><dd class="files"><code>advisor/tools.js</code></dd>
+        <dt>目前現況</dt><dd><code>advisor/tools.js</code> 的月份排程以假設值計算：簽證在開學前 2 個月、機票前 1 個月。</dd>
+        <dt>建議改法</dt><dd>把 CAS 核發節點、住宿訂金與 28 天財力準備期標進時間軸；假設日期仍清楚標註為假設。</dd>
+        <dt>為什麼有價值</dt><dd>讓時間軸貼近代辦實際帶學生走的流程（見範例二），學生能提早準備訂金入帳與財力證明。</dd>
+      </dl>
+    </article>
+
+    <article class="sug-card" data-id="p4">
+      <div class="sug-head"><span class="prio p4">P4</span><h3>把語言班的隱藏成本算進去</h3>
+        <div class="checks"><label><input type="checkbox" data-kind="discussed"> 已討論</label><label><input type="checkbox" data-kind="scheduled"> 已排程</label></div></div>
+      <dl class="kv">
+        <dt>對應檔案</dt><dd class="files"><code>advisor/schools.js</code><code>advisor/budget.js</code></dd>
+        <dt>目前現況</dt><dd>對要先讀語言課程的學校只標「需先完成語言課程，費用未計入」，並且不顯示資金足夠。</dd>
+        <dt>建議改法</dt><dd>收錄各校語言班週數、學費、訂金與該段住宿生活費（例如 Bristol 2027 語言班 10 週 £6,140、6 週 £3,750）；查不到的維持待確認。</dd>
+        <dt>為什麼有價值</dt><dd>語言班是一大筆額外開銷，補上後對語言成績未達標的學生試算會更完整。</dd>
+      </dl>
+    </article>
+
+    <article class="sug-card" data-id="p5">
+      <div class="sug-head"><span class="prio p5">P5</span><h3>出現建議貸款時主動提醒確認資格</h3>
+        <div class="checks"><label><input type="checkbox" data-kind="discussed"> 已討論</label><label><input type="checkbox" data-kind="scheduled"> 已排程</label></div></div>
+      <dl class="kv">
+        <dt>對應檔案</dt><dd class="files"><code>system/a/application.js</code></dd>
+        <dt>目前現況</dt><dd>家戶年收入只在學生主動選擇看補助時才問，引導版也未詢問。</dd>
+        <dt>建議改法</dt><dd>只要結果出現「建議貸款」，就提示補填家戶年收入，確認是否符合教育部留學貸款 200 萬門檻與相關利息補貼。</dd>
+        <dt>為什麼有價值</dt><dd>避免學生把不符合資格的貸款當成可行的資金來源；這也是一般代辦公開流程少見的資訊。</dd>
+      </dl>
+    </article>
+
+    <article class="sug-card" data-id="p6">
+      <div class="sug-head"><span class="prio p6">P6</span><h3>補上英國開戶行前清單，並統一 £1,171／£1,203</h3>
+        <div class="checks"><label><input type="checkbox" data-kind="discussed"> 已討論</label><label><input type="checkbox" data-kind="scheduled"> 已排程</label></div></div>
+      <dl class="kv">
+        <dt>對應檔案</dt><dd class="files"><code>modules/c/engine.js</code><code>data/cost_params.json</code></dd>
+        <dt>目前現況</dt><dd>已有匯款申報提醒與分批換匯演練，但缺英國開戶準備文件清單；<code>modules/c/engine.js</code> 的生活費說明與常數還是 £1,171。</dd>
+        <dt>建議改法</dt><dd>新增英國開戶所需文件清單；把 <code>modules/c/engine.js</code> 統一成 <code>data/cost_params.json</code> 的最新數字 £1,203。</dd>
+        <dt>為什麼有價值</dt><dd>補齊行前準備階段的缺口，並避免新舊模組數字不一致造成混淆。</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="sources">
+  <h2><span class="num">05</span>公開參考來源</h2>
+  <ol class="sources">
+    <li>IDP 英國合作校清單：<a href="https://www.idp.com/taiwan/uk-schools/" target="_blank" rel="noopener">https://www.idp.com/taiwan/uk-schools/</a></li>
+    <li>IDP 為什麼可以免費代辦：<a href="https://www.idp.com/taiwan/contact-us/get-advice/" target="_blank" rel="noopener">https://www.idp.com/taiwan/contact-us/get-advice/</a></li>
+    <li>IDP 服務流程：<a href="https://www.idp.com/taiwan/about-idp/study-abroad-counselling/" target="_blank" rel="noopener">https://www.idp.com/taiwan/about-idp/study-abroad-counselling/</a></li>
+    <li>IDP 收費說明：<a href="https://www.idp.com/taiwan/about-idp/fee/" target="_blank" rel="noopener">https://www.idp.com/taiwan/about-idp/fee/</a></li>
+    <li>IDP 英國碩士申請時程：<a href="https://www.idp.com/taiwan/study-in-uk/applying-guide/" target="_blank" rel="noopener">https://www.idp.com/taiwan/study-in-uk/applying-guide/</a></li>
+    <li>IDP 英國留學費用：<a href="https://www.idp.com/taiwan/study-in-uk/living-expenses/" target="_blank" rel="noopener">https://www.idp.com/taiwan/study-in-uk/living-expenses/</a></li>
+    <li>GOV.UK 簽證財力規定：<a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">https://www.gov.uk/student-visa/money</a></li>
+    <li>GOV.UK 簽證申請時間與費用：<a href="https://www.gov.uk/student-visa/apply" target="_blank" rel="noopener">https://www.gov.uk/student-visa/apply</a></li>
+    <li>GOV.UK IHS 費用：<a href="https://www.gov.uk/healthcare-immigration-application/how-much-pay" target="_blank" rel="noopener">https://www.gov.uk/healthcare-immigration-application/how-much-pay</a></li>
+    <li>Loughborough 訂金與 CAS：<a href="https://www.lboro.ac.uk/study/pg-offer/applying-cas-student-visa/" target="_blank" rel="noopener">https://www.lboro.ac.uk/study/pg-offer/applying-cas-student-visa/</a></li>
+    <li>Imperial 錄取後流程：<a href="https://www.imperial.ac.uk/study/apply/postgraduate-taught/offer-holders/next-steps/" target="_blank" rel="noopener">https://www.imperial.ac.uk/study/apply/postgraduate-taught/offer-holders/next-steps/</a></li>
+    <li>教育部留學貸款辦法：<a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=FL028967" target="_blank" rel="noopener">https://edu.law.moe.gov.tw/LawContent.aspx?id=FL028967</a></li>
+    <li>Bristol 語言班費用：<a href="https://www.bristol.ac.uk/academic-language/study/pre-sessional/fees/" target="_blank" rel="noopener">https://www.bristol.ac.uk/academic-language/study/pre-sessional/fees/</a></li>
+    <li>代辦收費模式整理：<a href="https://wachiwi.com/guide/choose-study-abroad-agent/" target="_blank" rel="noopener">https://wachiwi.com/guide/choose-study-abroad-agent/</a></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  留學柴務長組內參考文件 · 範例一的學生個案為示範用虛構個案 · <a href="../">回到留學柴務長線上版</a>
+</footer>
+
+<script>
+(function () {
+  var KEY = "uk-study-finance:agency-suggestions:checks:v1";
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".sug-card"));
+  var bar = document.getElementById("progressBar");
+  var track = document.getElementById("progressTrack");
+  var text = document.getElementById("progressText");
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function render() {
+    var discussed = 0;
+    cards.forEach(function (card) {
+      var id = card.getAttribute("data-id");
+      var s = state[id] || {};
+      card.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
+        cb.checked = !!s[cb.getAttribute("data-kind")];
+      });
+      if (s.discussed) discussed++;
+      card.classList.toggle("done", !!s.discussed);
+    });
+    var pct = Math.round(discussed / cards.length * 100);
+    bar.style.width = pct + "%";
+    track.setAttribute("aria-valuenow", String(discussed));
+    text.textContent = "討論進度：" + discussed + " / " + cards.length + " 已討論";
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener("change", function (ev) {
+      var cb = ev.target;
+      if (!cb || cb.type !== "checkbox") return;
+      var id = card.getAttribute("data-id");
+      state[id] = state[id] || {};
+      state[id][cb.getAttribute("data-kind")] = cb.checked;
+      save(); render();
+    });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    state = {}; save(); render();
+  });
+
+  render();
+})();
+<\/script>
+</body>
+</html>
