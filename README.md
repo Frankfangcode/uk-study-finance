@@ -41,6 +41,8 @@ B 的學程資料在 `data/`：20 所英國大學、47 個學程，每個數字�
 
 ### 雲端試用版（Vercel）
 
+小組的 `main` 更新後，GitHub Actions 會先跑網站和 Agent C 測試，兩項都通過才部署對話版。一般 PR 和個人副本只跑測試。可在 Actions 的 `tests` → `deploy` 查看結果，重跑過期版本會跳過部署。部署用的三個加密設定為 `SHIBA_VERCEL_TOKEN`、`SHIBA_VERCEL_ORG_ID`、`SHIBA_VERCEL_PROJECT_ID`，憑證到期前需換成同一專案的新憑證。
+
 <https://shiba-study-uk.vercel.app/> 首頁就是對話版。建置用 `node cloud/build.cjs`，只把畫面需要的檔案（`advisor.html`、`advisor/`、`assets/`、`shared/`、`styles.css`）放進 `public/`；伺服器端由 `api/gateway.js` 接手，沿用本機版的 `server/` 與 `system/`。
 
 - **班級連結**：網址後面要帶 `#class=<通行碼>` 打開，AI（讀文件、問小柴）才會啟用；沒有通行碼也能用，但只走規則式。通行碼只私下發給組員與課堂，**不要寫進倉庫、issue 或 PR**。

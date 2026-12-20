@@ -17,6 +17,8 @@ jobs:
       # 對話版的 hw2-*、module-boundaries 與雲端版的 cloud 測試。都不需要 npm install。
       - name: Website tests
         run: npm test
+      - name: Build classroom site
+        run: node cloud/build.cjs
 
   agent_c:
     runs-on: ubuntu-latest
@@ -35,3 +37,53 @@ jobs:
         run: |
           uv sync --locked
           uv run pytest -q
+
+  # Don't let a late test run or a rerun of an older commit replace a pending release.
+  current_main:
+    needs: [node, agent_c]
+    if: github.event_name == 'push' && github.repository == 'Frankfangcode/uk-study-finance' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
+    steps:
+      - id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          echo "sha=$latest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: current_main
+    if: needs.current_main.outputs.sha == github.sha
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    concurrency:
+      group: shiba-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check that the tested revision is still main
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping superseded revision $GITHUB_SHA"
+          fi
+      - name: Deploy tested files to Vercel and verify production
+        if: steps.revision.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.SHIBA_VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.SHIBA_VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.SHIBA_VERCEL_PROJECT_ID }}
+        run: node .github/scripts/deploy.mjs
