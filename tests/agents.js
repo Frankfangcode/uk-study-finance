@@ -502,12 +502,12 @@ check("網站：引導流程第 1 步勾選財務授權後，AI 助理才用引�
   // 還沒勾：引導流程的資料不試算。
   app.dispatch("click", { "data-ai-source": "guided" });
   assert.strictEqual(ctl.view.result, null);
-  // 勾選：寫入 Level 2 授權，30 天後到期。
+  // 勾選：寫入 Level 2 授權，180 天後到期。
   app.dispatch("change", { "data-g-consent": "1" }, { checked: true });
   assert.strictEqual(flow.consent.consent_level, 2);
   assert.strictEqual(flow.consent.marketing_consent, false);
   var days = (Date.parse(flow.consent.consent_expires_at) - Date.now()) / 86400000;
-  assert.ok(days > 29.9 && days <= 30, "授權 30 天後到期");
+  assert.ok(days > 179.9 && days <= 180, "授權 180 天後到期");
   assert.ok(has(app.html("g-root"), "已授權"));
   app.dispatch("click", { "data-ai-source": "guided" });
   assert.ok(ctl.view.result, ctl.view.error);

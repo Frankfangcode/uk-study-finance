@@ -78,10 +78,14 @@ const SYSTEM = [
   "不要抄姓名、學號、身分證字號、地址、電話、生日。",
 ].join("\n");
 
-/** 各欄位之間的規矩：GPA 要知道滿分才有用；語言總分要符合考試的滿分。 */
-function tidy(values) {
+/**
+ * 各欄位之間的規矩：GPA 要知道滿分才有用；語言總分要符合考試的滿分。
+ * askScale：讀完的提案階段。成績單常只印「GPA 3.85」不寫滿分，這時先留著 GPA，讓學生在確認畫面選滿分；
+ * 學生確認後（confirmed）仍沒有滿分才丟掉。
+ */
+function tidy(values, askScale) {
   const v = Object.assign({}, values);
-  if (v.gpa !== undefined && (!v.gpa_scale || v.gpa > Number(v.gpa_scale))) delete v.gpa;
+  if (v.gpa !== undefined && (v.gpa_scale ? v.gpa > Number(v.gpa_scale) : !askScale)) delete v.gpa;
   if (v.gpa === undefined) delete v.gpa_scale;
   if (v.percentage_avg !== undefined) {
     delete v.gpa;
@@ -212,16 +216,18 @@ function toProposal(out, text) {
       notes.push("共讀取 " + core.count + " 科程式、數學、統計科目，平均由程式依學分計算");
     }
   }
-  values = tidy(values);
+  values = tidy(values, true);
+  const noScale = values.gpa !== undefined && !values.gpa_scale;
+  if (noScale) notes.push("成績單沒寫 GPA 滿分，請選 4.3 或 4.0");
   const fields = Object.keys(FIELDS)
     .filter(function (k) {
-      return values[k] !== undefined;
+      return values[k] !== undefined || (k === "gpa_scale" && noScale);
     })
     .map(function (k) {
       return {
         key: k,
         label: FIELDS[k].label,
-        value: values[k],
+        value: values[k] === undefined ? "" : values[k],
         type: FIELDS[k].type,
         quote: kind === "school" && quotes[k] ? quotes[k] : null,
       };

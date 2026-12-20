@@ -277,6 +277,24 @@ export function createDocuments({ askNow, nextChips, sendBackground, turn }) {
       ]);
       return;
     }
+    var v = valuesOf(x.doc);
+    if (x.doc.kind === "transcript" && v.gpa !== undefined && !v.gpa_scale) {
+      // 成績單只寫 GPA 沒寫滿分：直接請學生選滿分，不給「對，用這個」，不然 GPA 會在確認時被丟掉
+      speak("成績單讀好了：" + x.note + "，但上面沒寫 GPA 滿分，請選一下是 4.3 還是 4.0", { quick: true });
+      app.speaking.then(function () {
+        confirmLetter(x, go, off);
+      });
+      chips([
+        [
+          "選 GPA 滿分",
+          function () {
+            confirmLetter(x, go, off);
+          },
+        ],
+        ["不用這份", off],
+      ]);
+      return;
+    }
     speak((x.doc.kind === "transcript" ? "成績單讀好了：" : "語言成績讀好了：") + x.note + "。這樣對嗎？", {
       quick: true,
       move: "nod",

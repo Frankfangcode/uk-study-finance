@@ -43,6 +43,20 @@ const school = function (r, id) { return r.finance.schools.find(function (s) { r
 const OFFER = doc("school", [fact("tuition_gbp", 30100), fact("deposit_gbp", 2000), fact("deposit_deadline", "2027-04-30"), fact("accept_deadline", "2027-03-31"), fact("scholarship_gbp", 5000), fact("scholarship_name", "Taiwan Scholarship"), fact("no_insurance_needed", "yes", "does not require students to purchase any additional insurance")], { school_name: "University of Exeter", program_name: "MSc Advanced Data Science" });
 
 // ---------- 上傳文件 ----------
+check("成績單只寫 GPA 沒寫滿分：先留著 GPA、請學生選滿分；確認時沒選才丟掉", function () {
+  const p = Doc.toProposal(doc("transcript", [fact("university", "國立政治大學"), fact("gpa", "3.85")]), null), v = {};
+  p.fields.forEach(function (f) { v[f.key] = f.value; });
+  assert.strictEqual(v.gpa, 3.85, JSON.stringify(p.fields));
+  assert.strictEqual(v.gpa_scale, "", "要有空白的 GPA 滿分欄位讓學生選");
+  assert.ok(p.notes.some(function (t) { return /GPA 滿分/.test(t); }));
+  assert.deepStrictEqual(Doc.confirmed(p, { university: "國立政治大學", gpa: "3.85", gpa_scale: "4.3" }), { university: "國立政治大學", gpa: 3.85, gpa_scale: "4.3" });
+  assert.strictEqual(Doc.confirmed(p, { university: "國立政治大學", gpa: "3.85", gpa_scale: "" }).gpa, undefined);
+  const scaled = Doc.toProposal(doc("transcript", [fact("gpa", "3.6"), fact("gpa_scale", "4.0")]), null);
+  assert.ok(scaled.fields.some(function (f) { return f.key === "gpa_scale" && f.value === "4.0"; }) && !scaled.notes.length, "有寫滿分就照抄，不多問");
+  const over = Doc.toProposal(doc("transcript", [fact("university", "國立政治大學"), fact("gpa", "4.2"), fact("gpa_scale", "4.0")]), null);
+  assert.ok(!over.fields.some(function (f) { return f.key === "gpa"; }), "GPA 高於寫明的滿分仍不收");
+});
+
 check("成績單：總平均沒寫時由程式照學分算；專業科目平均也由程式算", function () {
   const c = [["微積分", 3, 78, true], ["程式設計", 3, 88, true], ["統計學", 3, 84, true], ["國文", 2, 80, false], ["體育", 0, 60, false], ["管理學", 3, 70, false]].map(function (x) { return { name: x[0], credits: x[1], score: x[2], core: x[3] }; });
   const p = Doc.toProposal(doc("transcript", [fact("university", "國立政治大學")], { courses: c }), null), v = {};

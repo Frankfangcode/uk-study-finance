@@ -219,12 +219,33 @@
 .drop.over, .drop:active { background: var(--shiba-soft); transform: scale(1.015, .98); } .drop:has(input:focus-visible) { outline: 3px solid var(--shiba); outline-offset: 3px; }
 .letter, .fill select { width: 100%; padding: 14px 18px; border: 1.5px solid var(--line-2); border-radius: 18px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.6; } .letter { resize: vertical; } .fill select { min-height: 56px; }
 .todo + .todo { margin-top: 10px; } .part > h2 + .todo { margin-top: 12px; }
-.paper { margin-top: 24px; text-align: left; display: grid; gap: 14px; } .paper h1 { font-size: 24px; text-align: left; } .paper h2 { font-size: 18px; margin-top: 14px; } .paper .facts { font-size: 15px; gap: 8px; overflow-wrap: anywhere; } .paper .todo { padding: 8px 14px; }
+/* 一頁資金計畫：畫面和列印同一套版面，列印時再收緊字級 */
+.paper { margin-top: 24px; text-align: left; display: grid; gap: 14px; } .paper h1 { font-size: 26px; line-height: 1.35; text-align: left; } .paper .facts { font-size: 15px; gap: 8px; overflow-wrap: anywhere; } .paper .todo { padding: 8px 14px; }
+.paper-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 3px solid var(--shiba); font-size: 13px; font-weight: 700; color: var(--shiba-deep); letter-spacing: .04em; } .paper-date { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.paper-sub { margin-top: -6px !important; font-size: 15px; color: var(--ink-2); }
+.paper-lead { display: grid; gap: 6px; padding: 18px 22px; border-radius: 20px; background: var(--shiba-soft); border-left: 6px solid var(--shiba); } .lead-total { font-size: 18px; font-weight: 700; color: var(--ink); } .lead-total b { font-size: 34px; font-weight: 800; color: var(--shiba-deep); font-variant-numeric: tabular-nums; letter-spacing: -.01em; } .lead-note { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.paper-part { display: grid; gap: 10px; margin-top: 8px; } .paper-part > h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; } .paper-part > h2::before { content: ""; width: 5px; height: 1.05em; border-radius: 3px; background: var(--shiba); }
+.paper-part > p { font-size: 15px; line-height: 1.65; color: var(--ink-2); } .paper-share { height: 14px; } .paper-share i { border-radius: 5px; box-shadow: none; animation: none; }
+.sum.funds-table th { position: relative; padding-left: 22px; } .sum.funds-table th::before { content: ""; position: absolute; left: 2px; top: 50%; width: 11px; height: 11px; margin-top: -6px; border-radius: 3px; background: var(--c, var(--hair)); } .sum.funds-table .is-self { --c: var(--shiba); } .sum.funds-table .is-support { --c: #8fb4e3; } .sum.funds-table .is-award { --c: #9fcfa5; } .sum.funds-table .is-loan { --c: #f5c07a; } .sum.funds-table .is-short { --c: #e9dfd4; } .sum.funds-table .is-short td { color: var(--warn); font-weight: 800; }
+.sum.pays th { font-variant-numeric: tabular-nums; } .sum.pays td { font-weight: 700; }
+.paper-check { padding: 14px 18px 16px; border-radius: 16px; background: var(--cream); border: 1px solid var(--line); }
+.paper-foot { display: grid; gap: 6px; margin-top: 10px; padding: 12px 0 0; border-top: 1px solid var(--line-2); } .paper-foot .tip { margin: 0; padding: 0; text-align: left; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .cmp { table-layout: fixed; } .cmp th, .cmp td { padding: 9px 4px; font-size: 15px; } .cmp thead small { word-break: break-all; line-height: 1.4; } .cmp thead th { word-break: keep-all; text-align: right; font-weight: 800; vertical-align: bottom; } .cmp thead th:first-child { width: 30%; } .cmp .total th, .cmp .total td { font-size: 16px; }
 @media print {
-  @page { size: A4; margin: 9mm 13mm; }
-  .paper { display: block; margin: 0; } .paper > * + * { margin-top: 5px !important; } .paper table:not(.cmp) th, .paper table:not(.cmp) td { font-size: 12px; padding: 3px 4px; } .paper h1 { font-size: 20px; } .paper h2 { font-size: 15px; break-after: avoid; } .paper .facts, .cmp th, .cmp td { font-size: 12px; } .paper .facts { gap: 2px; } .cmp th, .cmp td { padding: 4px; } .paper .todo { padding: 0; background: none; font-size: 12px; } .paper > .todo + .todo { margin-top: 3px !important; } .paper .tip { font-size: 11px; } .paper .big-line { font-size: 14px; } .paper .facts li, .paper .tip { line-height: 1.4; } .paper .facts { font-size: 11.5px; } .todo, .cmp tr { break-inside: avoid; }
+  @page { size: A4; margin: 10mm 13mm; }
+  html, body, .adv { background: #fff !important; min-height: 0 !important; } .adv > .bar, .no-print { display: none !important; } .stage, .stage.wide { display: block; max-width: none; padding: 0 !important; min-height: 0; }
+  .paper { display: block; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .paper > * + * { margin-top: 6px !important; }
+  .paper-head { font-size: 10px; padding-bottom: 6px; border-bottom-width: 2px; } .paper h1 { font-size: 20px; margin-top: 10px !important; } .paper-sub { font-size: 11.5px; margin-top: 2px !important; }
+  .paper-lead { padding: 8px 14px; border-radius: 10px; border-left-width: 4px; gap: 1px; margin-top: 8px !important; } .lead-total { font-size: 13px; } .lead-total b { font-size: 22px; } .lead-note { font-size: 11.5px; line-height: 1.5; }
+  .paper-part { display: block; margin-top: 10px !important; break-inside: avoid; } .paper-part > h2 { font-size: 13.5px; margin-bottom: 5px; gap: 7px; break-after: avoid; } .paper-part > h2::before { width: 4px; }
+  .paper-share { height: 9px; margin-bottom: 4px; gap: 3px; } .paper-part > p { font-size: 11.5px; line-height: 1.5; }
+  .paper table:not(.cmp) th, .paper table:not(.cmp) td { font-size: 11px; padding: 3px 4px; } .sum.funds-table th { padding-left: 18px !important; } .sum.funds-table th::before { width: 9px; height: 9px; margin-top: -5px; }
+  .paper .next li { grid-template-columns: 82px 1fr; gap: 10px; padding: 4px 0; border-top-width: 1px; break-inside: avoid; } .paper .next .when { font-size: 10px; padding: 2px 8px; } .paper .next b { font-size: 12px; } .paper .next .why { font-size: 11px; line-height: 1.5; margin-top: 1px; }
+  .paper-check { padding: 7px 12px 8px; border-radius: 10px; } .paper .facts { font-size: 11px; gap: 3px; } .paper .facts li { line-height: 1.5; padding-left: 15px; } .paper .facts li::before { width: 5px; height: 5px; top: .62em; }
+  .paper-foot { margin-top: 10px !important; padding-top: 6px; gap: 3px; break-inside: avoid; } .paper-foot .tip { font-size: 9.5px; line-height: 1.5; }
+  .paper .todo { padding: 0; background: none; font-size: 12px; } .todo, .cmp tr { break-inside: avoid; } .paper .facts, .cmp th, .cmp td { font-size: 11px; } .cmp th, .cmp td { padding: 4px; }
 }
+
 
 @media (max-width: 480px) {
   

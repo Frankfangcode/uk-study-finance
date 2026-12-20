@@ -13,6 +13,9 @@ body:not(.chatting) .yard, body:not(.chatting) .composer, body:not(.chatting) .c
 .mate > span:last-child { visibility: hidden; } .has-plan .mate > span:last-child { visibility: visible; } .mate:hover .critter-face { transform: translateY(-3px); } .mate:active { transform: translateY(2px) scale(1.03, .94); transition-duration: 70ms; }
 .mate.on .critter-face { transform: scale(1.24) translateY(-5px); }
 .mate:nth-child(1), .mate:nth-child(2) { order: -1; }
+.mate-tip { position: absolute; z-index: 5; width: max-content; max-width: min(240px, calc(100% - 16px)); padding: 9px 13px; border: 1.5px solid var(--line-2); border-radius: 14px; background: #fff; box-shadow: 0 8px 22px -10px rgba(90, 55, 25, .35); font-size: 14px; line-height: 1.55; color: var(--ink); text-align: left; animation: tip-in 180ms var(--front) both; }
+.mate-tip::before { content: ""; position: absolute; top: -7px; left: calc(var(--ax, 50%) - 6px); width: 11px; height: 11px; border-left: 1.5px solid var(--line-2); border-top: 1.5px solid var(--line-2); background: #fff; transform: rotate(45deg); }
+.mate-tip[hidden] { display: none; } @keyframes tip-in { from { opacity: 0; transform: translateY(-4px); } }
 
 /* 對話 */
 .chat { grid-area: chat; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 10px 16px 18px; scroll-padding: 12px; outline: none; }

@@ -41,7 +41,7 @@
   var RESOLVABLE_FEE = "school-insurance";
   // 財務授權（A 的 Level 2）：協調者要有這份授權，才會派工給 C／D／E。格式同 Coordinator.demoCase()。
   var CONSENT_LEVEL = 2;
-  var CONSENT_DAYS = 30;
+  var CONSENT_DAYS = 180;
 
   // kind: int 整數、num 數字。positive: 必須大於 0。required: 不能留空。
   var FIELDS = [
@@ -130,7 +130,7 @@
     return { ok: Object.keys(errors).length === 0, errors: errors, values: values };
   }
 
-  /** 學生勾選授權：寫入 state.consent（A 的 P.fromDemoState 會讀），30 天後到期。now 可傳入以固定時間（測試用）。 */
+  /** 學生勾選授權：寫入 state.consent（A 的 P.fromDemoState 會讀），180 天後到期。now 可傳入以固定時間（測試用）。 */
   function grantConsent(state, now) {
     var start = now === undefined ? Date.now() : new Date(now).getTime();
     state.consent = {

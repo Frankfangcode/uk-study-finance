@@ -86,13 +86,17 @@ export function createPaper({ showResult }) {
         );
         bar.appendChild(button("plain", "返回結果", showResult));
         box.appendChild(bar);
-        var a = el("article", "paper");
+        var a = el("article", "paper"),
+          head = el("header", "paper-head");
         box.appendChild(a);
+        head.appendChild(el("span", "paper-brand", "留學柴務長｜英國碩士資金計畫"));
+        head.appendChild(el("span", "paper-date", "試算日 " + day(today())));
+        a.appendChild(head);
         a.appendChild(el("h1", null, "去" + name + "讀碩士的資金計畫"));
         a.appendChild(
           el(
             "p",
-            "tip",
+            "paper-sub",
             title(c.program_name_zh) +
               "，" +
               month(intake) +
@@ -102,30 +106,55 @@ export function createPaper({ showResult }) {
               (admitted(c) ? "，已錄取" : "，尚未申請")
           )
         );
-        a.appendChild(el("p", "big-line", lead));
+        var top = el("div", "paper-lead"),
+          sum = el("p", "lead-total");
+        sum.appendChild(document.createTextNode("一年總共要準備約 "));
+        sum.appendChild(el("b", null, String(src.total)));
+        sum.appendChild(document.createTextNode(" 萬"));
+        top.appendChild(sum);
+        if (have !== null) top.appendChild(el("p", "lead-note", need(c, m, src) + withoutAward(c, m)));
+        a.appendChild(top);
+        var part = a;
         if (have !== null) {
-          a.appendChild(el("h2", null, "錢從哪裡來"));
+          part = section("錢從哪裡來");
+          var bar2 = el("div", "share paper-share");
+          bar2.setAttribute("aria-hidden", "true");
+          [
+            [src.self, "self"],
+            [src.support, "support"],
+            [src.award, "award"],
+            [m.loan, "loan"],
+            [short, "short"],
+          ].forEach(function (y) {
+            if (y[0] > 0) {
+              var i = el("i", "m-" + y[1]);
+              i.style.flexGrow = y[0];
+              bar2.appendChild(i);
+            }
+          });
+          part.appendChild(bar2);
           table([
             [
               "自己",
               src.self +
                 " 萬" +
                 (f.saving_twd ? "（含開學前每月存 " + Math.round(f.saving_twd / 1000) / 10 + " 萬）" : ""),
+              "self",
             ],
-            src.support ? ["其他支援", src.support + " 萬"] : null,
+            src.support ? ["其他支援", src.support + " 萬", "support"] : null,
             src.award
               ? [
                   hope ? (hope.auto ? "自動減免（學校確認後）" : "獎學金（如果申請到）") : "學校獎學金",
                   src.award + " 萬",
+                  "award",
                 ]
               : null,
-            m.loan ? ["留學貸款（試算）", m.loan + " 萬"] : null,
-            short ? ["還差", short + " 萬"] : null,
-          ]);
+            m.loan ? ["留學貸款（試算）", m.loan + " 萬", "loan"] : null,
+            short ? ["還差", short + " 萬", "short"] : null,
+          ], "funds-table");
         }
-        a.appendChild(el("h2", null, "下一步"));
-        a.appendChild(stepList(c, false));
-        a.appendChild(el("h2", null, "什麼時候要付"));
+        section("下一步").appendChild(stepList(c, false));
+        section("什麼時候要付");
         var label2 = {
           deposit: "訂金",
           visa: "簽證與英國健保",
@@ -146,11 +175,11 @@ export function createPaper({ showResult }) {
             .concat([
               [day(intake) + " 起　生活費，每月", wan(p.monthly)],
               ["隨時　備用金", wan(p.reserve)],
-            ])
+            ]),
+          "pays"
         );
         if (l) {
-          a.appendChild(el("h2", null, "貸款怎麼還"));
-          a.appendChild(
+          section("貸款怎麼還").appendChild(
             el(
               "p",
               null,
@@ -167,9 +196,10 @@ export function createPaper({ showResult }) {
             )
           );
         }
-        a.appendChild(el("h2", null, "申請前先確認"));
-        a.append(window.Departure.planner(intake, c.visa_funds || {}, null, m, true), window.Departure.bank());
-        a.appendChild(
+        var check = section("申請前先確認", "paper-check");
+        check.append(window.Departure.planner(intake, c.visa_funds || {}, null, m, true), window.Departure.bank());
+        check.appendChild(el("p", "departure-print", "英國開戶依銀行要求備妥護照、住址及在學證明、eVisa 和聯絡資料。"));
+        check.appendChild(
           facts([
             m.loan || short
               ? "教育部留學貸款的條件：家庭年收入 200 萬以下（本人與兄弟姊妹共兩人以上同時出國留學可免此限制），並有一位保證人（不能是配偶）"
@@ -180,17 +210,19 @@ export function createPaper({ showResult }) {
                 wan(c.visa_funds.total_gbp * c.budget.fx_rate) +
                 "（還沒扣減免和已付的訂金），連續放 " +
                 c.visa_funds.hold_days +
-                " 天，結算日須在送件前 31 天內"
+                " 天，結算日須在送件前 31 天內。台灣學生通常免附證明，但可能被要求補件"
               : null,
           ])
         );
+        var foot = el("footer", "paper-foot");
+        a.appendChild(foot);
         var others = chosen()
           .filter(function (y) {
             return y !== c && money(y).total && !y.language_class;
           })
           .slice(0, 2);
         if (others.length && !admitted(c))
-          a.appendChild(
+          foot.appendChild(
             el(
               "p",
               "tip",
@@ -202,7 +234,7 @@ export function createPaper({ showResult }) {
                   .join("、")
             )
           );
-        a.appendChild(
+        foot.appendChild(
           el(
             "p",
             "tip",
@@ -212,7 +244,7 @@ export function createPaper({ showResult }) {
               "。匯款前請核對學校官網公布的帳戶，留意假學校與假房東"
           )
         );
-        a.appendChild(
+        foot.appendChild(
           el(
             "p",
             "tip",
@@ -229,11 +261,19 @@ export function createPaper({ showResult }) {
               " 由留學柴務長試算，AI 輔助產生，僅供參考，決定前請向學校與銀行確認"
           )
         );
-        function table(list) {
-          var t = el("table", "sum"),
+        /** 一段：標題＋內容包在一起，列印時不會被拆到兩頁。 */
+        function section(name, cls) {
+          var s = el("section", "paper-part" + (cls ? " " + cls : ""));
+          s.appendChild(el("h2", null, name));
+          a.appendChild(s);
+          part = s;
+          return s;
+        }
+        function table(list, cls) {
+          var t = el("table", "sum" + (cls ? " " + cls : "")),
             bd = el("tbody");
           list.filter(Boolean).forEach(function (y) {
-            var tr = el("tr"),
+            var tr = el("tr", y[2] ? "is-" + y[2] : null),
               th = el("th", null, y[0]);
             th.scope = "row";
             tr.appendChild(th);
@@ -241,7 +281,7 @@ export function createPaper({ showResult }) {
             bd.appendChild(tr);
           });
           t.appendChild(bd);
-          a.appendChild(t);
+          part.appendChild(t);
         }
       },
       { wide: true }

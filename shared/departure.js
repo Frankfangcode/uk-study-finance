@@ -82,7 +82,7 @@
       return input;
     }
     const submit = field("預計簽證送件日"),
-      proof = field("對帳單結算日（可改）");
+      proof = field(readOnly ? "對帳單結算日" : "對帳單結算日（可改）");
     submit.value = plan.visaDate || initial.toISOString().slice(0, 10);
     proof.value = plan.proofDate || date(submit.value, -1);
     if (readOnly) submit.disabled = proof.disabled = true;
@@ -111,6 +111,15 @@
         out.append(
           node("p", "送件日已到開學月份或更晚，請向學校確認入學期限。晚於開學月份時，付款表沿用預設月份。")
         );
+    }
+    // 一頁資金計畫列印時沿用畫面的送件日及結算日，不列印整份互動表單。
+    if (readOnly) {
+      const w = windowFor(submit.value, proof.value, rule);
+      const summary = node("p", w?.start
+        ? "預計 " + w.start + " 備足存款、" + w.end + " 結算、" + w.submit + " 送件。送件前確認 CAS、住宿訂金與期限。"
+        : w?.error || "請確認簽證送件日。");
+      summary.className = "departure-print";
+      box.append(summary);
     }
     submit.onchange = () => {
       proof.value = date(submit.value, -1) || "";

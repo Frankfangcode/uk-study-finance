@@ -4,7 +4,7 @@ import { headers } from "./cloud.js";
    語氣對象是準備申請英國碩士的大學生與應屆畢業生，規則見 DESIGN.md。所有字串都用 textContent 放進畫面，不當 HTML 解讀。 */
 import { $, button, el, face, pickFile } from "./base.js";
 import { CREW } from "./config.js";
-import { grow, speak, toChat, touched } from "./messages.js";
+import { grow, toChat, touched } from "./messages.js";
 import { openSheet } from "./sheet.js";
 import { act, mates, pet, showPet, wakeMates } from "./stage.js";
 import { app } from "./state.js";
@@ -96,6 +96,40 @@ const { adjust, again, forget, keepIt, resume, savePlan, showResult, start, turn
   nextChips,
 });
 
+/** 還沒有結果時點夥伴：在牠下面冒一個小框說牠負責什麼，不寫進對話。再點一次、點別處或過幾秒就收起來。 */
+var mateTip = el("div", "mate-tip"),
+  tipTimer = 0;
+mateTip.setAttribute("role", "status");
+mateTip.hidden = true;
+$("dock").parentNode.appendChild(mateTip);
+function hideTip() {
+  clearTimeout(tipTimer);
+  mateTip.hidden = true;
+  mateTip.dataset.agent = "";
+}
+function showTip(b, agent, text) {
+  if (!mateTip.hidden && mateTip.dataset.agent === agent) return hideTip();
+  mateTip.textContent = text;
+  mateTip.dataset.agent = agent;
+  mateTip.hidden = false;
+  var yard = mateTip.parentNode.getBoundingClientRect(),
+    r = b.getBoundingClientRect(),
+    w = mateTip.offsetWidth,
+    mid = r.left + r.width / 2 - yard.left,
+    left = Math.max(8, Math.min(mid - w / 2, yard.width - w - 8));
+  mateTip.style.left = left + "px";
+  mateTip.style.top = r.bottom - yard.top + 6 + "px";
+  mateTip.style.setProperty("--ax", mid - left + "px");
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(hideTip, 5000);
+}
+document.addEventListener("pointerdown", function (e) {
+  if (!mateTip.hidden && !(e.target.closest && e.target.closest(".mate, .mate-tip"))) hideTip();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !mateTip.hidden) hideTip();
+});
+
 [
   ["B", openSchools],
   ["C", openMoney],
@@ -106,16 +140,21 @@ const { adjust, again, forget, keepIt, resume, savePlan, showResult, start, turn
     b = button("mate", "", function () {
       var x = mates[d[0]];
       if (x.live) x.live.play("hello");
-      if (app.result) d[1]();
-      else if (d[0] === "E") openPrivacy();
-      else
-        speak(
+      if (app.result) {
+        hideTip();
+        d[1]();
+      } else if (d[0] === "E") {
+        hideTip();
+        openPrivacy();
+      } else
+        showTip(
+          b,
+          d[0],
           {
             B: "貓頭鷹負責查學校，知道你的成績後就會開工",
             C: "松鼠負責算錢，等等會把每一筆都列給你看",
             D: "信鴿負責付款，什麼時候付、怎麼匯都問牠",
-          }[d[0]],
-          { quick: true }
+          }[d[0]]
         );
     }),
     f = face(c.kind);
