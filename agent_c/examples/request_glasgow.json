@@ -19,8 +19,8 @@
     "costs": {
       "tuition": {"amount": 34815, "currency": "GBP", "academic_year": "2027/28", "deposit": 2000, "status": "verified",
                   "source_url": "https://www.gla.ac.uk/postgraduate/taught/datascience/", "updated_at": "2026-10-27"},
-      "living": {"monthly": 1171, "months": 12, "currency": "GBP", "status": "verified",
-                 "source_url": "https://www.gov.uk/student-visa/money", "updated_at": "2026-10-27"},
+      "living": {"monthly": 1203, "months": 12, "currency": "GBP", "status": "verified",
+                 "source_url": "https://www.gov.uk/student-visa/money", "updated_at": "2026-12-19"},
       "visa_fee": {"amount": 558, "currency": "GBP", "status": "verified"},
       "health_surcharge": {"amount": 1164, "currency": "GBP", "status": "computed"}
     },

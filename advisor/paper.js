@@ -168,16 +168,19 @@ export function createPaper({ showResult }) {
           );
         }
         a.appendChild(el("h2", null, "申請前先確認"));
+        a.append(window.Departure.planner(intake, c.visa_funds || {}, null, m, true), window.Departure.bank());
         a.appendChild(
           facts([
-            m.loan || short ? "教育部留學貸款的條件：家庭年收入 200 萬以下，並有一位保證人（不能是配偶）" : null,
+            m.loan || short
+              ? "教育部留學貸款的條件：家庭年收入 200 萬以下（本人與兄弟姊妹共兩人以上同時出國留學可免此限制），並有一位保證人（不能是配偶）"
+              : null,
             more > 0 ? "英鎊漲 10% 會多 " + wan(more) + "，要另外準備" : null,
             c.visa_funds
               ? "簽證規定帳戶要有一年學費加最多 9 個月生活費，約 " +
                 wan(c.visa_funds.total_gbp * c.budget.fx_rate) +
                 "（還沒扣減免和已付的訂金），連續放 " +
                 c.visa_funds.hold_days +
-                " 天。台灣學生申請時通常不用附證明，但簽證單位可能要求補"
+                " 天，結算日須在送件前 31 天內"
               : null,
           ])
         );

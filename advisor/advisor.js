@@ -43,6 +43,7 @@ const { openCare, openHelp, openPay, openPeople } = createDetails({
 });
 const { openPaper } = createPaper({ showResult: (...args) => showResult(...args) });
 const { crewBox, stepsView } = createPlan({
+  turn: (...args) => turn(...args),
   openFunds,
   openHelp,
   openPaper,

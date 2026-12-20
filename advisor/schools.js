@@ -161,7 +161,7 @@ export function createSchools({ again, openFunds, quickbar, showResult, turn }) 
       var p = el("p", null);
       p.appendChild(el("span", "tier " + label(c)[0], label(c)[1]));
       box.appendChild(p);
-      if (c.language_class) box.appendChild(el("p", "note", "需先完成語言課程，費用未計入"));
+      if (c.language_class) box.appendChild(el("p", "note", "主課程費用未含必要的語言班，請在下方加算"));
       box.appendChild(el("p", "who-school", title(c.program_name_zh)));
       box.lastChild.appendChild(el("small", null, c.school_name + "，" + c.program_name));
       if (c.reason && !admitted(c)) box.appendChild(el("p", null, plainly(c.reason)));
@@ -282,6 +282,17 @@ export function createSchools({ again, openFunds, quickbar, showResult, turn }) 
       box.appendChild(key);
       if (c.major && c.major.status === "pending" && !admitted(c))
         box.appendChild(el("p", "tip", "科系是否符合，學校會看你修過的課程"));
+      box.appendChild(
+        window.Presession.panel({
+          school: c.school_id,
+          intake: app.result.r.intake || c.intake || "2027-09",
+          required: c.language_class,
+          monthly: c.cost?.items?.living?.monthly,
+          fx: c.budget?.fx_rate,
+          total: m.total,
+          gap: m.gap,
+        })
+      );
       var acts = el("div", "tools");
       if (m.total && !c.language_class && app.result.r.candidates.indexOf(c) !== -1)
         action(box, [
@@ -421,7 +432,7 @@ export function createSchools({ again, openFunds, quickbar, showResult, turn }) 
       box.appendChild(list);
       if (broken("C")) again(box, "資金試算");
       else action(box, funds() === null ? ["試算資金缺口", openFunds] : null);
-      if (who.language_class) box.appendChild(el("p", "note", "需先完成語言課程，這筆費用還沒算進來"));
+      if (who.language_class) box.appendChild(el("p", "note", "主課程費用未含必要的語言班，請在學程詳情加算"));
       if (who === target() && (mix().award || mix().loan))
         box.appendChild(el("p", "tip", "這裡是還沒算獎學金、減免和貸款的缺口。你選的那條路，看「下一步」卡片"));
       if (admitted(who) && who.visa_funds) {

@@ -66,8 +66,14 @@
 
   // 教育部留學貸款（碩士）：寬限期、寬限期利率、額度上限照教育部；
   // 引導流程沒有問家庭年收入，所以不算寬限期利息補貼（保守估計）。
-  function loanFor(v) {
-    return C.moeLoanInput({ degree: "master", annualRate: v.ratePct / 100, termMonths: v.termMonths });
+  function loanFor(v = {}, profile = {}) {
+    return C.moeLoanInput({
+      degree: "master",
+      familyIncomeTwd: numOrNull(profile.incomeBand),
+      siblingsAbroad: profile.incomeBand === "2000001" && profile.siblings === "2" ? 2 : 0,
+      annualRate: v.ratePct / 100,
+      termMonths: v.termMonths,
+    });
   }
 
   function isBlank(v) {
@@ -87,6 +93,7 @@
       step: 1,
       demo: false,
       profile: profile,
+      academic: {},
       selected: [],
       awards: {},
       pending: {},
@@ -257,7 +264,7 @@
         family: v.family,
         manualScholarshipTwd: awardedTwd + otherTwd,
         incomeMonthly: null,
-        loan: loanFor(v),
+        loan: loanFor(v,state.profile),
       },
     });
     if (!published || !published.ok || !published.plan || published.plan.ok === false) {
@@ -344,7 +351,7 @@
       fxRate: "41",
       monthlyCap: "15000",
     });
-    state.selected = B.list().map(function (p) { return p.key; });
+    state.selected = B.list().slice(0,2).map(function (p) { return p.key; });
     state.selected.forEach(function (key, index) {
       var entry = pendingEntry(state, key);
       if (index === 0) {
@@ -646,7 +653,73 @@
 
   function step2Pages(state) {
     var year = numOrNull(state.profile.intakeYear);
-    var cards = B.list().map(function (p) {
+    const all = B.list(),
+      a = state.academic || {};
+    const labels = {
+      "data science": "資料科學",
+      "artificial intelligence": "人工智慧",
+      "business analytics": "商業分析",
+      "computer science": "資訊科學",
+      statistics: "統計",
+    };
+    const filter = (id, label, choices) =>
+      '<label class="field">' +
+      label +
+      '<select data-academic="' +
+      id +
+      '"><option value="">' +
+      (id === "scale" ? "請選擇" : "全部") +
+      "</option>" +
+      Object.entries(choices)
+        .map(
+          ([k, v]) =>
+            '<option value="' + esc(k) + '"' + (a[id] === k ? " selected" : "") + ">" + esc(v) + "</option>"
+        )
+        .join("") +
+      "</select></label>";
+    const input = (id, label, extra) =>
+      '<label class="field">' +
+      label +
+      '<input data-academic="' +
+      id +
+      '" ' +
+      extra +
+      ' value="' +
+      esc(a[id] || "") +
+      '"></label>';
+    const ranks = Object.fromEntries(all.map((p) => [p.key, B.classify(p, a)]));
+    const levels = ["保底", "適中", "夢幻", "待確認", "未達門檻", "不在校方受理名單"];
+    const ranked = Object.values(ranks).some(Boolean);
+    const matches = all.filter(
+      (p) =>
+        state.selected.includes(p.key) ||
+        ((!a.field || p.fields?.includes(a.field)) &&
+          (!a.school || p.school_id === a.school) &&
+          (!ranked || !a.tier || ranks[p.key].startsWith(a.tier)))
+    );
+    const filters =
+      all.length > 2
+        ? '<div class="g-catalog">' +
+          "<p>收錄 " +
+          new Set(all.map((p) => p.school_id)).size +
+          " 校、" +
+          all.length +
+          " 個學程。可填學校和平均成績看落點。</p>" +
+          input("university", "台灣就讀學校", "placeholder=例如政大") +
+          input("grade", "百分制平均", "type=number min=0 max=100 step=any") +
+          filter("scale", "GPA 滿分制度", { "4.0": "4.0", 4.3: "4.3" }) +
+          input("gpa", "GPA（可另填）", "type=number min=0 max=4.3 step=any") +
+          filter("school", "英國學校", Object.fromEntries(all.map((p) => [p.school_id, p.school_name_zh]))) +
+          filter("field", "方向", labels) +
+          (ranked ? filter("tier", "成績落點", Object.fromEntries(levels.map((x) => [x, x]))) : "") +
+          '<button type="button" class="btn secondary" data-g-action="classify">查看落點</button>' +
+          '<p class="src">僅比對成績，不保證錄取。另須確認本科背景和英文條件。顯示 ' +
+          matches.length +
+          " 個，含已選的 " +
+          state.selected.length +
+          " 個。</p></div>"
+        : '<p class="src">完整選校資料尚未載入，先提供兩個範例。若無法載入，請連網後重新整理。</p>';
+    var cards = matches.map(function (p) {
       var on = state.selected.indexOf(p.key) !== -1;
       var mismatch = year !== null && intakeYearOf(p) !== year
         ? '<p class="src g-note">你填的入學年是 ' + esc(year) + "，這裡是 " + esc(p.intake) + " 入學的公告價；選了以後學費與訂金會標成假設</p>"
@@ -664,16 +737,16 @@
         more += '<p class="src">' + esc(B.fundingReferenceText(funding)) + " " + link(funding.source.url, funding.source.label) + " · " + link(funding.eligibility_url, "申請資格") + "</p>";
       }
       return '<article class="g-school' + (on ? " selected" : "") + '">' +
-        '<label class="g-school-pick"><input type="checkbox" data-g-programme="' + esc(p.key) + '"' + (on ? " checked" : "") + " />" +
-        '<span class="g-school-name">' + esc(p.school_name_zh) + "</span>" +
+        '<label class="g-school-pick"><input type="checkbox" data-g-programme="' + esc(p.key) + '"' + (on ? " checked" : "") + (p.tuition.amount==null?" disabled":"") + " />" +
+        '<span class="g-school-name">' + esc(p.school_name_zh) + (ranks[p.key]?" · "+esc(ranks[p.key]):"") + "</span>" +
         '<span class="g-school-prog">' + esc(p.program_name_zh) + "・" + esc(p.program_name) + "・" + esc(p.intake) + " 入學</span>" +
-        '<span class="g-school-nums"><span><small>學費 ' + esc(p.tuition.year) + "</small>" + money(p.tuition.amount, "GBP") + "</span>" +
-        "<span><small>訂金，會抵學費</small>" + money(p.deposit.amount, "GBP") + "</span>" +
+        '<span class="g-school-nums"><span><small>學費 ' + esc(p.tuition.year) + "</small>" + (p.tuition.amount==null?"待確認，暫不能試算":money(p.tuition.amount, "GBP")) + "</span>" +
+        "<span><small>訂金</small>" + (p.deposit.amount==null?"待確認":money(p.deposit.amount, "GBP")+"（抵學費）") + "</span>" +
         '<span><small>校方強制保險</small><span class="unknown">待確認</span></span></span></label>' +
         mismatch + awards + collapsible(state, "src-" + p.key, "資料來源", "", more) + "</article>";
     }).join("");
-    var pick = question("想看哪幾間學校？", "可以只選一所，也可以兩所一起比；學費和訂金都來自學校的公告頁") +
-      '<div class="g-schools">' + cards + "</div>";
+    var pick = question("想看哪幾間學校？", "可複選學程比較預算，未公布的訂金須另向學校確認") +
+      filters + '<div class="g-schools">' + cards + "</div>";
     var chosen = B.list().filter(function (p) { return state.selected.indexOf(p.key) !== -1; });
     return [pick].concat(chosen.map(function (p) { return pendingPage(state, p); }));
   }
@@ -774,7 +847,7 @@
   function loanText(model, monthly) {
     var plan = model.plan;
     return "以教育部留學貸款（碩士）試算，缺口向上取整到萬元，最多貸 " + money(plan.loanCap) +
-      "；寬限期 " + esc(plan.graceMonths) + " 個月只繳息，每月約 " + money(plan.graceInterestMonthly) +
+      "；寬限期 " + esc(plan.graceMonths) + " 個月每月自付利息約 " + money(plan.graceInterestStudentMonthly) +
       "，之後 " + esc(model.values.termMonths) + " 期每月還 " + money(monthly) + "，年利率 " + esc(model.values.ratePct) + "%";
   }
 
@@ -826,6 +899,7 @@
       '<input id="g-fxShockPct-' + esc(key) + '" type="number" inputmode="decimal" step="any" data-g-field="fxShockPct" data-g-rerender="1" value="' + esc(state.profile.fxShockPct) + '" />' +
       '<div class="src">改完按 Tab 或點別處就會重算；預設 10% 是演練用的假設，不是匯率預測</div></div>';
     return '<article class="card g-result">' + title + mismatch + warn + answerBlock(model, kind) +
+      '<div data-language="'+esc(key)+'"></div>' +
       collapsible(state, "fees-" + key, "費用明細", model.plan.lines.length + " 項", feeTable(model.plan)) +
       collapsible(state, "sim-" + key, "如果英鎊漲跌、獎學金落空", "情境演練", shock + scenarioTable(model)) + "</article>";
   }
@@ -844,14 +918,77 @@
         '</td><td class="num" data-label="總成本">' + finalOr(s.final_total_twd) + '</td><td class="num" data-label="還缺多少">' + finalOr(s.confirmed_gap_twd) +
         '</td><td class="num" data-label="建議貸款">' + finalOr(s.loan_amount_twd) + '</td><td class="num" data-label="每月還款">' + finalOr(s.monthly_payment_twd) + "</td></tr>";
     }).join("");
-    return '<article class="card"><h3>兩所一起比</h3><div class="g-scroll"><table class="g-compare"><thead><tr><th>學程</th><th>狀態</th><th class="num">總成本</th><th class="num">還缺多少</th><th class="num">建議貸款</th><th class="num">每月還款</th></tr></thead><tbody>' +
+    return '<article class="card"><h3>' + (models.length===2?"兩所一起比":"學程比較") + '</h3><div class="g-scroll"><table class="g-compare"><thead><tr><th>學程</th><th>狀態</th><th class="num">總成本</th><th class="num">還缺多少</th><th class="num">建議貸款</th><th class="num">每月還款</th></tr></thead><tbody>' +
       rows + '</tbody></table></div><p class="fine">標「估算」的可以先看個大概，但不是確定值；「' + NOT_FINAL + "」的學程還缺資料，不能拿來比高低</p></article>";
   }
 
+  function loanCheck(profile, models) {
+    if (!models.some((m) => m.ok && m.plan.loanAmount > 0)) return "";
+    function select(field, label, choices) {
+      return (
+        "<label>" +
+        label +
+        '<select data-g-field="' +
+        field +
+        '" data-g-rerender="1">' +
+        choices
+          .map(
+            ([value, text]) =>
+              '<option value="' +
+              value +
+              '"' +
+              (profile[field] === value ? " selected" : "") +
+              ">" +
+              text +
+              "</option>"
+          )
+          .join("") +
+        "</select></label>"
+      );
+    }
+    const terms = loanFor(undefined, profile);
+    const result = !profile.incomeBand
+      ? "尚未確認資格，先按無補助估算。"
+      : !terms.eligible
+        ? "依目前資料未符合收入條件，下列貸款只是假設，不能當作可用資金。"
+        : "符合收入條件，寬限期利息" +
+          (terms.subsidyShare === 1 ? "全額補助" : terms.subsidyShare ? "補助一半" : "自行負擔") +
+          "，仍須銀行審核。";
+    return (
+      '<section class="departure"><h3>試算有貸款，先確認資格與利息補助</h3><p>教育部留學貸款通常限家庭年收入 200 萬以下。</p>' +
+      select("incomeBand", "家庭年收入（新台幣，選填）", [
+        ["", "暫不提供"],
+        ["1140000", "114 萬以下"],
+        ["1200000", "超過 114 萬至 120 萬"],
+        ["2000000", "超過 120 萬至 200 萬"],
+        ["2000001", "超過 200 萬"],
+      ]) +
+      (profile.incomeBand === "2000001"
+        ? select("siblings", "本人與兄弟姊妹共兩人以上同時出國留學？", [
+            ["", "否或待確認"],
+            ["2", "是"],
+          ])
+        : "") +
+      '<p role="status">' +
+      result +
+      '</p><a href="https://edu.law.moe.gov.tw/LawContent.aspx?id=FL028967" target="_blank" rel="noopener">核對教育部貸款辦法</a></section>'
+    );
+  }
   function renderStep3(state, models) {
-    return question("你的結果", "依你填的資料試算，不是學校或銀行的報價，也不保證核貸") +
-      overview(models) + models.map(function (m) { return resultCard(state, m); }).join("") +
-      '<p class="fine g-section">想比較刷卡、外幣帳戶怎麼付學費比較省？ <button class="btn quiet" type="button" data-page="d" data-d-tab="cards">看付款與金融工具</button></p>';
+    return (
+      question("你的結果", "依你填的資料試算，不是學校或銀行的報價，也不保證核貸") +
+      loanCheck(state.profile, models) +
+      (
+        overview(models) +
+        models
+          .map(function (m) {
+            return resultCard(state, m);
+          })
+          .join("")
+      ).replaceAll("建議貸款", loanFor(undefined, state.profile).eligible ? "建議貸款" : "假設貸款") +
+      "<div data-departure></div>" +
+      '<p class="fine g-section">想比較刷卡、外幣帳戶怎麼付學費比較省？ <button class="btn quiet" type="button" data-page="d" data-d-tab="cards">看付款與金融工具</button></p>'
+    );
   }
 
   function reviewRows(model) {
@@ -908,14 +1045,14 @@
       SELF_REPORTED + "」的項目，請自己留好原始文件</p>";
   }
 
-  function renderHtml(state) {
+  function renderHtml(state, results) {
     var ids = pageIds(state, state.step);
     state.q = Math.max(0, Math.min(ids.length - 1, state.q || 0));
     var pages;
     if (state.step === 1) pages = step1Pages(state);
     else if (state.step === 2) pages = step2Pages(state);
     else {
-      var models = state.selected.map(function (key) { return evaluate(state, key); });
+      var models = results || state.selected.map(function (key) { return evaluate(state, key); });
       pages = [state.step === 3 ? renderStep3(state, models) : renderStep4(state, models)];
     }
     var body = pages.map(function (html, i) {
@@ -1019,9 +1156,46 @@
   function mount(document) {
     var rootEl = document.getElementById("g-root");
     var state = createState();
+    if (typeof window !== "undefined" && window.fetch && window.location?.protocol !== "file:") {
+      B.loadCatalog()
+        .then(() => {
+          if (state.step === 2 && state.q === 0) render();
+        })
+        .catch(() => {
+          /* 保留離線範例 */
+        });
+    }
 
     function render() {
-      rootEl.innerHTML = renderHtml(state);
+      const results = state.step === 3 ? state.selected.map((key) => evaluate(state, key)) : null;
+      const interactive = results && typeof window !== "undefined" && window.Departure;
+      // 修改收入級距或匯率情境時，保留學生填的行前日期和語言班報價。
+      const previous = new Map();
+      if (interactive)
+        rootEl.querySelectorAll("[data-language],[data-departure]").forEach((slot) => {
+          previous.set(slot.dataset.language || "departure", Array.from(slot.children));
+        });
+      rootEl.innerHTML = renderHtml(state, results);
+      if (!interactive) return;
+      const intake = state.profile.intakeYear + "-09";
+      rootEl
+        .querySelector("[data-departure]")
+        ?.append(...(previous.get("departure") || [window.Departure.planner(intake), window.Departure.bank()]));
+      rootEl.querySelectorAll("[data-language]").forEach((slot) => {
+        const key = slot.dataset.language;
+        if (previous.has(key)) return slot.append(...previous.get(key));
+        const m = results.find((x) => x.key === key);
+        slot.append(
+          window.Presession.panel({
+            school: m.programme.school_id,
+            intake,
+            monthly: m.values.livingMonthly,
+            fx: m.values.fxRate,
+            total: m.plan.finalTotal,
+            gap: m.plan.confirmedGap,
+          })
+        );
+      });
     }
 
     function replaceState(next) {
@@ -1035,6 +1209,8 @@
 
     // 打字時只更新資料，不重畫，免得輸入框失去焦點。
     function capture(target) {
+      const academic = attr(target,"data-academic");
+      if (academic) { state.academic[academic]=target.value; return true; }
       var field = attr(target, "data-g-field");
       if (field) {
         state.profile[field] = target.value;
@@ -1071,7 +1247,7 @@
     document.addEventListener("change", function (event) {
       var target = event.target;
       if (capture(target)) {
-        if (attr(target, "data-g-rerender")) render();
+        if (attr(target, "data-g-rerender") || (attr(target,"data-academic") && target.tagName==="SELECT")) render();
         return;
       }
       var key = attr(target, "data-g-key");
@@ -1115,6 +1291,7 @@
       var action = btn.getAttribute("data-g-action");
       var reminder = "";
       var moved;
+      if (action === "classify") {render(); return;}
       if (action === "next") moved = nextPage(state);
       else if (action === "prev") moved = prevPage(state);
       else if (action === "goto") moved = goTo(state, Number(btn.getAttribute("data-g-step")));

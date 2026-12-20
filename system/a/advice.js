@@ -1,6 +1,8 @@
 "use strict";
 
 const { answerProblems, evidenceFor } = require("./answer-checks.js");
+const Language = require("../../shared/presession.js");
+const Departure = require("../../shared/departure.js");
 const { grantFacts } = require("./grant-facts.js");
 const { schoolsIn, recentSchools } = require("../../advisor/school-questions.js");
 const EAgent = require("../e/agent.js");
@@ -140,6 +142,23 @@ function plainAdvice(ctx, list, question) {
 }
 // ---------- 回答學生的問題：先把相關的事實整理好，AI 只負責答他問的那一件 ----------
 /** 回答問題用的事實表。只放跟這句話有關的學校細節，其他學校一行帶過。 */
+function languageQuotes(c, intake) {
+  const rows = Language.courses(c.school_id, intake).map((course) => {
+    const weekly = Language.weeklyCost(course, c.cost?.items?.living?.monthly);
+    const x = Language.estimate({ ...course, weekly, fx: c.budget?.fx_rate });
+    return {
+      weeks: course.weeks,
+      mode: course.online ? "線上" : "實體",
+      tuition_gbp: course.fee,
+      deposit_gbp: course.deposit ?? "待確認",
+      application_gbp: course.application,
+      additional_living_gbp: x?.living,
+      additional_total_gbp: x?.gbp,
+      additional_twd: x?.extra,
+    };
+  });
+  return { school: c.school_name_zh, intake, classes: rows.length ? rows : "待確認" };
+}
 function factSheet(ctx, list, opts, simple) {
   const c = ctx.focus,
     all = ctx.plan.report.candidates,
@@ -193,6 +212,11 @@ function factSheet(ctx, list, opts, simple) {
     }
   return {
     today: ctx.today,
+    language_courses: /語言班|語言課|先修英文|pre.?session/i.test(opts.text)
+      ? (asked.length ? asked.map((id) => pool.find((x) => x.school_id === id)).filter(Boolean) : [c]).map((x) =>
+          languageQuotes(x, ctx.intake)
+        )
+      : undefined,
     me: {
       department: a.department || null,
       average: a.percentage_avg || null,
@@ -285,9 +309,12 @@ function factSheet(ctx, list, opts, simple) {
     loan: {
       monthly: loan,
       conditions:
-        "教育部留學貸款：家庭年收入 200 萬以下，要有一位保證人（不能是配偶），碩士上限 120 萬，能否核貸由銀行決定",
+        "教育部留學貸款：家庭年收入 200 萬以下（本人與兄弟姊妹共兩人以上同時出國留學可免此限制），要有一位保證人（不能是配偶），碩士上限 120 萬，能否核貸由銀行決定",
     },
     uk_rules: {
+      bank: /開戶/.test(opts.text) ? Departure.bankItems : undefined,
+      preparation:
+        "自己存款須連續 28 天達標，結算日距申請不超過 31 天。對帳單或銀行證明須涵蓋整段期間，單日餘額不足。可在「自己調整」倒推日期並查看 CAS 與住宿訂金提醒。",
       living: "生活費用英國學生簽證的最低標準估，實際可能更高",
       work: "學生簽證能不能打工、能做幾小時，看課程和是不是學期中，以 gov.uk 為準；這份計畫沒有把打工收入算進來",
       after_graduation: "2027/1/1 起申請的畢業工作簽證是 18 個月（原本 2 年），申請費 937 英鎊，健保費另計",
@@ -348,6 +375,7 @@ function listFor(ctx, text) {
 }
 
 const ADVICE = [
+  "語言班只用 language_courses 內相符班別。說明額外學費、估計住宿生活費、額外總額，訂金不再加一次。線上不另加英國住宿。缺資料就說待確認，提醒可在學程詳情自行填報價。",
   "用小柴的口吻直接對學生說「你」，只回答學生問的事。校方資料是預先整理的，說「目前查到」並交代範圍，不能聲稱自己剛上網查過。獎學金要分清楚需申請與自動減免，不能把符合條件說成確定拿得到。",
   "just_said 是你們剛剛的對話，「這個」「那兩筆」「那所」指的是裡面提到的。「這個金額」多半是 looking_at 的總額和還差多少。",
   "每筆獎學金的英鎊金額與台幣節省額只能用同一筆的 gbp 和 saves_wan。若還有缺口且需要靠競爭獎學金或核貸才能補足，開頭說明目前還差多少，不能直接說可以去。缺口為零就說錢夠用。",
@@ -455,7 +483,10 @@ async function advise(plan, opts, deps) {
   for (let n = 0; n < 3; n++) {
     try {
       const guess =
-        deps.model.loop && /如果|假如|假設|要是/.test(question) && /英鎊|匯率|生活費|房租/.test(question);
+        !data.language_courses &&
+        deps.model.loop &&
+        /如果|假如|假設|要是/.test(question) &&
+        /英鎊|匯率|生活費|房租/.test(question);
       if (guess && !data.what_if) {
         const out = await deps.model.loop({
           system:

@@ -37,10 +37,10 @@ FX_SNAPSHOTS = {
 
 # 城市生活費基準（GBP／月），取自英國簽證財力門檻；B 沒給生活費時才用
 LIVING_COST_BASELINE = {
-    "London": 1529,
-    "_default_UK": 1171,
+    "London": 1570,
+    "_default_UK": 1203,
     "source_url": "https://www.gov.uk/student-visa/money",
-    "updated_at": "2026-10-27",
+    "updated_at": "2026-12-20",
 }
 
 # 郵政儲金一年期定期儲金「一般」機動利率：中華郵政 113/3/27 起 1.685%

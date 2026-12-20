@@ -185,6 +185,7 @@ function planFor(c, have, m) {
     gbp = c.offer && c.offer.scholarship_gbp ? c.offer.scholarship_gbp : a ? a.gbp : 0;
   return window.ShibaTools.runway(
     window.ShibaTools.planInput(c, {
+      visaDate: m.visaDate,
       total: x.total,
       award_gbp: gbp,
       intake: m.intake || app.result.r.intake || INTAKES[0][1],

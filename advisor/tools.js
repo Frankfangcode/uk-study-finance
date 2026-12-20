@@ -206,7 +206,7 @@
     var net = c.total - (c.award || 0),
       reserve = Math.round(c.total - c.total / 1.05),
       deposit = c.deposit && c.deposit_ym && c.deposit_ym >= now && c.deposit_ym < c.intake ? c.deposit : 0;
-    var visaAt = addMonths(c.intake, -2),
+    var visaAt = c.visa_ym || addMonths(c.intake, -2),
       flyAt = addMonths(c.intake, -1),
       monthly = Math.round(c.living / c.months),
       fly = net - reserve - (c.tuition - (c.award || 0)) - c.visa - monthly * c.months,
@@ -506,6 +506,7 @@
         return { ym: x.date.slice(0, 7), pct: x.pct };
       });
     return {
+      visa_ym: o.visaDate ? o.visaDate.slice(0, 7) : null,
       total: o.total,
       award: Math.round(Math.min(o.award_gbp || 0, it.tuition.amount) * c.budget.fx_rate),
       tuition: Math.round(it.tuition.amount * fx),
@@ -727,7 +728,7 @@
         date: null,
         after: true,
         title: "問銀行能不能貸 " + route.loan + " 萬",
-        why: "教育部留學貸款要家庭年收入 200 萬以下，也要有一位保證人，由銀行決定",
+        why: "教育部留學貸款要家庭年收入 200 萬以下（本人與兄弟姊妹共兩人以上同時出國留學可免此限制），也要有一位保證人，由銀行決定",
       });
     if (out.length < 3 && ins && ins.allowed === "yes" && (ins.max_parts || (ins.plan || []).length > 1)) {
       var first = (ins.plan || [])[0],

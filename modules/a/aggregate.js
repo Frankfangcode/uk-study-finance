@@ -330,6 +330,7 @@
     var assumptions = opts.assumptions || {};
     var insurance = opts.insurance || {};
     var built = C.buildStudentFees({
+      london: !!programme.london,
       tuitionGbp: programme.tuition.amount,
       depositGbp: programme.deposit.amount,
       courseLengthMonths: programme.course_length_months,

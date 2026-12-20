@@ -28,7 +28,7 @@
     maintenance: {
       label: "GOV.UK Student visa: money",
       url: "https://www.gov.uk/student-visa/money",
-      note: "非倫敦生活費財力證明標準 £1,171／月，最多算 9 個月。這是簽證財力門檻，不是實際生活預算，不可與自訂生活費重複加總。來源見 B-20261106-h2b3；查閱 2026-11-06。",
+      note: "倫敦 £1,570、其他地區 £1,203／月，最多算 9 個月。這是簽證財力門檻，不是實際生活預算，不可與自訂生活費重複加總。查閱 2026-12-20。",
     },
     glasgowTuition: {
       label: "University of Glasgow MSc Data Science & Artificial Intelligence",
@@ -413,7 +413,7 @@
 
   var IHS_YEAR_GBP = 776;
   var VISA_FEE_OUTSIDE_GBP = 558;
-  var MAINTENANCE_NON_LONDON_GBP = 1171;
+  var MAINTENANCE_NON_LONDON_GBP = 1203, MAINTENANCE_LONDON_GBP = 1570;
   var MAINTENANCE_MONTHS_MAX = 9;
 
   function isBlank(v) {
@@ -817,6 +817,8 @@
 
   function buildStudentFees(opts) {
     opts = opts || {};
+    var maintenance = opts.london ? MAINTENANCE_LONDON_GBP : MAINTENANCE_NON_LONDON_GBP;
+    var proofMonths = Math.min(MAINTENANCE_MONTHS_MAX, opts.courseLengthMonths || 9);
     var ihs = ihsAmountGbp(opts.courseLengthMonths);
     var fees = [
       {
@@ -843,7 +845,7 @@
         source: opts.depositSource && opts.depositSource.label,
         sourceUrl: opts.depositSource && opts.depositSource.url,
         assumption: !!opts.depositAssumption,
-        note: opts.depositAssumption ? "訂金金額已改過公布價，這是假設，不另加總成本。" : "已含在學費內，不另加總成本。",
+        note: opts.depositGbp == null ? "訂金待確認，請向學校核對金額、繳費期限及是否抵學費。" : opts.depositAssumption ? "訂金金額已改過公布價，這是假設，不另加總成本。" : "已含在學費內，不另加總成本。",
       },
       {
         id: "ihs",
@@ -888,12 +890,8 @@
         sourceUrl: "",
         assumption: true,
         note:
-          "假設。簽證財力門檻參考（非倫敦）：£" +
-          MAINTENANCE_NON_LONDON_GBP +
-          " × " +
-          MAINTENANCE_MONTHS_MAX +
-          " 個月＝£" +
-          MAINTENANCE_NON_LONDON_GBP * MAINTENANCE_MONTHS_MAX +
+          "假設。簽證財力門檻參考（" + (opts.london ? "倫敦" : "非倫敦") + "）：£" +
+          maintenance + " × " + proofMonths + " 個月＝£" + maintenance * proofMonths +
           "，見 GOV.UK money 頁；門檻不是實際生活費，也不與本列重複加總。未填不當作 0。",
       },
       {
@@ -1160,6 +1158,7 @@
     PRESETS: PRESETS,
     IHS_YEAR_GBP: IHS_YEAR_GBP,
     VISA_FEE_OUTSIDE_GBP: VISA_FEE_OUTSIDE_GBP,
+    MAINTENANCE_LONDON_GBP: MAINTENANCE_LONDON_GBP,
     MAINTENANCE_NON_LONDON_GBP: MAINTENANCE_NON_LONDON_GBP,
     MAINTENANCE_MONTHS_MAX: MAINTENANCE_MONTHS_MAX,
     ihsAmountGbp: ihsAmountGbp,

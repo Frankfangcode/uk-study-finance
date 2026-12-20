@@ -1,14 +1,14 @@
 /**
  * B｜選校與獎學金。
- * 目前只收錄協作表已核對的兩個英國示例。未知留空，獎學金預設未核定。
+ * 內建兩個離線示例，線上版再載入共用學程資料。未知留空，獎學金預設未核定。
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("../../shared/constants.js"));
+    module.exports = factory(require("../../shared/constants.js"), require("../../system/b/grading.js"));
   } else {
-    root.BModule = factory(root.SharedConstants);
+    root.BModule = factory(root.SharedConstants, root.ShibaGrading);
   }
-})(typeof globalThis !== "undefined" ? globalThis : this, function (Constants) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Constants, grading) {
   "use strict";
 
   function num(id) {
@@ -202,6 +202,92 @@
     },
   };
 
+  let academicData;
+  function register(data) {
+    const schoolSource = (v, label) => ({ label, url: v?.source_url || "", consulted: v?.updated_at || "待確認" });
+    const rows = data.programs
+      .filter((p) => p.approved !== false)
+      .map((p) => {
+        const old = Object.values(PROGRAMMES).find((x) => x.program_id === p.program_id);
+        return {
+          ...old,
+          key: old?.key || p.program_id,
+          school_id: p.school_id,
+          school_name: p.school_name,
+          school_name_zh: p.school_name_zh,
+          program_id: p.program_id,
+          program_name: p.program_name,
+          program_name_zh: p.program_name_zh,
+          intake: p.intake,
+          course_length_months: p.duration_months,
+          city: p.city,
+          london: p.in_london,
+          fields: p.field_tags,
+          required: p.degree_class_required,
+          tuition: {
+            ...old?.tuition,
+            amount: p.tuition.amount,
+            year: p.tuition.academic_year,
+            currency: "GBP",
+            source: schoolSource(p.tuition, "學程官網"),
+          },
+          deposit: {
+            ...old?.deposit,
+            amount: p.deposit?.amount ?? null,
+            currency: "GBP",
+            source: schoolSource(p.deposit, p.deposit?.source_url ? "校方公告" : "待確認"),
+          },
+          insurance: {
+            ...old?.insurance,
+            amount: null,
+            inclusion_flag: "待確認",
+            source: schoolSource(p.school_insurance, "校方規定"),
+          },
+          scholarships: old?.scholarships || [],
+        };
+      });
+    academicData = data;
+    rows.forEach((p) => {
+      PROGRAMMES[p.key] = p;
+    });
+  }
+  async function loadCatalog() {
+    const [programs, gradeTiers, universities] = await Promise.all(
+      ["programs", "grade_tiers", "tw_universities"].map(async (name) => {
+        const r = await fetch("data/" + name + ".json");
+        if (!r.ok) throw Error(name);
+        return r.json();
+      })
+    );
+    register({ programs, gradeTiers, universities });
+  }
+  function classify(p, academic) {
+    if (
+      !academicData ||
+      !grading ||
+      !academic ||
+      !academic.university?.trim() ||
+      !(academic.grade || academic.gpa)
+    )
+      return "";
+    const percentage_avg = academic.grade ? Number(academic.grade) : null;
+    const gpa = academic.gpa ? Number(academic.gpa) : null;
+    if (
+      percentage_avg !== null &&
+      (!Number.isFinite(percentage_avg) || percentage_avg < 0 || percentage_avg > 100)
+    )
+      return "平均成績請填 0 到 100";
+    if (gpa !== null && (!academic.scale || !Number.isFinite(gpa) || gpa < 0 || gpa > Number(academic.scale)))
+      return "請確認 GPA 和滿分制度";
+    const input = { university: academic.university, percentage_avg, gpa, grade_scale: academic.scale };
+    const grade = grading.convertGrade(input, p.school_id, p.required, academicData);
+    if (grade.status === "not_listed") return "不在校方受理名單";
+    if (grade.status === "gpa_min_met") return "待確認（已達 GPA 門檻，無分層資料）";
+    if (grade.meets === false) return "未達門檻";
+    const tier = grading.tierOf(grade, input);
+    return grading.TIER_LABEL[tier] + (grade.in_range ? "（門檻待確認）" : "");
+  }
+
   function buildOutput(id) {
     if (LEGACY[id]) return LEGACY[id];
     var found = PROGRAMMES[id];
@@ -242,6 +328,7 @@
   }
 
   return {
+    register, loadCatalog, classify,
     list: list,
     buildOutput: buildOutput,
     awardState: awardState,

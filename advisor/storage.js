@@ -52,6 +52,8 @@ function mix(next) {
       sessionStorage.getItem("shiba-mix") || (app.saved && localStorage.getItem("shiba-mix")) || "{}"
     );
     return {
+      visaDate: /^\d{4}-\d{2}-\d{2}$/.test(m.visaDate) ? m.visaDate : undefined,
+      proofDate: /^\d{4}-\d{2}-\d{2}$/.test(m.proofDate) ? m.proofDate : undefined,
       loan: Math.min(120, Math.max(0, Number(m.loan) || 0)),
       award: typeof m.award === "string" ? m.award : "",
       save: Math.min(3, Math.max(0, Math.round(Number(m.save) || 0))),

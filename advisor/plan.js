@@ -18,12 +18,12 @@ import {
 import { CREW, INTAKES } from "./config.js";
 import { atEnd, mine, speak, touched } from "./messages.js";
 import { crewRun, loanOf, stepList } from "./plan-data.js";
-import { openSheet } from "./sheet.js";
+import { closeSheet, openSheet } from "./sheet.js";
 import { act, team } from "./stage.js";
 import { app } from "./state.js";
 import { mix } from "./storage.js";
 
-export function createPlan({ drop, nextChips, openFunds, openHelp, openPaper, tellPlan }) {
+export function createPlan({ turn, drop, nextChips, openFunds, openHelp, openPaper, tellPlan }) {
   function stepsView(box, c) {
     box.appendChild(el("p", "plan-name", c.school_name_zh + "　" + title(c.program_name_zh)));
     var m = mix(),
@@ -44,7 +44,35 @@ export function createPlan({ drop, nextChips, openFunds, openHelp, openPaper, te
     box.appendChild(acts);
   }
 
-  /** 自己調整：小柴走到哪裡，錢就夠到哪裡；下面是錢從哪裡來、什麼時候要付。 */
+  function loanPrompt(inSheet) {
+    const box = el("div", "note");
+    box.append(
+      el(
+        "p",
+        null,
+        "教育部留學貸款通常限家庭年收入 200 萬以下，本人與兄弟姊妹共兩人以上同時出國留學有例外。還要由銀行審核。"
+      )
+    );
+    if (!app.result.r.income_known) {
+      box.append(
+        el("p", null, "尚未確認收入，先按沒有利息補助估算。"),
+        button("pick", "確認家庭年收入與利息補助", () => {
+          if (app.busy) return;
+          if (inSheet) closeSheet(true);
+          turn({ type: "loan_questions" });
+        })
+      );
+    } else
+      box.append(
+        el(
+          "p",
+          null,
+          "寬限期利息依家庭年收入試算，114 萬以下全額補助，超過 114 萬至 120 萬補助一半，超過 120 萬自行負擔。"
+        )
+      );
+    return box;
+  }
+  /** 自己調整：試算資金來源與付款日期。 */
   function planView(box, c) {
     var have = funds(),
       m = mix(),
@@ -115,11 +143,26 @@ export function createPlan({ drop, nextChips, openFunds, openHelp, openPaper, te
         paint(true);
       }).node
     );
-    tune.appendChild(back);
+    const reminder = loanPrompt(true);
+    tune.append(back, reminder);
     tune.appendChild(button("plain", "貸款條件", openHelp));
     box.appendChild(tune);
     box.appendChild(el("h3", null, "什麼時候要付"));
     box.appendChild(list);
+    const departure = window.Departure.planner(
+      m.intake || app.result.r.intake || INTAKES[0][1],
+      c.visa_funds || {},
+      (w) => {
+        m.visaDate = w?.submit;
+        m.proofDate = w?.end;
+        if (list.isConnected) {
+          mix(m);
+          paint(false);
+        }
+      },
+      m
+    );
+    box.append(departure, window.Departure.bank());
     var warn = admitted(c)
       ? allDates([c]).filter(function (t) {
           return !t.date && t.text.indexOf(c.school_name_zh) === 0;
@@ -148,6 +191,7 @@ export function createPlan({ drop, nextChips, openFunds, openHelp, openPaper, te
       fillBar.style.transform = "scaleX(" + to + ")";
     }
     function paint(moved) {
+      reminder.hidden = !m.loan;
       if (moved) {
         mix(m);
         if (app.cardNode && app.cardNode.isConnected) drop(c, true);
@@ -198,7 +242,7 @@ export function createPlan({ drop, nextChips, openFunds, openHelp, openPaper, te
       list.textContent = "";
       var name = {
           deposit: "訂金",
-          visa: "簽證與英國健保",
+          visa: "簽證與英國健保（預計）",
           travel: "機票等",
           tuition: "學費" + (p.pays[0].kind === "deposit" ? "餘額" : ""),
         },
@@ -384,6 +428,7 @@ export function createPlan({ drop, nextChips, openFunds, openHelp, openPaper, te
         o.proposals.forEach(function (p) {
           done.appendChild(way(p, o));
         });
+        if (o.proposals.some((p) => p.loan_wan > 0)) done.appendChild(loanPrompt(false));
         if (o.risk) done.appendChild(row({ agent: "E", text: o.risk }, false));
         if (
           o.proposals.some(function (p) {

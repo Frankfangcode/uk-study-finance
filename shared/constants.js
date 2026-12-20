@@ -109,7 +109,8 @@
     sourced({
       id: "maintenance-non-london",
       label: "非倫敦簽證財力門檻",
-      amount: 1171,
+      amount: 1203,
+      consulted: "2026-12-20",
       currency: "GBP",
       unit: "月",
       months_cap: 9,

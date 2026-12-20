@@ -6,6 +6,7 @@
   <title>留學柴務長｜英國碩士成本試算</title>
   <meta name="description" content="台灣學生赴英國讀碩士的成本、資金缺口與付款可行性試算。只比較、不保證核貸。" />
   <link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="shared/departure.css">
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -130,7 +131,7 @@
             <details class="more">
               <summary>說明與來源</summary>
               <ul class="more-list">
-                <li>生活費預設值 £1,500 為原稿示例，非官方數字。簽證財力證明門檻（倫敦以外）為每月 £1,171、最多 9 個月，見 <a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK money</a>；該門檻不計入本項。</li>
+                <li>生活費預設值 £1,500 為原稿示例，非官方數字。簽證財力證明門檻為倫敦每月 £1,570、其他地區每月 £1,203、最多 9 個月，見 <a href="https://www.gov.uk/student-visa/money" target="_blank" rel="noopener">GOV.UK money</a>；該門檻不計入本項。</li>
                 <li>其他外幣支出未填時不以 0 計；填 0 表示本次試算未另列此項。</li>
                 <li>新臺幣支出：原稿文字為 55,000，但總成本與 60,000 相符，組內尚未定案。
                   <span class="row-actions">
@@ -310,6 +311,9 @@
   </div>
   <button class="buddy-recall" id="buddy-recall" type="button" hidden>叫回小柴</button>
   <noscript>這個頁面需要 JavaScript 才能試算。它仍是靜態檔，沒有另外的建置步驟。</noscript>
+  <script src="shared/presession-data.js"></script>
+  <script src="shared/presession.js"></script>
+  <script src="shared/departure.js"></script>
   <script src="shared/constants.js"></script>
   <script src="shared/contract.js"></script>
   <script src="modules/c/engine.js"></script>
@@ -317,6 +321,7 @@
   <script src="modules/c/tools.js"></script>
   <script src="modules/c/pipeline.js"></script>
   <script src="modules/c/view.js"></script>
+  <script src="system/b/grading.js"></script>
   <script src="modules/b/programmes.js"></script>
   <script src="modules/d/payments.js"></script>
   <script src="modules/d/cards.js"></script>

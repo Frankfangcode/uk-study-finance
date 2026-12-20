@@ -1,0 +1,69 @@
+.departure,
+.g-catalog {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #e5d7c9;
+  border-radius: 18px;
+  background: #fffaf4;
+  color: #392919;
+  line-height: 1.6;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.departure summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.departure p,
+.departure label,
+.g-catalog p {
+  display: block;
+  margin: 10px 0;
+}
+.departure a {
+  color: #90400c;
+  text-decoration: underline;
+}
+.departure input:not([type="checkbox"]),
+.departure select,
+.g-catalog input,
+.g-catalog select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #c8b39e;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+}
+.departure input[type="checkbox"] {
+  display: inline-block;
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.g-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+.g-catalog p,
+.g-catalog button {
+  grid-column: 1/-1;
+}
+.departure output {
+  display: block;
+  margin: 12px 0;
+  font-weight: 700;
+}
+@media print {
+  .departure input,
+  .departure button {
+    display: none !important;
+  }
+}

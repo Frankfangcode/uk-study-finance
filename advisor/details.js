@@ -63,7 +63,11 @@ export function createDetails({ again, forget, grantLine, openLetter, openPrivac
         );
       }
       box.appendChild(
-        el("p", "tip", "家庭年收入 200 萬以下可申請，要有一位保證人（不能是配偶），能否核貸由銀行決定")
+        el(
+          "p",
+          "tip",
+          "家庭年收入 200 萬以下（本人與兄弟姊妹共兩人以上同時出國留學可免此限制）可申請，要有一位保證人（不能是配偶），能否核貸由銀行決定"
+        )
       );
       if (!r.income_known)
         box.appendChild(
@@ -343,6 +347,7 @@ export function createDetails({ again, forget, grantLine, openLetter, openPrivac
           "學費、保險與申請條件：學校招生單位",
         ])
       );
+      box.appendChild(window.Departure.bank());
       var c = chosen()[0];
       if (c)
         box.appendChild(
