@@ -13,13 +13,12 @@ function update(src, dest, pairs) {
 update("advisor.html", "public/index.html", [
   ["<html lang", "<html data-cloud lang"],
   ["<head>", '<head><meta name="robots" content="noindex,nofollow">'],
-  ["<title>留學柴務長</title>", "<title>留學柴務長｜課堂試用</title>"],
 ]);
 for (const [name, pairs] of Object.entries({
   conversation: [
     [
       '"嗨，我是小柴。',
-      '(app.modelReady?"嗨，我是小柴。課堂 AI 試用版會把文字和文件送到雲端及美國 AI 服務，請用模擬資料。":"嗨，我是小柴。目前使用基本試算，請用課堂專屬連結開啟 AI；額度用完或服務中斷時，仍可試算。請用模擬資料。")+"',
+      '(app.modelReady?"嗨，我是小柴。你輸入的文字和文件會送到雲端及美國 AI 服務，請用模擬資料。":"嗨，我是小柴。目前使用基本試算，請用課堂專屬連結開啟 AI；額度用完或服務中斷時，仍可試算。請用模擬資料。")+"',
     ],
   ],
   profile: [
